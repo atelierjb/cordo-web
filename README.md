@@ -36,8 +36,11 @@ npm run build    # every route prerenders as static HTML
   ```
 
   It uses Apple's iPhone 17 Pro Max bezel, which Apple's Design Resources licence allows in marketing images.
-- **Motion that mirrors the app:** the Why it works deck ports `App/Components/DS/SwipeDeck.swift`
-  (lift, tilt, fling thresholds and curves); the E·S·P rings use the app's indicator states.
+- **Why it works deck** (`src/components/card-stack.tsx`): adapted from React Bits' Stack
+  (reactbits.dev/components/stack, © David Haz, MIT + Commons Clause) on `motion` — a thrown card
+  clears the pile and tucks underneath; it also autoplays (6 s, paused on hover, focus, off screen,
+  a hidden tab and under Reduce Motion). The changes are listed at the top of the file.
+- **E·S·P rings** use the app's indicator states (empty · current · banked).
 - **Tailwind** runs through PostCSS (`postcss.config.mjs`), as in Next's CSS guide.
 - **Loading screen** (`src/components/loading-screen.tsx`): the app's compound loop, ported 1:1 from
   `ESP/Packages/CordoMark` into `src/components/cordo-motion.ts` (geometry, easing, `handOff`, the

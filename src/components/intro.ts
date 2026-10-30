@@ -24,12 +24,3 @@ export function onIntro(run: () => void): () => void {
 export function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
-
-const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
-
-/** Subscribes to the Reduce Motion setting (for useSyncExternalStore). */
-export function subscribeReducedMotion(onChange: () => void) {
-  const query = window.matchMedia(reducedMotionQuery);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-}
