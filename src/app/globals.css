@@ -1,26 +1,164 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Cordo's design tokens, one-to-one with the pen.dev board "A++ · Sharp (edited)" and the app's
+   Shared/DesignSystem/DSColor.swift. Utilities read these variables, so a section can re-scope
+   them (see .theme-dark) instead of carrying its own colour classes. */
+@theme {
+  --color-bg: #ededE9;
+  --color-tile: #f9f9f7;
+  --color-ink: #161a22;
+  --color-on-ink: #ffffff;
+  --color-muted: #161a2266;
+  --color-muted-strong: #161a2294;
+  --color-hairline: #161a221f;
+  --color-blue: #2f5bff;
+  --color-blue-tint: #e0e7ff;
+  --color-blue-tint-strong: #c9d5ff;
+
+  --font-sans: var(--font-untitled), ui-sans-serif, system-ui, sans-serif;
+
+  /* The type tokens. Sizes step down with the viewport; tracking is in em so it scales with them. */
+  --text-display: clamp(2.75rem, 1.6rem + 4.2vw, 4.5rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.045em;
+  --text-headline: clamp(2.125rem, 1.5rem + 2.2vw, 3rem);
+  --text-headline--line-height: 1.08;
+  --text-headline--letter-spacing: -0.033em;
+  --text-title: clamp(1.875rem, 1.45rem + 1.4vw, 2.5rem);
+  --text-title--line-height: 1.12;
+  --text-title--letter-spacing: -0.035em;
+  --text-card: clamp(1.625rem, 1.3rem + 1vw, 2.125rem);
+  --text-card--line-height: 1.2;
+  --text-card--letter-spacing: -0.03em;
+  --text-point: 1.5rem;
+  --text-point--line-height: 1.25;
+  --text-point--letter-spacing: -0.025em;
+  --text-lead: clamp(1.125rem, 1rem + 0.4vw, 1.3125rem);
+  --text-lead--line-height: 1.45;
+  --text-body: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem);
+  --text-body--line-height: 1.5;
+
+  --radius-tile: 4px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    background: var(--color-bg);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    /* Keep the scrollbar's space even while the loading screen locks scrolling, so the page
+       doesn't jump sideways when the scrollbar comes back. */
+    scrollbar-gutter: stable;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-weight: 400;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  /* Regular weight only, as in the app: never let the browser fake a bold. */
+  * {
+    font-synthesis: none;
+  }
+  ::selection {
+    background: var(--color-blue-tint);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 3px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* The dark tokens from the board's "Yours alone." band (the app's dark mode). */
+.theme-dark {
+  --color-bg: #0f1115;
+  --color-tile: #1a1d24;
+  --color-ink: #ecece8;
+  --color-muted: #ecece866;
+  --color-muted-strong: #ecece899;
+  --color-hairline: #ecece81f;
+  --color-blue-tint: #1f2a52;
+  background: var(--color-bg);
+  color: var(--color-ink);
+}
+
+/* The loading screen needs JavaScript to leave, so it only shows when the head script has marked
+   the page as having it — and not again once this session has seen it. */
+html:not(.js) .cordo-loader,
+html.loader-seen .cordo-loader {
+  display: none;
+}
+html.js:not(.loader-seen) {
+  overflow: hidden;
+}
+
+/* The app's bounce-free springs (`.spring(duration:bounce: 0)`), as a curve. */
+:root {
+  --ease-spring: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* Why it works deck (why-section.tsx): each transform part keeps its own timing, as in SwipeDeck —
+   scatter settles in 420 ms, the lift pops in 220 ms, a released card springs home in 350 ms. */
+/* --reveal: 0 = still a tinted card at the back, 1 = the finished blue card with its words. */
+@property --reveal {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+.deck-card {
+  background-color: color-mix(in srgb, var(--color-blue) calc(var(--reveal) * 100%), var(--deck-tint));
+  transition:
+    translate 350ms var(--ease-spring),
+    rotate 420ms var(--ease-spring),
+    scale 220ms var(--ease-spring),
+    box-shadow 220ms ease-out,
+    --reveal 420ms ease-out;
+}
+/* The words come in over the second half of the reveal, once the card is mostly blue. */
+.deck-face {
+  opacity: clamp(0, calc(var(--reveal) * 2 - 1), 1);
+}
+.deck-tilt {
+  transform-origin: 50% 100%;
+  transition: rotate 350ms var(--ease-spring);
+}
+/* A card joining the back of the deck grows in from 0.92 (the app's insertion transition). */
+.deck-enter {
+  animation: deck-enter 420ms var(--ease-spring) both;
+}
+@keyframes deck-enter {
+  from {
+    opacity: 0;
+    scale: 0.92;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .deck-card,
+  .deck-tilt {
+    transition: --reveal 220ms ease-out;
+  }
+  .deck-enter {
+    animation: deck-fade 220ms ease-out both;
+  }
+}
+@keyframes deck-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The hero still waits out of sight until the swivel's first frame is ready (hero-swivel.tsx), so
+   the settled phone never flashes before the swivel starts. It shows for Reduce Motion, without
+   JavaScript, and whenever the video can't play. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js .hero-still[data-mode="pending"],
+  .hero-still[data-mode="video"] {
+    opacity: 0;
+  }
 }

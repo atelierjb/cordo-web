@@ -1,0 +1,59 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { onIntro, prefersReducedMotion } from "./intro";
+
+// The hero's E·S·P indicators walk through a deposit, in the app's three indicator states:
+// empty (grey outline) → current (filled blue) → banked (blue outline). All empty, then E current,
+// then E banked while S is current, then P current — and round again. Reduce Motion: the still
+// pose from the board (S current between two banked rings).
+
+type State = "empty" | "current" | "banked";
+const fields = ["E", "S", "P"] as const;
+const steps: State[][] = [
+  ["empty", "empty", "empty"],
+  ["current", "empty", "empty"],
+  ["banked", "current", "empty"],
+  ["banked", "banked", "current"],
+];
+const still: State[] = ["banked", "current", "banked"];
+const stepMs = 900;
+
+const look: Record<State, string> = {
+  empty: "border-muted bg-transparent text-muted-strong",
+  current: "border-blue bg-blue text-white",
+  banked: "border-blue bg-blue-tint text-blue",
+};
+
+export function EspRings() {
+  const [step, setStep] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+    let timer = 0;
+    const stopIntro = onIntro(() => {
+      setStep(0);
+      timer = window.setInterval(() => {
+        if (!document.hidden) setStep((s) => ((s ?? 0) + 1) % steps.length);
+      }, stepMs);
+    });
+    return () => {
+      stopIntro();
+      window.clearInterval(timer);
+    };
+  }, []);
+
+  const states = step === null ? still : steps[step];
+  return (
+    <div className="flex gap-1.5" aria-hidden>
+      {fields.map((field, i) => (
+        <span
+          key={field}
+          className={`inline-flex size-[26px] items-center justify-center rounded-full border text-xs transition-colors duration-300 ease-out ${look[states[i]]}`}
+        >
+          {field}
+        </span>
+      ))}
+    </div>
+  );
+}

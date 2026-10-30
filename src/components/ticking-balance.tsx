@@ -1,0 +1,83 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { prefersReducedMotion } from "./intro";
+
+// The Total deposits number, always ticking up by one — an odometer: each digit is a column of
+// 0–9 that rolls to its new value, so only the digits that change move. It runs only while the card
+// is on screen and the tab is visible. Reduce Motion: the number stands still.
+
+const tickMs = 1600;
+const rollMs = 450;
+
+/** One digit column. A 9 → 0 rolls on to a second 0 below the 9, then snaps back to the top one. */
+function Digit({ value }: { value: number }) {
+  const [shown, setShown] = useState(value);
+  const [animate, setAnimate] = useState(true);
+  const previous = useRef(value);
+
+  useEffect(() => {
+    if (value === previous.current) return;
+    const wrapped = value === 0 && previous.current === 9;
+    previous.current = value;
+    setAnimate(true);
+    setShown(wrapped ? 10 : value);
+  }, [value]);
+
+  return (
+    <span className="relative inline-block h-[1em] overflow-hidden align-top">
+      <span
+        className="flex flex-col"
+        style={{
+          transform: `translateY(${-shown}em)`,
+          transition: animate ? `transform ${rollMs}ms cubic-bezier(0.23, 1, 0.32, 1)` : "none",
+        }}
+        onTransitionEnd={() => {
+          if (shown === 10) {
+            setAnimate(false);
+            setShown(0);
+          }
+        }}
+      >
+        {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((d, i) => (
+          <span key={i} className="block h-[1em] leading-none">
+            {d}
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
+
+export function TickingBalance({ from, className = "" }: { from: number; className?: string }) {
+  const [count, setCount] = useState(from);
+  const root = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    const el = root.current;
+    if (!el || prefersReducedMotion()) return;
+    let visible = false;
+    const observer = new IntersectionObserver(([entry]) => (visible = entry.isIntersecting));
+    observer.observe(el);
+    const timer = window.setInterval(() => {
+      if (visible && !document.hidden) setCount((c) => c + 1);
+    }, tickMs);
+    return () => {
+      observer.disconnect();
+      window.clearInterval(timer);
+    };
+  }, []);
+
+  const digits = String(count).split("").map(Number);
+  return (
+    <p ref={root} className={className}>
+      <span className="sr-only">A growing number of deposits</span>
+      <span aria-hidden className="inline-flex leading-none">
+        {digits.map((d, i) => (
+          // Keyed from the right, so the ones digit stays the ones digit when a new column appears.
+          <Digit key={digits.length - i} value={d} />
+        ))}
+      </span>
+    </p>
+  );
+}

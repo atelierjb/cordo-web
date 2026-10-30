@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# cordo-web
 
-## Getting Started
+The website for Cordo (App Store: inCordo) — the landing page, the public Privacy Policy and Terms
+of Service, and Support. Next.js 16 (App Router, static), Tailwind 4.
 
-First, run the development server:
-
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```sh
+npm install
+npm run dev      # http://localhost:3000
+npm run build    # every route prerenders as static HTML
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Where things come from
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Design:** pen.dev, `ESP/Marketing/cordo-app-design-sketches.pen` › "Cordo — Website explorations" ›
+  **"A++ · Sharp (edited)"**. Tokens in `src/app/globals.css` mirror the board and the app's
+  `Shared/DesignSystem/DSColor.swift`; the dark band re-scopes them with `.theme-dark`.
+- **Type:** Untitled Sans Regular (Klim, web licence, order [removed]) in `src/app/fonts/`. Regular
+  weight only — never add bold.
+- **Copy:** follows the app's glossary (ESP/CLAUDE.md): deposit / bank / balance, no streaks, never
+  "only goes up".
+- **Legal text** (`src/content/legal.ts`) is the public copy of the app's
+  `App/Features/Onboarding/LegalDocument.swift`. App Store Connect links to `/privacy`; change both together.
+- **Why it works cards** (`src/content/why.ts`) mirror `App/Features/Science/ScienceView.swift`.
+- **Facts** (`src/content/site.ts`): App Store ID, trial length, legal date and the support address
+  follow `ESPCore/ESPConstants.swift`. `contactEmail` is empty until `ESPConstants.feedbackEmail` is set;
+  until then Support and the legal pages point to Settings › Feedback in the app.
+- **Hero phone:** the swivel is 156 PNG frames (2160×3840, transparent) played at 60 fps, encoded twice
+  with alpha into `public/hero/` — VP9 for Chrome/Firefox, HEVC for Safari and iOS — and its last frame
+  (`src/assets/home-phone.png`) is the still for Reduce Motion and fallbacks. Re-encode from the frames folder:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+  ```sh
+  ffmpeg -framerate 60 -i frame_%03d.png -vf scale=1080:1920:flags=lanczos -c:v libvpx-vp9 \
+    -pix_fmt yuva420p -b:v 0 -crf 30 -row-mt 1 -auto-alt-ref 0 -an public/hero/swivel.webm
+  ffmpeg -framerate 60 -i frame_%03d.png -vf scale=1080:1920:flags=lanczos,format=bgra \
+    -c:v hevc_videotoolbox -alpha_quality 0.9 -q:v 65 -tag:v hvc1 -movflags +faststart -an public/hero/swivel-hevc.mov
+  ```
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+  It uses Apple's iPhone 17 Pro Max bezel, which Apple's Design Resources licence allows in marketing images.
+- **Motion that mirrors the app:** the Why it works deck ports `App/Components/DS/SwipeDeck.swift`
+  (lift, tilt, fling thresholds and curves); the E·S·P rings use the app's indicator states.
+- **Tailwind** runs through PostCSS (`postcss.config.mjs`), as in Next's CSS guide.
+- **Loading screen** (`src/components/loading-screen.tsx`): the app's compound loop, ported 1:1 from
+  `ESP/Packages/CordoMark` into `src/components/cordo-motion.ts` (geometry, easing, `handOff`, the
+  carve-out renderer). Change both together. It plays once per session (`sessionStorage`), only with
+  JavaScript, always finishes on the logo at rest, and pulses instead under Reduce Motion.
