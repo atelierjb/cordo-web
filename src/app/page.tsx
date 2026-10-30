@@ -1,5 +1,6 @@
 import { Cloud, Hand, Smartphone } from "lucide-react";
 import { EspRings } from "@/components/esp-rings";
+import { FadingWeek } from "@/components/fading-week";
 import { HeroSwivel } from "@/components/hero-swivel";
 import { Mark } from "@/components/mark";
 import { StackDeck } from "@/components/stack-deck";
@@ -12,13 +13,6 @@ import homePhone from "@/assets/home-phone.png";
 // The landing page — pen.dev "Cordo — Website explorations" › "A++ · Sharp (edited)", section by
 // section. Copy follows the app's glossary (deposit / bank / balance; no streaks, nothing that says
 // the balance "only goes up").
-
-const fading = [
-  { day: "Mon", line: "Spoke up first in the standup.", fade: "opacity-100" },
-  { day: "Tue", line: "Held my read through the whole client call.", fade: "opacity-70" },
-  { day: "Wed", line: "Shipped the fix even though it was late.", fade: "opacity-45" },
-  { day: "Thu", line: "Asked for the feedback I was avoiding.", fade: "opacity-25" },
-];
 
 const fields = [
   { field: "E", name: "Effort", line: "What you gave — even if it didn't land." },
@@ -63,25 +57,17 @@ export default function Home() {
         </Container>
       </section>
 
-      {/* The problem */}
+      {/* The problem — centred, with the fading week beneath the headings */}
       <section>
-        <Container className="grid items-center gap-12 py-24 lg:grid-cols-[640px_1fr] lg:gap-20 lg:py-[140px]">
-          <div>
-            <Eyebrow>The problem</Eyebrow>
-            <h2 className="mt-5 text-headline">
-              You forget your wins. <br />
-              You remember your misses.
-            </h2>
-            <p className="mt-5 text-body text-muted-strong">That’s how memory is wired. Cordo keeps the record straight.</p>
-          </div>
-          <div className="flex flex-col gap-2" aria-label="A week of things that happened, fading from memory">
-            {fading.map(({ day, line, fade }) => (
-              <p key={day} className={`flex items-center gap-4 rounded-tile bg-tile px-5 py-[18px] ${fade}`}>
-                <span className="w-8 shrink-0 text-[13px] text-muted-strong">{day}</span>
-                <span className="text-[19px] tracking-[-0.025em] max-sm:text-[17px]">{line}</span>
-              </p>
-            ))}
-            <p className="mt-2 text-[13px] text-muted-strong">Four good moments. Gone by Friday.</p>
+        <Container className="flex flex-col items-center py-24 text-center lg:py-[140px]">
+          <Eyebrow>The problem</Eyebrow>
+          <h2 className="mt-5 text-headline">
+            You forget your wins. <br />
+            You remember your misses.
+          </h2>
+          <p className="mt-5 text-body text-muted-strong">That’s how memory is wired. Cordo keeps the record straight.</p>
+          <div className="mt-14 w-full text-left">
+            <FadingWeek />
           </div>
         </Container>
       </section>

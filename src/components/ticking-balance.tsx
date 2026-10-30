@@ -25,7 +25,9 @@ function Digit({ value }: { value: number }) {
   }, [value]);
 
   return (
-    <span className="relative inline-block h-[1em] overflow-hidden align-top">
+    // Masked top and bottom only (clip-path, not overflow), so a glyph's ink can spill past its
+    // column sideways — the tight tracking makes columns narrower than the digits.
+    <span className="relative inline-block h-[1em] align-top" style={{ clipPath: "inset(0 -0.5em)" }}>
       <span
         className="flex flex-col"
         style={{
@@ -72,7 +74,10 @@ export function TickingBalance({ from, className = "" }: { from: number; classNa
   return (
     <p ref={root} className={className}>
       <span className="sr-only">A growing number of deposits</span>
-      <span aria-hidden className="inline-flex leading-none">
+      {/* Tabular figures: every digit is the same width (Untitled Sans tnum), so the number never shifts.
+          A block-level row: without overflow:hidden, each column's baseline is its strip's last digit,
+          so an inline row would line up on that and grow ~10em taller than it looks. */}
+      <span aria-hidden className="flex leading-none tabular-nums">
         {digits.map((d, i) => (
           // Keyed from the right, so the ones digit stays the ones digit when a new column appears.
           <Digit key={digits.length - i} value={d} />

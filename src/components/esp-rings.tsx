@@ -17,7 +17,7 @@ const steps: State[][] = [
   ["banked", "banked", "current"],
 ];
 const still: State[] = ["banked", "current", "banked"];
-const stepMs = 900;
+const stepMs = 1600;
 
 const look: Record<State, string> = {
   empty: "border-muted bg-transparent text-muted-strong",
@@ -49,7 +49,7 @@ export function EspRings() {
       {fields.map((field, i) => (
         <span
           key={field}
-          className={`inline-flex size-[26px] items-center justify-center rounded-full border text-xs transition-colors duration-300 ease-out ${look[states[i]]}`}
+          className={`inline-flex size-[26px] items-center justify-center rounded-full border text-xs transition-colors duration-500 ease-out ${look[states[i]]}`}
         >
           {field}
         </span>

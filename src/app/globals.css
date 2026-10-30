@@ -107,3 +107,36 @@ html.js:not(.loader-seen) {
     opacity: 0;
   }
 }
+
+/* The problem section's fading week (fading-week.tsx): rows ease back and down as a new day arrives
+   on top, dropping in from above. Until the loop starts, the rows wait out of sight — but only with
+   JavaScript and motion; otherwise the finished stack simply shows. */
+.fading-week-row {
+  transform-origin: 50% 0;
+  transition:
+    translate 600ms cubic-bezier(0.22, 1, 0.36, 1),
+    scale 600ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 500ms ease-out;
+  animation: fading-week-in 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+/* Opaque within the first third, so the day it covers never shows through while it rises. */
+@keyframes fading-week-in {
+  from {
+    opacity: 0;
+    transform: translateY(-28px) scale(1.03);
+  }
+  35% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.js .fading-week[data-started="false"] .fading-week-row {
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fading-week-row {
+    animation: none;
+    transition: none;
+  }
+}
