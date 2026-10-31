@@ -18,16 +18,24 @@ const days = [
 ];
 
 const stepMs = 1100;
-const holdMs = 3600;
-const fadeMs = 500;
-/** How faint a day's words get at each depth (0 = the front). */
-const fade = [1, 0.55, 0.4, 0.3, 0.22];
+/** After the last day, one more beat before the fade — the same tempo as the days arriving. */
+const holdMs = stepMs;
+/** The whole stack fades out together before the week starts again — quick at first, then a long,
+ *  soft tail (a strong ease-out). */
+const fadeMs = 700;
+const fadeEase = "cubic-bezier(0.16, 1, 0.3, 1)";
+/** How faint a day's words get at each depth (0 = the front)… */
+const fade = [1, 0.5, 0.32, 0.2, 0.1];
+/** …and how far its card has faded into the page, in % (the card stays opaque, so nothing behind it
+ *  shows through — it fades by turning into the background colour, border and shadow going with it). */
+const away = [0, 35, 60, 80, 92];
 
 /** Perspective: each row back is `shrink` the size of the one in front… */
 const shrink = 0.92;
-/** …and each step back is `closeUp` of the one before (the first step is --row-step). These keep every
- *  row's line clear of the row in front, at every depth. */
-const closeUp = 0.915;
+/** …and each step back is `closeUp` of the one before (the first step is --row-step). */
+const closeUp = 0.92;
+// Every row keeps its words centred and its full size; the steps are tight, so the row in front
+// covers part of each line behind it — a real stack, where the older days half-hide.
 /** How many first-steps down a row at `depth` sits: 1 + closeUp + closeUp² + … */
 const offset = (depth: number) => (1 - closeUp ** depth) / (1 - closeUp);
 const deepest = days.length - 1;
@@ -105,8 +113,10 @@ export function FadingWeek() {
   return (
     <div
       ref={root}
-      className="fading-week relative mx-auto w-full max-w-[600px] [--row-h:84px] [--row-step:62px] sm:[--row-h:76px] sm:[--row-step:58px]"
-      style={{ height: stackHeight }}
+      className="fading-week relative mx-auto w-full max-w-[600px] [--row-h:84px] [--row-step:45px] sm:[--row-h:76px] sm:[--row-step:42px]"
+      // The fade-out is on the stack, not the rows: each row's entrance animation holds its own
+      // opacity, which would turn a row-level fade into an instant cut.
+      style={{ height: stackHeight, opacity: leaving ? 0 : 1, transition: `opacity ${fadeMs}ms ${fadeEase}` }}
       data-started={started || reduceMotion}
       aria-label="A week of things you did, fading from memory"
       role="img"
@@ -116,17 +126,19 @@ export function FadingWeek() {
         return (
           <div
             key={day}
-            className="fading-week-row absolute inset-x-0 top-0 flex h-[var(--row-h)] items-center justify-between gap-4 rounded-tile border border-hairline bg-tile px-5 shadow-[0_1px_2px_rgba(22,26,34,0.04)] sm:px-6"
+            className="fading-week-row absolute inset-x-0 top-0 flex h-[var(--row-h)] items-center justify-between gap-4 rounded-tile border px-5 sm:px-6"
             style={{
+              backgroundColor: `color-mix(in srgb, var(--color-bg) ${away[depth]}%, var(--color-tile))`,
+              borderColor: `color-mix(in srgb, var(--color-hairline) ${100 - away[depth]}%, transparent)`,
+              boxShadow: depth === 0 ? "0 1px 2px rgba(22, 26, 34, 0.04)" : "none",
               zIndex: days.length - depth,
               translate: `0 calc(${offset(depth).toFixed(4)} * var(--row-step))`,
               scale: `${(shrink ** depth).toFixed(4)}`,
-              opacity: leaving ? 0 : 1,
             }}
           >
             <span
               // The front day may take two lines on a phone; the ones behind show one, trailing off.
-              className={`text-[16px] leading-snug tracking-[-0.02em] transition-opacity duration-500 sm:line-clamp-1 sm:text-[19px] ${
+              className={`fading-week-words text-[16px] leading-snug tracking-[-0.02em] sm:line-clamp-1 sm:text-[19px] ${
                 depth === 0 ? "line-clamp-2" : "line-clamp-1"
               }`}
               style={{ opacity: fade[depth] }}
@@ -134,7 +146,7 @@ export function FadingWeek() {
               {line}
             </span>
             <span
-              className="shrink-0 rounded-tile bg-hairline px-2.5 py-1.5 text-[13px] text-muted-strong transition-opacity duration-500"
+              className="fading-week-words shrink-0 rounded-tile bg-hairline px-2.5 py-1.5 text-[13px] text-muted-strong"
               style={{ opacity: fade[depth] }}
             >
               {day}
