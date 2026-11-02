@@ -56,7 +56,7 @@ export function WhatChanges() {
         // One card per pair, as a list: the before line, then the with-Cordo line beneath it.
         <div
           key={before}
-          className="flex flex-col items-center gap-2 rounded-tile bg-tile px-6 py-6 text-center sm:px-8 sm:py-7"
+          className="flex flex-col items-start gap-2 rounded-tile bg-tile px-6 py-6 text-left sm:items-center sm:px-8 sm:py-7 sm:text-center"
           style={
             {
               "--wc-delay": `${i * staggerMs}ms`,

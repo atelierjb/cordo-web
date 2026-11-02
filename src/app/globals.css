@@ -301,6 +301,40 @@ html.js:not(.loader-seen) {
   }
 }
 
+/* The Total deposits card (Watch it grow), from the app's HomeView.totalCardFace. Every length is a
+   share of the card's width (cqw on the children). --pad is the padding on every edge, measured to
+   the glyphs' ink; Untitled Sans in a 1em line box puts digits' ink at 0.149em–0.887em from the
+   top (0.738em tall) and a capital's top 0.161em down, with ink starting 0.04em in. Wide: the app's
+   shape (392 × 85.3), the figure top-right, level with the label, filling the height between the
+   paddings. Phone: a taller card with the figure bigger and bottom-right, clear of the label. */
+.total-card {
+  aspect-ratio: 392 / 85.3;
+  --pad: 3.2cqw;
+  --label: max(12px, 2.2cqw);
+  --figure: calc((21.8cqw - 2 * var(--pad)) / 0.738);
+}
+.total-card-label {
+  font-size: var(--label);
+  top: calc(var(--pad) - 0.161 * var(--label));
+  left: calc(var(--pad) - 0.04 * var(--label));
+}
+.total-card-figure {
+  font-size: var(--figure);
+  top: calc(var(--pad) - 0.149 * var(--figure));
+  right: var(--pad);
+}
+@media (max-width: 639px) {
+  .total-card {
+    aspect-ratio: 2 / 1;
+    --pad: 5cqw;
+    --figure: 40cqw;
+  }
+  .total-card-figure {
+    top: auto;
+    bottom: calc(var(--pad) - 0.113 * var(--figure));
+  }
+}
+
 /* The problem section's fading week (fading-week.tsx): rows ease back and down as a new day arrives
    on top, dropping in from above. Until the loop starts, the rows wait out of sight — but only with
    JavaScript and motion; otherwise the finished stack simply shows. */

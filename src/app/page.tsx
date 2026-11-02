@@ -71,8 +71,8 @@ export default function Home() {
             eyebrow="The problem"
             title={
               <>
-                <BlurredLine scale={1.4}>You forget your wins.</BlurredLine> <br />
-                You remember your misses.
+                <BlurredLine scale={1.4}>You tend to forget your wins,</BlurredLine> <br />
+                while focusing too much on your misses.
               </>
             }
             sub={
@@ -106,37 +106,13 @@ export default function Home() {
             title="A balance that keeps growing."
             sub="No streaks. Nothing resets. A missed day takes nothing away."
           />
-          {/* HomeView's totalCardFace: "Total deposits" top-left, the figure top-right, the same padding
-              (3.2% of the width, the app's 12pt) on every edge, measured to the glyphs' ink, and the
-              mark faintly at the top left. The figure fills the height between the paddings. Glyph
-              offsets are Untitled Sans' metrics in a 1em line box: digits' ink runs 0.149em–0.887em
-              from the top; a capital's top sits 0.161em down; ink starts 0.04em in. */}
-          <div
-            className="@container relative mt-12 w-full max-w-[800px] overflow-hidden rounded-tile bg-blue text-left text-white"
-            style={{ aspectRatio: "392 / 85.3" }}
-          >
+          {/* HomeView's totalCardFace, laid out in globals.css (.total-card): "Total deposits"
+              top-left, the figure top-right, the same padding on every edge measured to the glyphs'
+              ink; taller on a phone, with the figure bottom-right. */}
+          <div className="total-card @container relative mt-12 w-full max-w-[800px] overflow-hidden rounded-tile bg-blue text-left text-white">
             <Mark className="pointer-events-none absolute left-0 -top-[6cqw] w-[41cqw] text-white opacity-[0.06]" />
-            <p
-              className="absolute leading-none"
-              style={{
-                fontSize: "max(12px, 2.2cqw)",
-                top: "calc(3.2cqw - 0.161 * max(12px, 2.2cqw))",
-                left: "calc(3.2cqw - 0.04 * max(12px, 2.2cqw))",
-              }}
-            >
-              Total deposits
-            </p>
-            <TickingBalance
-              from={249}
-              className="absolute leading-none tracking-[-0.083em]"
-              style={{
-                // The card's height (21.8cqw) less two paddings is the digits' ink (0.738em).
-                fontSize: "calc((21.8cqw - 6.4cqw) / 0.738)",
-                top: "calc(3.2cqw - 0.149 * (21.8cqw - 6.4cqw) / 0.738)",
-                // Tabular digits' side bearing and the tracking cancel out: the column's edge is the ink's.
-                right: "3.2cqw",
-              }}
-            />
+            <p className="total-card-label absolute leading-none">Total deposits</p>
+            <TickingBalance from={249} className="total-card-figure absolute leading-none tracking-[-0.083em]" />
           </div>
         </Container>
       </section>

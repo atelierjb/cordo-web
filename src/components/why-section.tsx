@@ -43,9 +43,11 @@ export function WhySection() {
         id={`${id}-card`}
         role="tabpanel"
         aria-labelledby={`${id}-dot-${active}`}
-        className="@container relative mx-auto mt-12 aspect-[620/640] w-full max-w-[620px] text-left max-sm:aspect-[620/860]"
+        className="@container relative mx-auto mt-12 aspect-[620/640] w-full max-w-[620px] text-left max-sm:aspect-[620/880]"
       >
-        <div className="absolute left-[14.5%] top-[7.8%] h-[84.4%] w-[71%]">
+        {/* The pile's box: the board's proportions on a wide screen; on a phone the cards take
+            nearly the full width. */}
+        <div className="absolute left-[14.5%] top-[7.8%] h-[84.4%] w-[71%] max-sm:left-[6%] max-sm:top-[5%] max-sm:h-[90%] max-sm:w-[88%]">
           <CardStack
             ref={stack}
             cards={whyCards.map((card, i) => (

@@ -29,8 +29,9 @@ export function StackDeck() {
   const paused = useDeckPause(section);
 
   return (
-    <div ref={section} className="@container relative mx-auto aspect-[620/640] w-full max-w-[620px]">
-      <div className="absolute left-[14.5%] top-[7.8%] h-[84.4%] w-[71%]">
+    <div ref={section} className="@container relative mx-auto aspect-[620/640] w-full max-w-[620px] max-sm:aspect-[620/720]">
+      {/* The pile's box, as in Why it works: nearly the full width on a phone. */}
+      <div className="absolute left-[14.5%] top-[7.8%] h-[84.4%] w-[71%] max-sm:left-[6%] max-sm:top-[5%] max-sm:h-[90%] max-sm:w-[88%]">
         <CardStack
           cards={deposits.map((deposit) => (
             <StackCard key={deposit.seq} {...deposit} />

@@ -7,11 +7,12 @@ import { Highlight } from "./ui";
 // Three short prompts, as one sentence that answers the problem above it ("So before it fades, jot
 // down: the effort you gave, a success you had, a bit of progress you made."), each prompt's key word
 // highlighted, over three cards: the field's ring and name at the top, what it asks for written out
-// beneath. On a wide screen it moves through them one at a time: the current phrase, its word and its
-// card are at full strength while the others step back, and the card's explanation types itself in. Hovering or
-// focusing a column picks it (and holds it there). On a narrow screen it cycles too, but only the
-// current card shows, with the page dots beneath it; a tap moves on. Under Reduce Motion and without
-// JavaScript all three show at once. Prompts follow ESPCore's EvidenceField.
+// beneath. It moves through them one at a time: the current phrase, its word and its card are at full
+// strength while the others step back, and the card's explanation types itself in. Clicking or
+// tapping a phrase in the line makes it current; on a wide screen hovering or focusing a card picks
+// it (and holds it there). On a narrow screen only the current card shows, with the page dots
+// beneath it; a tap on the card moves on. Under Reduce Motion and without JavaScript all three show
+// at once. Prompts follow ESPCore's EvidenceField.
 
 const prompts = [
   {
@@ -109,14 +110,36 @@ export function EspPrompts() {
         So before it fades, jot down:{" "}
         {prompts.map(({ before, word, after }, i) => (
           <Fragment key={word}>
-            {/* On a wide screen each phrase stays on one line, so a highlight never breaks mid-phrase. */}
-            <span
-              className={`transition-colors duration-300 ease-out lg:whitespace-nowrap ${isOn(i) ? "text-ink" : "text-muted"}`}
-            >
-              {before}
-              <Highlight tone={isOn(i) ? "blue" : "faded"}>{word}</Highlight>
-              {after}
-            </span>
+            {/* On a wide screen each phrase stays on one line, so a highlight never breaks mid-phrase.
+                While it cycles, each phrase works as a button — tap, click, Enter or Space makes it
+                current. (A span, not a <button>: a button can't wrap across lines in the sentence.) */}
+            {cycling ? (
+              <span
+                role="button"
+                tabIndex={0}
+                onClick={() => setActive(i)}
+                onKeyDown={(event) => {
+                  if (event.key !== "Enter" && event.key !== " ") return;
+                  event.preventDefault();
+                  setActive(i);
+                }}
+                aria-pressed={i === active}
+                aria-controls={`${id}-cards`}
+                className={`cursor-pointer rounded-tile transition-colors duration-300 ease-out lg:whitespace-nowrap ${
+                  isOn(i) ? "text-ink" : "text-muted hover:text-muted-strong"
+                }`}
+              >
+                {before}
+                <Highlight tone={isOn(i) ? "blue" : "faded"}>{word}</Highlight>
+                {after}
+              </span>
+            ) : (
+              <span className="lg:whitespace-nowrap">
+                {before}
+                <Highlight>{word}</Highlight>
+                {after}
+              </span>
+            )}
             {i < prompts.length - 1 ? " " : null}
           </Fragment>
         ))}
