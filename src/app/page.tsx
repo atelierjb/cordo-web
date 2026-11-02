@@ -1,12 +1,13 @@
 import { Cloud, Hand, Smartphone } from "lucide-react";
 import type { ReactNode } from "react";
 import { EspRings } from "@/components/esp-rings";
+import { EspPrompts } from "@/components/esp-prompts";
 import { FadingWeek } from "@/components/fading-week";
 import { HeroBackdrop } from "@/components/hero-backdrop";
 import { HeroScroll } from "@/components/hero-scroll";
 import { Mark } from "@/components/mark";
 import { StackDeck } from "@/components/stack-deck";
-import { Container, Eyebrow, Ring, TileButton } from "@/components/ui";
+import { Container, Eyebrow, TileButton } from "@/components/ui";
 import { TickingBalance } from "@/components/ticking-balance";
 import { WhySection } from "@/components/why-section";
 import { appStoreUrl } from "@/content/site";
@@ -14,12 +15,6 @@ import { appStoreUrl } from "@/content/site";
 // The landing page — pen.dev "Cordo — Website explorations" › "A++ · Sharp · Centred · StoryBrand",
 // section by section: every section centred, its heading above its visual. Copy follows the app's
 // glossary (deposit / bank / balance; no streaks, nothing that says the balance "only goes up").
-
-const fields = [
-  { field: "E", name: "Effort", line: "What you gave — even if it didn't land." },
-  { field: "S", name: "Success", line: "What went right, big or small." },
-  { field: "P", name: "Progress", line: "How you moved forward, however small." },
-] as const;
 
 const changes = [
   ["One hard day rewrites the whole week.", "One hard day sits next to 249 things you did."],
@@ -97,32 +92,12 @@ export default function Home() {
         </Container>
       </section>
 
-      {/* 01 · Bank */}
+      {/* Three short prompts — as one sentence over three columns (esp-prompts.tsx) */}
       <section id="how-it-works" className="scroll-mt-24">
         <Container className="flex flex-col items-center py-24 text-center lg:py-[120px]">
-          <Heading
-            eyebrow="01 · Bank"
-            title={
-              <>
-                Remember what you did. <br />
-                Three short prompts.
-              </>
-            }
-            sub="Effort, Success or Progress — answer one. That’s a deposit."
-          />
-          <div className="mt-12 grid w-full gap-2 md:grid-cols-3">
-            {fields.map(({ field, name, line }) => (
-              <div
-                key={field}
-                className="flex min-h-[200px] flex-col items-center justify-between rounded-tile bg-tile p-7 md:min-h-[260px]"
-              >
-                <Ring field={field} />
-                <div className="mt-10 flex flex-col gap-1.5">
-                  <h3 className="text-card">{name}</h3>
-                  <p className="text-base text-muted-strong">{line}</p>
-                </div>
-              </div>
-            ))}
+          <Eyebrow>Three short prompts</Eyebrow>
+          <div className="mt-5 w-full">
+            <EspPrompts />
           </div>
         </Container>
       </section>

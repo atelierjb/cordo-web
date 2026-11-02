@@ -178,6 +178,18 @@ html.js:not(.loader-seen) {
   }
 }
 
+/* 01 · Bank (esp-prompts.tsx): while it cycles, the current prompt's answer types itself in. */
+@media (prefers-reduced-motion: no-preference) {
+  .esp-prompts[data-cycling="true"] .esp-prompt[data-on="true"] .esp-type > span > span {
+    animation: esp-type 80ms ease-out both;
+  }
+}
+@keyframes esp-type {
+  from {
+    opacity: 0;
+  }
+}
+
 /* The problem section's fading week (fading-week.tsx): rows ease back and down as a new day arrives
    on top, dropping in from above. Until the loop starts, the rows wait out of sight — but only with
    JavaScript and motion; otherwise the finished stack simply shows. */
