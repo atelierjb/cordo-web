@@ -18,11 +18,12 @@ const days = [
 ];
 
 const stepMs = 1100;
-/** After the last day, one more beat before the fade — the same tempo as the days arriving. */
-const holdMs = stepMs;
-/** The whole stack fades out together before the week starts again — quick at first, then a long,
- *  soft tail (a strong ease-out). */
-const fadeMs = 700;
+/** The whole stack fades out together before the week starts again — quick at first, then a soft
+ *  tail (a strong ease-out). */
+const fadeMs = 550;
+/** After the last day, the fade starts so that it ends one step after Friday arrived: Monday comes
+ *  in on the beat, so the loop has no break in its tempo. */
+const holdMs = stepMs - fadeMs;
 const fadeEase = "cubic-bezier(0.16, 1, 0.3, 1)";
 /** How faint a day's words get at each depth (0 = the front)… */
 const fade = [1, 0.5, 0.32, 0.2, 0.1];
@@ -101,7 +102,9 @@ export function FadingWeek() {
         shownRef.current = 0;
         setShown(0);
         setLeaving(false);
-        timer = window.setTimeout(next, 250);
+        // One frame with no days, so Monday mounts afresh and drops in, rather than sliding up from
+        // where it sat at the back of the old week.
+        timer = window.setTimeout(next, 50);
       }, fadeMs);
     };
     timer = window.setTimeout(next, n === 0 ? 250 : stepMs);

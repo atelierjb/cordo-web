@@ -40,7 +40,9 @@ const loaderGate = `(function(){var d=document.documentElement;d.classList.add("
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // The gate script changes <html>'s classes before React hydrates.
-    <html lang="en" className={untitled.variable} suppressHydrationWarning>
+    // data-scroll-behavior: Next turns the smooth scroll (globals.css) off while it changes pages,
+    // so a new page still opens at its top at once; only in-page links (the nav) glide.
+    <html lang="en" className={untitled.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: loaderGate }} />
       </head>

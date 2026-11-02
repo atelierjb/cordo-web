@@ -62,6 +62,12 @@
        doesn't jump sideways when the scrollbar comes back. */
     scrollbar-gutter: stable;
   }
+  /* The nav's section links glide down to their section (not under Reduce Motion). */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
   body {
     font-family: var(--font-sans);
     font-weight: 400;
