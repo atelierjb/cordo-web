@@ -4,26 +4,21 @@ import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { CardStack, type CardStackHandle } from "./card-stack";
 import { Mark } from "./mark";
 import { PageDots } from "./page-dots";
-import { useDeckPause } from "./use-deck-pause";
 import { Eyebrow } from "./ui";
 import { whyCards, type WhyCard } from "@/content/why";
 
 // Why it works: the six ideas as a pile of cards (CardStack, adapted from React Bits' Stack), centred
 // under the heading, with the app's page dots beneath. Drag or flick the top card and it's thrown
 // just clear of the pile and tucks in underneath; a click does the same; a dot brings its card up.
-// The pile also moves on by itself every few seconds — paused on hover, while you drag, while the
-// section has focus, when it's off screen or the tab is hidden, and always under Reduce Motion.
+// It only moves when you move it — no autoplay, so each idea stays as long as you're reading it.
 
 const count = whyCards.length;
-const autoplayMs = 6000;
-/** Clicks and autoplay throw up and to the right. */
+/** Clicks, dots and keys throw up and to the right. */
 const exit: [number, number] = [1, -0.35];
 
 export function WhySection() {
   const [active, setActive] = useState(0);
   const stack = useRef<CardStackHandle>(null);
-  const section = useRef<HTMLDivElement>(null);
-  const paused = useDeckPause(section);
   const id = useId();
 
   function onDotKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -36,7 +31,7 @@ export function WhySection() {
   }
 
   return (
-    <div ref={section} className="flex flex-col items-center text-center">
+    <div className="flex flex-col items-center text-center">
       <Eyebrow>Why it works</Eyebrow>
       <h2 className="mt-5 text-headline">
         Built on how confidence <br className="max-sm:hidden" />
@@ -63,10 +58,6 @@ export function WhySection() {
             threshold={110}
             speed={0.85}
             sendToBackOnClick
-            autoplay
-            autoplayDelay={autoplayMs}
-            pauseOnHover
-            paused={paused}
             exit={exit}
             veilColor="#ffffff"
             shadow="0 12px 32px -12px rgba(22, 26, 34, 0.35)"

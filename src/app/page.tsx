@@ -71,7 +71,7 @@ export default function Home() {
             eyebrow="The problem"
             title={
               <>
-                You forget your wins. <br />
+                <BlurredLine scale={1.4}>You forget your wins.</BlurredLine> <br />
                 You remember your misses.
               </>
             }

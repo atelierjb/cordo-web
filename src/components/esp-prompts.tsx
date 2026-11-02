@@ -1,6 +1,7 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Fragment, useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
+import { PageDots } from "./page-dots";
 import { Highlight } from "./ui";
 
 // Three short prompts, as one sentence that answers the problem above it ("So before it fades, jot
@@ -8,8 +9,9 @@ import { Highlight } from "./ui";
 // highlighted, over three cards: the field's ring and name at the top, what it asks for written out
 // beneath. On a wide screen it moves through them one at a time: the current phrase, its word and its
 // card are at full strength while the others step back, and the card's explanation types itself in. Hovering or
-// focusing a column picks it (and holds it there). On narrow screens, under Reduce Motion and without
-// JavaScript, all three show at once. Prompts follow ESPCore's EvidenceField.
+// focusing a column picks it (and holds it there). On a narrow screen it cycles too, but only the
+// current card shows, with the page dots beneath it; a tap moves on. Under Reduce Motion and without
+// JavaScript all three show at once. Prompts follow ESPCore's EvidenceField.
 
 const prompts = [
   {
@@ -42,17 +44,27 @@ const stepMs = 4200;
 /** A character's turn in the typing, in ms. */
 const typeMs = 16;
 
-const wide = "(min-width: 1024px) and (prefers-reduced-motion: no-preference)";
-const subscribe = (onChange: () => void) => {
-  const query = window.matchMedia(wide);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-};
+/** A media query's answer, kept in step with the screen (false on the server). */
+function useMedia(query: string) {
+  return useSyncExternalStore(
+    (onChange) => {
+      const list = window.matchMedia(query);
+      list.addEventListener("change", onChange);
+      return () => list.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia(query).matches,
+    () => false,
+  );
+}
 
 export function EspPrompts() {
-  /** Cycling only on a wide screen with motion; otherwise every prompt is "current". */
-  const cycling = useSyncExternalStore(subscribe, () => window.matchMedia(wide).matches, () => false);
+  /** Cycling needs motion; without it every prompt is "current" and all three show. */
+  const cycling = useMedia("(prefers-reduced-motion: no-preference)");
+  /** Side by side on a wide screen; on a narrow one only the current card shows (`single`). */
+  const wide = useMedia("(min-width: 1024px)");
+  const single = cycling && !wide;
   const [active, setActive] = useState(0);
+  const id = useId();
   const [held, setHeld] = useState(false);
   const [onScreen, setOnScreen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -65,19 +77,31 @@ export function EspPrompts() {
     return () => observer.disconnect();
   }, []);
 
+  // Restarts on every change, so a prompt picked by hand gets its full turn too.
   useEffect(() => {
     if (!cycling || held || !onScreen) return;
     const timer = window.setInterval(() => {
       if (!document.hidden) setActive((i) => (i + 1) % prompts.length);
     }, stepMs);
     return () => window.clearInterval(timer);
-  }, [cycling, held, onScreen]);
+  }, [cycling, held, onScreen, active]);
 
   const isOn = (i: number) => !cycling || i === active;
+  /** Hover or focus on a wide screen picks a card and holds it there. */
   const pick = (i: number) => {
+    if (!wide) return;
     setActive(i);
     setHeld(true);
   };
+  const next = () => setActive((i) => (i + 1) % prompts.length);
+  function onDotKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+    if (step === undefined) return;
+    event.preventDefault();
+    const to = (active + step + prompts.length) % prompts.length;
+    setActive(to);
+    document.getElementById(`${id}-dot-${to}`)?.focus();
+  }
 
   return (
     <div ref={root} className="esp-prompts flex w-full flex-col items-center" data-cycling={cycling}>
@@ -99,19 +123,29 @@ export function EspPrompts() {
       </h2>
       <p className="mt-5 text-body text-muted-strong">Answer one. That’s a deposit.</p>
 
-      <div className="mt-14 grid w-full gap-10 lg:grid-cols-3 lg:gap-6" onMouseLeave={() => setHeld(false)}>
+      {/* On a narrow screen the cards share one spot (only the current one shows, crossfading);
+          tapping it moves on. */}
+      <div
+        id={`${id}-cards`}
+        className={`mt-14 grid w-full gap-10 lg:grid-cols-3 lg:gap-6 ${single ? "[grid-template-areas:'card']" : ""}`}
+        onMouseLeave={() => setHeld(false)}
+      >
         {prompts.map((p, i) => (
           <div
             key={p.field}
-            className="esp-prompt flex flex-col"
+            className={`esp-prompt flex flex-col transition-opacity duration-300 ease-out ${
+              single ? `[grid-area:card] ${i === active ? "" : "pointer-events-none opacity-0"}` : ""
+            }`}
             data-on={isOn(i)}
+            aria-hidden={single && i !== active ? true : undefined}
             onMouseEnter={() => cycling && pick(i)}
             onFocus={() => cycling && pick(i)}
             onBlur={() => setHeld(false)}
+            onClick={() => single && next()}
           >
             {/* The field's ring and name, and what it asks for written out beneath. */}
             <div
-              tabIndex={cycling ? 0 : undefined}
+              tabIndex={cycling && wide ? 0 : undefined}
               className={`flex min-h-[230px] flex-col justify-between gap-8 rounded-tile border bg-tile p-6 text-left outline-offset-4 transition-[opacity,border-color] duration-300 ease-out ${
                 isOn(i) ? "border-hairline opacity-100" : "border-transparent opacity-55"
               }`}
@@ -141,6 +175,19 @@ export function EspPrompts() {
           </div>
         ))}
       </div>
+      {single ? (
+        <PageDots
+          className="mt-4"
+          count={prompts.length}
+          active={active}
+          label="The three prompts"
+          dotId={(i) => `${id}-dot-${i}`}
+          dotLabel={(i) => prompts[i].name}
+          controls={`${id}-cards`}
+          onSelect={setActive}
+          onKeyDown={onDotKeyDown}
+        />
+      ) : null}
     </div>
   );
 }
