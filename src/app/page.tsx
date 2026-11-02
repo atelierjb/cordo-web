@@ -40,7 +40,7 @@ function Heading({ eyebrow, title, sub }: { eyebrow: string; title: ReactNode; s
     <>
       <Eyebrow>{eyebrow}</Eyebrow>
       <h2 className="mt-5 text-headline">{title}</h2>
-      <p className="mt-5 max-w-[680px] text-body text-muted-strong">{sub}</p>
+      <p className="mt-5 max-w-[760px] text-balance text-body text-muted-strong">{sub}</p>
     </>
   );
 }
@@ -102,7 +102,7 @@ export default function Home() {
         </Container>
       </section>
 
-      {/* 02 · Watch it grow — the Total deposits card, shaped like the app's Home card */}
+      {/* 02 · Watch it grow — the Total deposits card, in the app's Home card proportions */}
       <section>
         <Container className="flex flex-col items-center py-24 text-center lg:py-[120px]">
           <Heading
@@ -110,12 +110,36 @@ export default function Home() {
             title="A balance that keeps growing."
             sub="No streaks. Nothing resets. A missed day takes nothing away."
           />
-          <div className="@container relative mt-12 aspect-[4/1] w-full max-w-[1000px] overflow-hidden rounded-tile bg-blue text-left text-white max-sm:aspect-[3/1]">
-            <Mark className="pointer-events-none absolute -left-[3cqw] top-[5cqw] w-[36cqw] text-white opacity-[0.08]" />
-            <p className="absolute left-[3.2cqw] top-[2.8cqw] text-[max(13px,1.5cqw)]">Total deposits</p>
+          {/* HomeView's totalCardFace: "Total deposits" top-left, the figure top-right, the same padding
+              (3.2% of the width, the app's 12pt) on every edge, measured to the glyphs' ink, and the
+              mark faintly at the top left. The figure fills the height between the paddings. Glyph
+              offsets are Untitled Sans' metrics in a 1em line box: digits' ink runs 0.149em–0.887em
+              from the top; a capital's top sits 0.161em down; ink starts 0.04em in. */}
+          <div
+            className="@container relative mt-12 w-full max-w-[800px] overflow-hidden rounded-tile bg-blue text-left text-white"
+            style={{ aspectRatio: "392 / 85.3" }}
+          >
+            <Mark className="pointer-events-none absolute left-0 -top-[6cqw] w-[41cqw] text-white opacity-[0.06]" />
+            <p
+              className="absolute leading-none"
+              style={{
+                fontSize: "max(12px, 2.2cqw)",
+                top: "calc(3.2cqw - 0.161 * max(12px, 2.2cqw))",
+                left: "calc(3.2cqw - 0.04 * max(12px, 2.2cqw))",
+              }}
+            >
+              Total deposits
+            </p>
             <TickingBalance
               from={249}
-              className="absolute bottom-[1.4cqw] right-[3.2cqw] text-[19cqw] leading-none tracking-[-0.07em] max-sm:text-[23cqw]"
+              className="absolute leading-none tracking-[-0.083em]"
+              style={{
+                // The card's height (21.8cqw) less two paddings is the digits' ink (0.738em).
+                fontSize: "calc((21.8cqw - 6.4cqw) / 0.738)",
+                top: "calc(3.2cqw - 0.149 * (21.8cqw - 6.4cqw) / 0.738)",
+                // Tabular digits' side bearing and the tracking cancel out: the column's edge is the ink's.
+                right: "3.2cqw",
+              }}
             />
           </div>
         </Container>

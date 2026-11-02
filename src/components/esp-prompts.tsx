@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Highlight } from "./ui";
 
 // Three short prompts, as one sentence that answers the problem above it ("So before it fades, jot
 // down: the effort you gave, a success you had, a bit of progress you made."), each prompt's key word
@@ -89,20 +90,7 @@ export function EspPrompts() {
               className={`transition-colors duration-300 ease-out lg:whitespace-nowrap ${isOn(i) ? "text-ink" : "text-muted"}`}
             >
               {before}
-              <span className="relative isolate inline-block">
-                <span
-                  className={`transition-colors duration-300 ease-out ${isOn(i) ? "text-blue" : "text-muted"}`}
-                >
-                  {word}
-                </span>
-                {/* The highlight behind the word: blue tint when current, a faint tile when not. */}
-                <span
-                  aria-hidden
-                  className={`absolute -inset-x-1.5 top-1/2 -z-10 h-[0.92em] -translate-y-[46%] rounded-tile transition-colors duration-300 ease-out ${
-                    isOn(i) ? "bg-blue-tint" : "bg-ink/5"
-                  }`}
-                />
-              </span>
+              <Highlight tone={isOn(i) ? "blue" : "faded"}>{word}</Highlight>
               {after}
             </span>
             {i < prompts.length - 1 ? " " : null}

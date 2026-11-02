@@ -14,6 +14,9 @@
   --color-blue: #2f5bff;
   --color-blue-tint: #e0e7ff;
   --color-blue-tint-strong: #c9d5ff;
+  /* Blue words set as text (a highlighted word); lighter on the night ground, like the app's
+     dsBlueText. */
+  --color-blue-text: #2f5bff;
   /* The dark ground (the app's dark mode): the hero and the "Yours alone." band. */
   --color-night: #0f1115;
 
@@ -93,6 +96,7 @@
   --color-muted-strong: #ecece899;
   --color-hairline: #ecece81f;
   --color-blue-tint: #1f2a52;
+  --color-blue-text: #8ea4ff;
   color: var(--color-ink);
 }
 

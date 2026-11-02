@@ -12,6 +12,25 @@ export function Eyebrow({ children }: { children: ReactNode }) {
   return <p className="text-sm text-blue">{children}</p>;
 }
 
+/**
+ * A highlighted word in a title: the word in blue on a blue-tint box (`blue`), the word as it is on a
+ * faint ink box (`quiet`, for a word set against a blue one), or both stepped back (`faded`, a prompt
+ * that isn't current in Three short prompts). Colours change over 300ms, so a tone can be animated.
+ */
+export function Highlight({ children, tone = "blue" }: { children: ReactNode; tone?: "blue" | "quiet" | "faded" }) {
+  const word = { blue: "text-blue-text", quiet: "", faded: "text-muted" }[tone];
+  const box = tone === "blue" ? "bg-blue-tint" : "bg-ink/5";
+  return (
+    <span className="relative isolate inline-block">
+      <span className={`transition-colors duration-300 ease-out ${word}`}>{children}</span>
+      <span
+        aria-hidden
+        className={`absolute -inset-x-[0.12em] top-1/2 -z-10 h-[0.92em] -translate-y-[46%] rounded-tile transition-colors duration-300 ease-out ${box}`}
+      />
+    </span>
+  );
+}
+
 type Field = "E" | "S" | "P";
 
 /** The app's E·S·P indicator: circle + letter, always a 1pt ring; `banked` fills it. */

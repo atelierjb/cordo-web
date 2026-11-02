@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { prefersReducedMotion } from "./intro";
 
 // The Total deposits number, always ticking up by one — an odometer: each digit is a column of
@@ -51,7 +51,15 @@ function Digit({ value }: { value: number }) {
   );
 }
 
-export function TickingBalance({ from, className = "" }: { from: number; className?: string }) {
+export function TickingBalance({
+  from,
+  className = "",
+  style,
+}: {
+  from: number;
+  className?: string;
+  style?: CSSProperties;
+}) {
   const [count, setCount] = useState(from);
   const root = useRef<HTMLParagraphElement>(null);
 
@@ -72,7 +80,7 @@ export function TickingBalance({ from, className = "" }: { from: number; classNa
 
   const digits = String(count).split("").map(Number);
   return (
-    <p ref={root} className={className}>
+    <p ref={root} className={className} style={style}>
       <span className="sr-only">A growing number of deposits</span>
       {/* Tabular figures: every digit is the same width (Untitled Sans tnum), so the number never shifts.
           A block-level row: without overflow:hidden, each column's baseline is its strip's last digit,
