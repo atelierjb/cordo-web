@@ -158,13 +158,12 @@ html.js:not(.loader-seen) {
     position: sticky;
     top: 0;
     height: 100svh;
-    /* The nav's height (site-chrome.tsx), so the phone centres in the space under the pill. */
-    padding-block: 72px 0;
+    padding-block: 0;
   }
   html.js .hero-scroll-phone {
     width: auto;
     transform-origin: 50% 0;
-    height: min(calc(100svh - 72px - 48px), calc((100vw - 32px) * 1.3833));
+    height: min(calc(100svh - 120px), calc((100vw - 32px) * 1.3833));
   }
   html.js .hero-scroll-still {
     display: none;
@@ -174,11 +173,8 @@ html.js:not(.loader-seen) {
   }
 }
 @media (prefers-reduced-motion: no-preference) and (min-width: 640px) {
-  html.js .hero-scroll-stage {
-    padding-top: 80px;
-  }
   html.js .hero-scroll-phone {
-    height: min(calc(100svh - 80px - 56px), calc((100vw - 32px) * 1.3833));
+    height: min(calc(100svh - 136px), calc((100vw - 32px) * 1.3833));
   }
 }
 

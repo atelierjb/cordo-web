@@ -89,7 +89,7 @@ export default function Home() {
       </section>
 
       {/* Three short prompts — as one sentence over three columns (esp-prompts.tsx) */}
-      <section id="how-it-works" className="scroll-mt-24">
+      <section id="how-it-works" className="scroll-mt-6">
         <Container className="flex flex-col items-center py-24 text-center lg:py-[120px]">
           <Eyebrow>Three short prompts</Eyebrow>
           <div className="mt-5 w-full">
@@ -161,7 +161,7 @@ export default function Home() {
       </section>
 
       {/* Why it works */}
-      <section>
+      <section id="why-it-works" className="scroll-mt-6">
         <Container className="pb-24 pt-20 lg:pb-[140px] lg:pt-[100px]">
           <WhySection />
         </Container>
@@ -182,7 +182,7 @@ export default function Home() {
       </section>
 
       {/* Yours alone — the board's dark band */}
-      <section id="privacy" className="theme-dark scroll-mt-24 bg-bg">
+      <section id="privacy" className="theme-dark scroll-mt-6 bg-bg">
         <Container className="flex flex-col items-center py-24 text-center lg:py-[120px]">
           <h2 className="text-headline">Yours alone.</h2>
           <div className="mt-12 grid w-full gap-2 md:grid-cols-3">

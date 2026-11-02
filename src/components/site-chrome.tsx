@@ -1,49 +1,79 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Mark } from "./mark";
-import { Container, TextLink } from "./ui";
+import { Container } from "./ui";
 import { appStoreUrl, brand } from "@/content/site";
 
+const sections = [
+  { href: "/#how-it-works", label: "How it works" },
+  { href: "/#why-it-works", label: "Why it works" },
+  { href: "/#privacy", label: "Privacy" },
+];
+
 /**
- * The floating pill (board "A++ · Sharp · Centred · StoryBrand"): the mark, the name and the trial
- * button, centred and fixed over the page on a frosted light ground. A spacer of its height keeps the
- * page's content where it would be with the bar in the flow. The button's corners follow the pill's
- * (14px outside, 6px of padding, so 8px inside).
+ * The nav: a plain bar at the top of the page that scrolls away with it — the mark and name on the
+ * left, the sections and the trial button on the right, a hairline along its bottom (the content's
+ * width, matching the footer's). On the landing page it sits on the hero's night ground, so it takes
+ * the dark tokens there (the button turns light with dark text); the legal pages keep the light ones.
+ * The section links hide on a phone. Its line (and the footer's) is a 0.75px inset shadow rather than
+ * a border: browsers round a border down to whole device pixels (0.75px draws as 0.5px at 2×).
  */
 export function SiteNav() {
+  const onNight = usePathname() === "/";
   return (
-    <>
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-4 sm:pt-6">
-        <nav
-          aria-label="Main"
-          className="pointer-events-auto flex items-center gap-6 rounded-[14px] border border-hairline bg-[#f7f7f7]/90 py-1.5 pl-4 pr-1.5 shadow-[0_8px_24px_rgba(22,26,34,0.06)] backdrop-blur-xl"
-        >
+    <header className={onNight ? "theme-dark" : undefined}>
+      <Container>
+        <div className="flex h-[72px] items-center justify-between gap-6 shadow-[inset_0_-0.75px_0_var(--color-ink)]">
           <Link href="/" className="flex items-center gap-2.5">
             <Mark className="h-[26px] w-[27px]" />
-            <span className="text-base tracking-[-0.01em]">{brand}</span>
+            <span className="text-[17px] tracking-[-0.01em]">{brand}</span>
           </Link>
-          <a
-            href={appStoreUrl}
-            className="rounded-[8px] bg-ink px-3.5 py-2.5 text-[15px] leading-none text-on-ink transition-opacity duration-150 hover:opacity-90"
-          >
-            Start your free trial
-          </a>
-        </nav>
-      </header>
-      <div aria-hidden className="h-[72px] sm:h-[80px]" />
-    </>
+          <nav aria-label="Main" className="flex items-center gap-8 text-[15px]">
+            <span className="hidden items-center gap-8 md:flex">
+              {sections.map(({ href, label }) => (
+                <Link key={href} href={href} className="transition-opacity hover:opacity-70">
+                  {label}
+                </Link>
+              ))}
+            </span>
+            <a
+              href={appStoreUrl}
+              className="rounded-tile bg-ink px-3.5 py-2.5 leading-none text-on-ink transition-opacity duration-150 hover:opacity-90"
+            >
+              Start your free trial
+            </a>
+          </nav>
+        </div>
+      </Container>
+    </header>
   );
 }
 
+/**
+ * The footer, on the blue — straight on from the landing page's blue call to action, so the two read
+ * as one band: a hairline, then the copyright and the links in a 72px row — the nav's height, so the
+ * line sits as far from the text as it does in the nav.
+ */
 export function SiteFooter() {
   return (
-    <footer className="bg-bg">
-      <Container className="flex flex-col gap-4 py-10 text-sm sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-muted-strong">© 2026 Cordo</p>
-        <nav className="flex gap-7" aria-label="Footer">
-          <TextLink href="/privacy">Privacy</TextLink>
-          <TextLink href="/terms">Terms</TextLink>
-          <TextLink href="/support">Contact</TextLink>
-        </nav>
+    <footer className="bg-blue text-white">
+      <Container>
+        <div className="flex flex-col gap-4 shadow-[inset_0_0.75px_0_white] py-6 text-sm sm:h-[72px] sm:flex-row sm:items-center sm:justify-between sm:py-0">
+          <p>© 2026 Cordo</p>
+          <nav className="flex gap-7" aria-label="Footer">
+            {[
+              { href: "/privacy", label: "Privacy" },
+              { href: "/terms", label: "Terms" },
+              { href: "/support", label: "Contact" },
+            ].map(({ href, label }) => (
+              <Link key={href} href={href} className="transition-opacity hover:opacity-70">
+                {label}
+              </Link>
+            ))}
+          </nav>
+        </div>
       </Container>
     </footer>
   );
