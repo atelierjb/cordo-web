@@ -12,7 +12,7 @@ npm run build    # every route prerenders as static HTML
 ## Where things come from
 
 - **Design:** pen.dev, `ESP/Marketing/cordo-app-design-sketches.pen` › "Cordo — Website explorations" ›
-  **"A++ · Sharp (edited)"**. Tokens in `src/app/globals.css` mirror the board and the app's
+  **"A++ · Sharp · Centred · StoryBrand"**. Tokens in `src/app/globals.css` mirror the board and the app's
   `Shared/DesignSystem/DSColor.swift`; the dark band re-scopes them with `.theme-dark`.
 - **Type:** Untitled Sans Regular (Klim, web licence, order [removed]) in `src/app/fonts/`. Regular
   weight only — never add bold.
@@ -24,22 +24,22 @@ npm run build    # every route prerenders as static HTML
 - **Facts** (`src/content/site.ts`): App Store ID, trial length, legal date and the support address
   follow `ESPCore/ESPConstants.swift`. `contactEmail` is empty until `ESPConstants.feedbackEmail` is set;
   until then Support and the legal pages point to Settings › Feedback in the app.
-- **Hero phone:** the swivel is 156 PNG frames (2160×3840, transparent) played at 60 fps, encoded twice
-  with alpha into `public/hero/` — VP9 for Chrome/Firefox, HEVC for Safari and iOS — and its last frame
-  (`src/assets/home-phone.png`) is the still for Reduce Motion and fallbacks. Re-encode from the frames folder:
+- **Hero phone:** scrubbed by the scroll (`src/components/hero-scroll.tsx`): 132 transparent WebP
+  frames in `public/hero/swivel/` — every other frame of the 264-frame render (2160×2160), cropped to
+  the phone's box across all frames and scaled to 960×1328. The hero is a track with a sticky stage,
+  measured from the copy: the last frame lands at 1.5× the scroll it takes the copy to leave, then holds briefly; Reduce Motion and no JavaScript get the last frame as a plain image. Re-encode from the frames folder:
 
   ```sh
-  ffmpeg -framerate 60 -i frame_%03d.png -vf scale=1080:1920:flags=lanczos -c:v libvpx-vp9 \
-    -pix_fmt yuva420p -b:v 0 -crf 30 -row-mt 1 -auto-alt-ref 0 -an public/hero/swivel.webm
-  ffmpeg -framerate 60 -i frame_%03d.png -vf scale=1080:1920:flags=lanczos,format=bgra \
-    -c:v hevc_videotoolbox -alpha_quality 0.9 -q:v 65 -tag:v hvc1 -movflags +faststart -an public/hero/swivel-hevc.mov
+  ffmpeg -i frame_%03d.png -vf "select='not(mod(n\,2))',crop=1280:1770:440:290,scale=960:-2:flags=lanczos" \
+    -fps_mode vfr c_%03d.png
+  for f in c_*.png; do n=$(printf "%03d" $((10#${f:2:3} - 1))); cwebp -q 72 -alpha_q 80 -m 6 "$f" -o public/hero/swivel/$n.webp; done
   ```
 
   It uses Apple's iPhone 17 Pro Max bezel, which Apple's Design Resources licence allows in marketing images.
 - **Why it works deck** (`src/components/card-stack.tsx`): adapted from React Bits' Stack
   (reactbits.dev/components/stack, © David Haz, MIT + Commons Clause) on `motion` — a thrown card
   clears the pile and tucks underneath; it also autoplays (6 s, paused on hover, focus, off screen,
-  a hidden tab and under Reduce Motion). The changes are listed at the top of the file.
+  a hidden tab and under Reduce Motion). The Stack section's deck (`stack-deck.tsx`) uses the same pile. The changes are listed at the top of the file.
 - **E·S·P rings** use the app's indicator states (empty · current · banked).
 - **Tailwind** runs through PostCSS (`postcss.config.mjs`), as in Next's CSS guide.
 - **Loading screen** (`src/components/loading-screen.tsx`): the app's compound loop, ported 1:1 from

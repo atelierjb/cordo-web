@@ -14,6 +14,8 @@
   --color-blue: #2f5bff;
   --color-blue-tint: #e0e7ff;
   --color-blue-tint-strong: #c9d5ff;
+  /* The dark ground (the app's dark mode): the hero and the "Yours alone." band. */
+  --color-night: #0f1115;
 
   --font-sans: var(--font-untitled), ui-sans-serif, system-ui, sans-serif;
 
@@ -42,8 +44,13 @@
 }
 
 @layer base {
+  /* The page's ground. On the landing page --page-bg fades it from night (behind the hero) to the
+     pale grey as the problem section comes up (hero-backdrop.tsx). */
+  html,
+  body {
+    background: var(--page-bg, var(--color-bg));
+  }
   html {
-    background: var(--color-bg);
     color: var(--color-ink);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -75,17 +82,26 @@
   }
 }
 
-/* The dark tokens from the board's "Yours alone." band (the app's dark mode). */
+/* The dark tokens from the board's "Yours alone." band (the app's dark mode). They set the colours
+   only; a dark band also takes bg-bg. On night, an ink button turns light with dark text. */
 .theme-dark {
-  --color-bg: #0f1115;
+  --color-bg: var(--color-night);
+  --color-on-ink: #161a22;
   --color-tile: #1a1d24;
   --color-ink: #ecece8;
   --color-muted: #ecece866;
   --color-muted-strong: #ecece899;
   --color-hairline: #ecece81f;
   --color-blue-tint: #1f2a52;
-  background: var(--color-bg);
   color: var(--color-ink);
+}
+
+/* The hero on the landing page is a night band. Without JavaScript it's a solid one; with it, the
+   page's ground itself is night at the top (set before paint by layout.tsx's head script on "/",
+   then driven by hero-backdrop.tsx) and the hero is see-through, so the fade into the problem
+   section has no seam. */
+html.js .hero-scroll {
+  background: transparent;
 }
 
 /* The loading screen needs JavaScript to leave, so it only shows when the head script has marked
@@ -98,13 +114,67 @@ html.js:not(.loader-seen) {
   overflow: hidden;
 }
 
-/* The hero still waits out of sight until the swivel's first frame is ready (hero-swivel.tsx), so
-   the settled phone never flashes before the swivel starts. It shows for Reduce Motion, without
-   JavaScript, and whenever the video can't play. */
+/* The hero (hero-scroll.tsx). As written it's the copy above the standing phone, a plain image —
+   what Reduce Motion and no JavaScript see. With both, it becomes a tall scroll track: the copy is
+   lifted out of the flow so it scrolls away by itself, and the stage holds the canvas in the
+   viewport until a little after the copy has left it. The phone is as tall as the viewport allows,
+   or as the width allows on a narrow screen (1.3833 = 1328 / 960, the frame's shape). */
+/* The gap under the phone down to the problem section's padding: half a section gap, like the
+   padding at the top of every section (py-24 lg:py-[120px]), so the two add up to the same rhythm. */
+.hero-scroll {
+  --hero-tail: 96px;
+}
+@media (min-width: 1024px) {
+  .hero-scroll {
+    --hero-tail: 120px;
+  }
+}
+.hero-scroll-phone {
+  width: min(calc(100% - 48px), 400px);
+  margin-inline: auto;
+}
+.hero-scroll-stage {
+  padding-block: 56px var(--hero-tail);
+}
+.hero-scroll-canvas {
+  display: none;
+}
 @media (prefers-reduced-motion: no-preference) {
-  html.js .hero-still[data-mode="pending"],
-  .hero-still[data-mode="video"] {
-    opacity: 0;
+  /* Until hero-scroll.tsx measures it (the stage plus 1.65× the copy's height), about that. */
+  html.js .hero-scroll {
+    height: calc(100svh + 820px);
+  }
+  html.js .hero-scroll-copy {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    z-index: 1;
+  }
+  html.js .hero-scroll-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    /* The nav's height (site-chrome.tsx), so the phone centres in the space under the pill. */
+    padding-block: 72px 0;
+  }
+  html.js .hero-scroll-phone {
+    width: auto;
+    transform-origin: 50% 0;
+    height: min(calc(100svh - 72px - 48px), calc((100vw - 32px) * 1.3833));
+  }
+  html.js .hero-scroll-still {
+    display: none;
+  }
+  html.js .hero-scroll-canvas {
+    display: block;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 640px) {
+  html.js .hero-scroll-stage {
+    padding-top: 80px;
+  }
+  html.js .hero-scroll-phone {
+    height: min(calc(100svh - 80px - 56px), calc((100vw - 32px) * 1.3833));
   }
 }
 

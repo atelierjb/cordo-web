@@ -117,7 +117,7 @@ export function LoadingScreen() {
       ref={overlay}
       role="status"
       aria-label="Loading"
-      className="cordo-loader fixed inset-0 z-[100] flex items-center justify-center bg-bg text-ink transition-opacity ease-out"
+      className="cordo-loader theme-dark fixed inset-0 z-[100] flex items-center justify-center bg-bg text-ink transition-opacity ease-out"
       style={{ transitionDuration: `${fadeMs}ms` }}
     >
       <canvas ref={canvas} aria-hidden className="block" style={{ width: markFrame * bleed, height: markFrame * bleed }} />

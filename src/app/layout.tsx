@@ -32,9 +32,10 @@ export const viewport: Viewport = {
   themeColor: "#ededE9",
 };
 
-// Runs before the first paint: marks that JavaScript is on (the loader only shows with it) and hides
-// the loader if this session has already seen it.
-const loaderGate = `(function(){var d=document.documentElement;d.classList.add("js");try{if(sessionStorage.getItem("${loaderSeenKey}"))d.classList.add("loader-seen")}catch(e){}})()`;
+// Runs before the first paint: marks that JavaScript is on (the loader only shows with it), hides the
+// loader if this session has already seen it, and on the landing page starts the ground at night
+// under the hero (hero-backdrop.tsx takes it from there).
+const loaderGate = `(function(){var d=document.documentElement;d.classList.add("js");if(location.pathname==="/")d.style.setProperty("--page-bg","var(--color-night)");try{if(sessionStorage.getItem("${loaderSeenKey}"))d.classList.add("loader-seen")}catch(e){}})()`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -43,7 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: loaderGate }} />
       </head>
-      <body className="flex min-h-dvh flex-col bg-bg">
+      <body className="flex min-h-dvh flex-col">
         <LoadingScreen />
         <SiteNav />
         <main className="flex-1 overflow-x-clip">{children}</main>

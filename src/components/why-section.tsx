@@ -1,121 +1,54 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { CardStack, type CardStackHandle } from "./card-stack";
 import { Mark } from "./mark";
+import { PageDots } from "./page-dots";
+import { useDeckPause } from "./use-deck-pause";
 import { Eyebrow } from "./ui";
 import { whyCards, type WhyCard } from "@/content/why";
 
-// Why it works: the index of the six ideas beside a pile of their cards (CardStack, adapted from
-// React Bits' Stack). Drag or flick the top card and it's thrown just clear of the pile and tucks in
-// underneath; a click does the same; picking an idea in the index brings its card up. The pile also
-// moves on by itself every few seconds — paused on hover, while you drag, while the section has
-// focus, when it's off screen or the tab is hidden, and always under Reduce Motion.
+// Why it works: the six ideas as a pile of cards (CardStack, adapted from React Bits' Stack), centred
+// under the heading, with the app's page dots beneath. Drag or flick the top card and it's thrown
+// just clear of the pile and tucks in underneath; a click does the same; a dot brings its card up.
+// The pile also moves on by itself every few seconds — paused on hover, while you drag, while the
+// section has focus, when it's off screen or the tab is hidden, and always under Reduce Motion.
 
 const count = whyCards.length;
 const autoplayMs = 6000;
-/** Clicks and autoplay throw toward the empty side, away from the index. */
+/** Clicks and autoplay throw up and to the right. */
 const exit: [number, number] = [1, -0.35];
 
 export function WhySection() {
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(true);
   const stack = useRef<CardStackHandle>(null);
   const section = useRef<HTMLDivElement>(null);
+  const paused = useDeckPause(section);
   const id = useId();
 
-  useEffect(() => {
-    const el = section.current;
-    if (!el) return;
-    let onScreen = false;
-    let focused = false;
-    const update = () => setPaused(!onScreen || focused || document.hidden);
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        onScreen = entry.isIntersecting;
-        update();
-      },
-      { threshold: 0.35 },
-    );
-    observer.observe(el);
-    const onFocusIn = () => {
-      focused = true;
-      update();
-    };
-    const onFocusOut = (event: FocusEvent) => {
-      focused = el.contains(event.relatedTarget as Node | null);
-      update();
-    };
-    el.addEventListener("focusin", onFocusIn);
-    el.addEventListener("focusout", onFocusOut);
-    document.addEventListener("visibilitychange", update);
-    return () => {
-      observer.disconnect();
-      el.removeEventListener("focusin", onFocusIn);
-      el.removeEventListener("focusout", onFocusOut);
-      document.removeEventListener("visibilitychange", update);
-    };
-  }, []);
-
-  function onTabKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
+  function onDotKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
     if (step === undefined) return;
     event.preventDefault();
     const next = (active + step + count) % count;
     stack.current?.goTo(next);
-    document.getElementById(`${id}-tab-${next}`)?.focus();
+    document.getElementById(`${id}-dot-${next}`)?.focus();
   }
 
   return (
-    <div ref={section} className="grid items-center gap-16 lg:grid-cols-[500px_1fr] lg:gap-20">
-      <div className="flex flex-col">
-        <Eyebrow>Why it works</Eyebrow>
-        <h2 className="mt-5 text-headline">Built on how confidence is actually built.</h2>
-        <p className="mt-5 text-[17px] leading-normal text-muted-strong">
-          Six short ideas: the research, and how Cordo sees it.
-        </p>
-        <div
-          role="tablist"
-          aria-label="The six ideas"
-          aria-orientation="vertical"
-          onKeyDown={onTabKeyDown}
-          className="mt-6 flex flex-col border-t border-hairline"
-        >
-          {whyCards.map((card, i) => {
-            const selected = i === active;
-            return (
-              <button
-                key={card.title}
-                id={`${id}-tab-${i}`}
-                role="tab"
-                type="button"
-                aria-selected={selected}
-                aria-controls={`${id}-card`}
-                tabIndex={selected ? 0 : -1}
-                onClick={() => stack.current?.goTo(i)}
-                className="flex min-h-[52px] items-center gap-5 border-b border-hairline py-3.5 text-left"
-              >
-                <span className={`w-5 text-[13px] transition-colors duration-200 ${selected ? "text-blue" : "text-muted-strong"}`}>
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <span
-                  className={`text-[19px] tracking-[-0.02em] transition-colors duration-200 ${
-                    selected ? "text-ink" : "text-muted-strong hover:text-ink"
-                  }`}
-                >
-                  {card.title}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+    <div ref={section} className="flex flex-col items-center text-center">
+      <Eyebrow>Why it works</Eyebrow>
+      <h2 className="mt-5 text-headline">
+        Built on how confidence <br className="max-sm:hidden" />
+        is actually built.
+      </h2>
+      <p className="mt-5 text-body text-muted-strong">Six short ideas: the research, and how Cordo sees it.</p>
 
       <div
         id={`${id}-card`}
         role="tabpanel"
-        aria-labelledby={`${id}-tab-${active}`}
-        className="@container relative mx-auto aspect-[620/640] w-full max-w-[620px] max-sm:aspect-[620/860]"
+        aria-labelledby={`${id}-dot-${active}`}
+        className="@container relative mx-auto mt-12 aspect-[620/640] w-full max-w-[620px] text-left max-sm:aspect-[620/860]"
       >
         <div className="absolute left-[14.5%] top-[7.8%] h-[84.4%] w-[71%]">
           <CardStack
@@ -142,6 +75,18 @@ export function WhySection() {
           />
         </div>
       </div>
+
+      <PageDots
+        className="mt-4"
+        count={count}
+        active={active}
+        label="The six ideas"
+        dotId={(i) => `${id}-dot-${i}`}
+        controls={`${id}-card`}
+        dotLabel={(i) => whyCards[i].title}
+        onSelect={(i) => stack.current?.goTo(i)}
+        onKeyDown={onDotKeyDown}
+      />
     </div>
   );
 }
