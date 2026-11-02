@@ -211,10 +211,10 @@ html.js:not(.loader-seen) {
     animation: wc-before 600ms ease-out var(--wc-delay) both;
   }
   html.js .what-changes[data-started="true"] .wc-mark {
-    animation: wc-mark 600ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--wc-delay) + 1500ms) both;
+    animation: wc-mark 600ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--wc-delay) + 2000ms) both;
   }
   html.js .what-changes[data-started="true"] .wc-after {
-    animation: wc-after 500ms ease-out calc(var(--wc-delay) + 1200ms) both;
+    animation: wc-after 500ms ease-out calc(var(--wc-delay) + 1700ms) both;
   }
 }
 @keyframes wc-before {
