@@ -194,6 +194,113 @@ html.js:not(.loader-seen) {
   }
 }
 
+/* What changes (what-changes.tsx), played once when it comes into view, pair by pair (--wc-delay):
+   the before line appears, then a progressive blur fades in over it (below); the with-Cordo line
+   comes up and its highlight sweeps in behind the difference from the left. Until it starts, the
+   lines and the highlights wait out of sight — only with JavaScript and motion; otherwise the finished pairs show, both
+   sides fully readable. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js .what-changes[data-started="false"] .wc-before,
+  html.js .what-changes[data-started="false"] .wc-after {
+    opacity: 0;
+  }
+  html.js .what-changes[data-started="false"] .wc-mark {
+    scale: 0 1;
+  }
+  html.js .what-changes[data-started="true"] .wc-before {
+    animation: wc-before 600ms ease-out var(--wc-delay) both;
+  }
+  html.js .what-changes[data-started="true"] .wc-mark {
+    animation: wc-mark 600ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--wc-delay) + 1500ms) both;
+  }
+  html.js .what-changes[data-started="true"] .wc-after {
+    animation: wc-after 500ms ease-out calc(var(--wc-delay) + 1200ms) both;
+  }
+}
+@keyframes wc-before {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+/* The progressive blur (progressive-blur.tsx): four backdrop blurs over the type, each blurring
+   what's beneath it (the type and the layers before it) and masked to start a band further right,
+   so the blur builds up smoothly to about 3px × --blur-scale at the right — soft, but the last word
+   still just legible. It fades in when its [data-started] ancestor starts, after --blur-delay; each
+   layer fades on its own, since fading their wrapper would make it the layers' backdrop root and
+   they'd blur an empty wrapper instead of the type. */
+.progressive-blur {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.progressive-blur > i {
+  position: absolute;
+  inset: 0;
+  -webkit-backdrop-filter: blur(calc(var(--blur) * var(--blur-scale, 1)));
+  backdrop-filter: blur(calc(var(--blur) * var(--blur-scale, 1)));
+}
+.progressive-blur > i {
+  mask-image: linear-gradient(to right, transparent var(--from), black var(--to));
+}
+.progressive-blur > i:nth-child(1) {
+  --blur: 0.5px;
+  --from: 15%;
+  --to: 35%;
+}
+.progressive-blur > i:nth-child(2) {
+  --blur: 1px;
+  --from: 35%;
+  --to: 55%;
+}
+.progressive-blur > i:nth-child(3) {
+  --blur: 1.5px;
+  --from: 55%;
+  --to: 75%;
+}
+.progressive-blur > i:nth-child(4) {
+  --blur: 2.5px;
+  --from: 75%;
+  --to: 95%;
+}
+/* On a line of type on the open page (BlurredLine) the blur's box would show as a faint rectangle,
+   so each layer's top, bottom and right edges fade out too. (On the layers, not their wrapper: a
+   mask on the wrapper would make it their backdrop root.) */
+.progressive-blur-line .progressive-blur > i {
+  mask-image:
+    linear-gradient(to right, transparent var(--from), black var(--to), black 88%, transparent),
+    linear-gradient(to bottom, transparent, black 28%, black 72%, transparent);
+  mask-composite: intersect;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.js .progressive-blur {
+    display: block;
+  }
+  html.js [data-started="false"] .progressive-blur > i {
+    opacity: 0;
+  }
+  html.js [data-started="true"] .progressive-blur > i {
+    animation: progressive-blur-in 1800ms ease-in-out var(--blur-delay, 0ms) both;
+  }
+}
+@keyframes progressive-blur-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes wc-mark {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes wc-after {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
 /* The problem section's fading week (fading-week.tsx): rows ease back and down as a new day arrives
    on top, dropping in from above. Until the loop starts, the rows wait out of sight — but only with
    JavaScript and motion; otherwise the finished stack simply shows. */

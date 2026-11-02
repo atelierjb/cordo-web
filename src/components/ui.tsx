@@ -17,7 +17,16 @@ export function Eyebrow({ children }: { children: ReactNode }) {
  * faint ink box (`quiet`, for a word set against a blue one), or both stepped back (`faded`, a prompt
  * that isn't current in Three short prompts). Colours change over 300ms, so a tone can be animated.
  */
-export function Highlight({ children, tone = "blue" }: { children: ReactNode; tone?: "blue" | "quiet" | "faded" }) {
+export function Highlight({
+  children,
+  tone = "blue",
+  boxClassName = "",
+}: {
+  children: ReactNode;
+  tone?: "blue" | "quiet" | "faded";
+  /** Extra classes for the box, e.g. a hook for animating it in (What changes). */
+  boxClassName?: string;
+}) {
   const word = { blue: "text-blue-text", quiet: "", faded: "text-muted" }[tone];
   const box = tone === "blue" ? "bg-blue-tint" : "bg-ink/5";
   return (
@@ -25,7 +34,7 @@ export function Highlight({ children, tone = "blue" }: { children: ReactNode; to
       <span className={`transition-colors duration-300 ease-out ${word}`}>{children}</span>
       <span
         aria-hidden
-        className={`absolute -inset-x-[0.12em] top-1/2 -z-10 h-[0.92em] -translate-y-[46%] rounded-tile transition-colors duration-300 ease-out ${box}`}
+        className={`absolute -inset-x-[0.12em] top-1/2 -z-10 h-[0.92em] -translate-y-[46%] rounded-tile transition-colors duration-300 ease-out ${box} ${boxClassName}`}
       />
     </span>
   );

@@ -6,21 +6,17 @@ import { FadingWeek } from "@/components/fading-week";
 import { HeroBackdrop } from "@/components/hero-backdrop";
 import { HeroScroll } from "@/components/hero-scroll";
 import { Mark } from "@/components/mark";
+import { BlurredLine } from "@/components/progressive-blur";
 import { StackDeck } from "@/components/stack-deck";
 import { Container, Eyebrow, TileButton } from "@/components/ui";
 import { TickingBalance } from "@/components/ticking-balance";
+import { WhatChanges } from "@/components/what-changes";
 import { WhySection } from "@/components/why-section";
 import { appStoreUrl } from "@/content/site";
 
 // The landing page — pen.dev "Cordo — Website explorations" › "A++ · Sharp · Centred · StoryBrand",
 // section by section: every section centred, its heading above its visual. Copy follows the app's
 // glossary (deposit / bank / balance; no streaks, nothing that says the balance "only goes up").
-
-const changes = [
-  ["One hard day rewrites the whole week.", "One hard day sits next to 249 things you did."],
-  ["Monday’s win is gone by Friday.", "Monday’s win is still there months later."],
-  ["You walk into the big moment on a feeling.", "You walk in knowing what you’ve already done."],
-] as const;
 
 const promises = [
   { icon: Smartphone, title: "On your device", line: "Stored privately on your iPhone. Works offline." },
@@ -169,32 +165,21 @@ export default function Home() {
         </Container>
       </section>
 
-      {/* What changes — the stakes and the success, side by side */}
+      {/* What changes — the stakes and the success, side by side, played once (what-changes.tsx) */}
       <section>
         <Container className="flex flex-col items-center py-24 text-center lg:py-[120px]">
           <Heading
             eyebrow="What changes"
-            title="From a feeling to a record."
+            title={
+              <>
+                <BlurredLine scale={1.4}>From a fleeting feeling</BlurredLine> <br />
+                to a record of proof.
+              </>
+            }
             sub="Same days, same you. The difference is what you can see."
           />
-          <div className="mt-14 grid w-full max-w-[1000px] gap-2 md:grid-cols-2">
-            <p className="pb-2 text-sm text-muted-strong max-md:hidden">Before</p>
-            <p className="pb-2 text-sm text-blue max-md:hidden">With Cordo</p>
-            {changes.map(([before, after], i) => (
-              // On a phone each pair stacks, before above after, with its own labels.
-              <div key={i} className="contents max-md:mb-4 max-md:flex max-md:flex-col max-md:gap-2">
-                <div className="flex min-h-[136px] flex-col items-center justify-center gap-2 rounded-tile border border-hairline px-8 py-6 md:px-10">
-                  <span className="text-xs text-muted-strong md:hidden">Before</span>
-                  <p className="text-[clamp(1.125rem,1rem+0.45vw,1.375rem)] leading-[1.25] tracking-[-0.02em] text-balance text-muted-strong">
-                    {before}
-                  </p>
-                </div>
-                <div className="flex min-h-[136px] flex-col items-center justify-center gap-2 rounded-tile bg-blue px-8 py-6 text-white md:px-10">
-                  <span className="text-xs text-white/70 md:hidden">With Cordo</span>
-                  <p className="text-[clamp(1.125rem,1rem+0.45vw,1.375rem)] leading-[1.25] tracking-[-0.02em] text-balance">{after}</p>
-                </div>
-              </div>
-            ))}
+          <div className="mt-14 flex w-full justify-center">
+            <WhatChanges />
           </div>
         </Container>
       </section>
