@@ -102,11 +102,11 @@ export default function Home() {
         </Container>
       </section>
 
-      {/* 02 · Watch it grow — the Total deposits card, in the app's Home card proportions */}
+      {/* Watch it grow — the Total deposits card, in the app's Home card proportions */}
       <section>
         <Container className="flex flex-col items-center py-24 text-center lg:py-[120px]">
           <Heading
-            eyebrow="02 · Watch it grow"
+            eyebrow="Watch it grow"
             title="A balance that keeps growing."
             sub="No streaks. Nothing resets. A missed day takes nothing away."
           />
@@ -145,11 +145,11 @@ export default function Home() {
         </Container>
       </section>
 
-      {/* 03 · Flip back */}
+      {/* Flip back */}
       <section>
         <Container className="flex flex-col items-center py-24 text-center lg:py-[120px]">
           <Heading
-            eyebrow="03 · Flip back"
+            eyebrow="Flip back"
             title={
               <>
                 On a doubting day, <br />
