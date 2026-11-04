@@ -3,6 +3,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { useRef } from "react";
 import { CardStack } from "./card-stack";
+import { useTuning } from "./tuning";
 import { useDeckPause } from "./use-deck-pause";
 
 // The Stack section's deck: the same pile as Why it works (CardStack — drag, flick or click the top
@@ -20,13 +21,13 @@ const deposits = [
 ] as const;
 
 const letter = { Effort: "E", Success: "S", Progress: "P" } as const;
-const autoplayMs = 6000;
 /** Clicks and autoplay throw up and to the left — the other way from Why it works. */
 const exit: [number, number] = [-1, -0.35];
 
 export function StackDeck() {
   const section = useRef<HTMLDivElement>(null);
   const paused = useDeckPause(section);
+  const { spread, depth, tilt, speed, autoplayMs } = useTuning("stacks");
 
   return (
     <div ref={section} className="@container relative mx-auto aspect-[620/640] w-full max-w-[620px] max-sm:aspect-[620/720]">
@@ -37,11 +38,11 @@ export function StackDeck() {
             <StackCard key={deposit.seq} {...deposit} />
           ))}
           visible={3}
-          spread={0.7}
-          depth={0.5}
-          tilt={18}
+          spread={spread}
+          depth={depth}
+          tilt={tilt}
           threshold={110}
-          speed={0.85}
+          speed={speed}
           sendToBackOnClick
           autoplay
           autoplayDelay={autoplayMs}

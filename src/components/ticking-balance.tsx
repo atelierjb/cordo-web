@@ -2,19 +2,18 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { prefersReducedMotion } from "./intro";
+import { cubicBezier, useTuning } from "./tuning";
 
 // The Total deposits number, always ticking up by one — an odometer: each digit is a column of
 // 0–9 that rolls to its new value, so only the digits that change move. It runs only while the card
 // is on screen and the tab is visible. Reduce Motion: the number stands still.
-
-const tickMs = 1600;
-const rollMs = 450;
 
 /** One digit column. A 9 → 0 rolls on to a second 0 below the 9, then snaps back to the top one. */
 function Digit({ value }: { value: number }) {
   const [shown, setShown] = useState(value);
   const [animate, setAnimate] = useState(true);
   const previous = useRef(value);
+  const { rollMs, rollEase } = useTuning("balance");
 
   useEffect(() => {
     if (value === previous.current) return;
@@ -32,7 +31,7 @@ function Digit({ value }: { value: number }) {
         className="flex flex-col"
         style={{
           transform: `translateY(${-shown}em)`,
-          transition: animate ? `transform ${rollMs}ms cubic-bezier(0.23, 1, 0.32, 1)` : "none",
+          transition: animate ? `transform ${rollMs}ms ${cubicBezier(rollEase)}` : "none",
         }}
         onTransitionEnd={() => {
           if (shown === 10) {
@@ -62,6 +61,7 @@ export function TickingBalance({
 }) {
   const [count, setCount] = useState(from);
   const root = useRef<HTMLParagraphElement>(null);
+  const { tickMs } = useTuning("balance");
 
   useEffect(() => {
     const el = root.current;
@@ -76,7 +76,7 @@ export function TickingBalance({
       observer.disconnect();
       window.clearInterval(timer);
     };
-  }, []);
+  }, [tickMs]);
 
   const digits = String(count).split("").map(Number);
   return (

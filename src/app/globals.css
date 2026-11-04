@@ -196,6 +196,32 @@ html.js:not(.loader-seen) {
   }
 }
 
+/* Reveal (reveal.tsx): waits at its offset until it scrolls into view, then comes to rest on a strong
+   ease-out — fast off the mark, settling slowly, like React Bits' Animated Content (power3.out).
+   Only with JavaScript; under Reduce Motion it fades in place, shorter, without travelling. Its
+   timing comes in on the element (tuning.ts › reveal). */
+@media (prefers-reduced-motion: no-preference) {
+  html.js .reveal {
+    transition-property: opacity, translate, scale;
+    transition-duration: var(--reveal-duration);
+    transition-timing-function: var(--reveal-ease);
+    transition-delay: var(--reveal-delay);
+  }
+  html.js .reveal:not([data-revealed]) {
+    opacity: var(--reveal-opacity);
+    translate: var(--reveal-translate);
+    scale: var(--reveal-scale);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.js .reveal {
+    transition: opacity 400ms ease-out var(--reveal-delay);
+  }
+  html.js .reveal:not([data-revealed]) {
+    opacity: var(--reveal-opacity);
+  }
+}
+
 /* What changes (what-changes.tsx), played once when it comes into view, pair by pair (--wc-delay):
    the before line appears, then a progressive blur fades in over it (below); the with-Cordo line
    comes up and its highlight sweeps in behind the difference from the left. Until it starts, the
@@ -210,13 +236,13 @@ html.js:not(.loader-seen) {
     scale: 0 1;
   }
   html.js .what-changes[data-started="true"] .wc-before {
-    animation: wc-before 600ms ease-out var(--wc-delay) both;
+    animation: wc-before var(--wc-before-ms) ease-out var(--wc-delay) both;
   }
   html.js .what-changes[data-started="true"] .wc-mark {
-    animation: wc-mark 600ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--wc-delay) + 2000ms) both;
+    animation: wc-mark var(--wc-mark-ms) cubic-bezier(0.22, 1, 0.36, 1) calc(var(--wc-delay) + var(--wc-mark-at)) both;
   }
   html.js .what-changes[data-started="true"] .wc-after {
-    animation: wc-after 500ms ease-out calc(var(--wc-delay) + 1700ms) both;
+    animation: wc-after var(--wc-after-ms) ease-out calc(var(--wc-delay) + var(--wc-after-at)) both;
   }
 }
 @keyframes wc-before {
@@ -283,7 +309,7 @@ html.js:not(.loader-seen) {
     opacity: 0;
   }
   html.js [data-started="true"] .progressive-blur > i {
-    animation: progressive-blur-in 1800ms ease-in-out var(--blur-delay, 0ms) both;
+    animation: progressive-blur-in var(--blur-ms) ease-in-out var(--blur-delay, 0ms) both;
   }
 }
 @keyframes progressive-blur-in {

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { onIntro, prefersReducedMotion } from "./intro";
+import { useTuning } from "./tuning";
 
 // The hero's E·S·P indicators walk through a deposit, in the app's three indicator states:
 // empty (grey outline) → current (filled blue) → banked (blue outline). All empty, then E current,
@@ -17,7 +18,6 @@ const steps: State[][] = [
   ["banked", "banked", "current"],
 ];
 const still: State[] = ["banked", "current", "banked"];
-const stepMs = 1600;
 
 const look: Record<State, string> = {
   empty: "border-muted bg-transparent text-muted-strong",
@@ -27,12 +27,13 @@ const look: Record<State, string> = {
 
 export function EspRings() {
   const [step, setStep] = useState<number | null>(null);
+  const { stepMs } = useTuning("rings");
 
   useEffect(() => {
     if (prefersReducedMotion()) return;
     let timer = 0;
     const stopIntro = onIntro(() => {
-      setStep(0);
+      setStep((s) => s ?? 0);
       timer = window.setInterval(() => {
         if (!document.hidden) setStep((s) => ((s ?? 0) + 1) % steps.length);
       }, stepMs);
@@ -41,7 +42,7 @@ export function EspRings() {
       stopIntro();
       window.clearInterval(timer);
     };
-  }, []);
+  }, [stepMs]);
 
   const states = step === null ? still : steps[step];
   return (

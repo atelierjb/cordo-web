@@ -1,8 +1,10 @@
 "use client";
 
 import Image from "next/image";
+import { cubicBezier } from "motion";
 import { useEffect, useRef, type ReactNode } from "react";
 import { prefersReducedMotion } from "./intro";
+import { useTuningRef } from "./tuning";
 
 // The hero phone, scrubbed by the scroll: 132 frames (every other frame of the 264-frame render,
 // cropped to the phone and encoded as transparent WebP) of the phone rising from lying flat to
@@ -24,29 +26,23 @@ const flatTop = 0.285;
 const flatBottom = 0.664;
 /** Where the standing phone of the last frame ends. */
 const standBottom = 0.99;
-/** The last frame lands at this multiple of the scroll it takes the copy to leave the viewport. */
-const overrun = 1.5;
-/** After the last frame, the stage holds for this share of the animation's scroll before letting go. */
-const hold = 0.1;
-/** The phone reaches the middle at this share of the turn. */
-const riseShare = 0.85;
-/** At first the flat phone lies whole at the bottom of the viewport, `fold` px above its edge and at
- *  least `gap` px below the copy. Where that's too little room it starts smaller (down to `minScale`)
- *  and grows to full size as it rises. */
-const fold = 24;
-const gap = 48;
-const minScale = 0.6;
+// How long the turn runs, the hold after it, the rise and its curve, the pacing of the frames and
+// where the flat phone starts are in tuning.ts › heroScroll. At first the flat phone lies whole at the
+// bottom of the viewport, `fold` px above its edge and at least `gap` px below the copy; where that's
+// too little room it starts smaller (down to `minScale`) and grows to full size as it rises.
 /** Frames loading at once. */
 const parallel = 6;
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
-const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 
 export function HeroScroll({ children, alt }: { children: ReactNode; alt: string }) {
   const track = useRef<HTMLElement>(null);
   const copy = useRef<HTMLDivElement>(null);
   const phone = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  /** Re-measures with new settings, without reloading the frames. */
+  const remeasure = useRef(() => {});
+  const tuning = useTuningRef("heroScroll", () => remeasure.current());
 
   useEffect(() => {
     const trackEl = track.current;
@@ -65,6 +61,8 @@ export function HeroScroll({ children, alt }: { children: ReactNode; alt: string
     let end = 1;
     let frame = 0;
     let alive = true;
+    let rise = cubicBezier(...tuning.current.riseEase);
+    let turn = cubicBezier(...tuning.current.turnEase);
 
     /** The closest frame that has arrived, so a fast scroll never shows a blank phone. */
     const nearest = (index: number) => {
@@ -86,10 +84,10 @@ export function HeroScroll({ children, alt }: { children: ReactNode; alt: string
     const update = () => {
       frame = 0;
       const progress = clamp(window.scrollY / end);
-      const rise = easeInOut(clamp(progress / riseShare));
-      phoneEl.style.translate = `0 ${(startY * (1 - rise)).toFixed(1)}px`;
-      phoneEl.style.scale = (startScale + (1 - startScale) * rise).toFixed(4);
-      draw(Math.round(progress * (frameCount - 1)));
+      const risen = rise(clamp(progress / tuning.current.riseShare));
+      phoneEl.style.translate = `0 ${(startY * (1 - risen)).toFixed(1)}px`;
+      phoneEl.style.scale = (startScale + (1 - startScale) * risen).toFixed(4);
+      draw(Math.round(clamp(turn(progress)) * (frameCount - 1)));
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -100,6 +98,7 @@ export function HeroScroll({ children, alt }: { children: ReactNode; alt: string
     // once the track reaches the top of the viewport and lets go when the track runs out, so the
     // track is the stage plus the scroll from there to the end of the hold.
     const measure = () => {
+      const { overrun, hold, fold, gap, minScale } = tuning.current;
       const density = Math.min(window.devicePixelRatio || 1, 2);
       const width = phoneEl.offsetWidth;
       const height = phoneEl.offsetHeight;
@@ -151,6 +150,11 @@ export function HeroScroll({ children, alt }: { children: ReactNode; alt: string
     };
     for (let i = 0; i < parallel; i++) loadNext();
 
+    remeasure.current = () => {
+      rise = cubicBezier(...tuning.current.riseEase);
+      turn = cubicBezier(...tuning.current.turnEase);
+      measure();
+    };
     const resize = new ResizeObserver(measure);
     resize.observe(copyEl);
     if (phoneEl.parentElement) resize.observe(phoneEl.parentElement);
@@ -158,11 +162,12 @@ export function HeroScroll({ children, alt }: { children: ReactNode; alt: string
     measure();
     return () => {
       alive = false;
+      remeasure.current = () => {};
       cancelAnimationFrame(frame);
       resize.disconnect();
       window.removeEventListener("scroll", schedule);
     };
-  }, []);
+  }, [tuning]);
 
   return (
     <section ref={track} className="hero-scroll theme-dark relative bg-bg">

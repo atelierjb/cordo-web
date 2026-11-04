@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { prefersReducedMotion } from "./intro";
 import { ProgressiveBlur } from "./progressive-blur";
+import { useOnReplay, useTuning } from "./tuning";
 import { Highlight } from "./ui";
 
 // What changes: a list of three cards, each a before line over its with-Cordo line — and, the first time they
@@ -20,12 +21,10 @@ const pairs = [
   { before: "You walk into the big moment on a feeling.", lead: "You walk in ", mark: ["knowing"], trail: " what you’ve already done." },
 ] as const;
 
-/** Between one pair's start and the next's. */
-const staggerMs = 450;
-/** When, within a card, the "with Cordo" line appears, once the before line has started to blur
- *  (its highlight sweeps in 300ms later). */
-const afterMs = 1700;
-const countMs = 900;
+// The timings are in tuning.ts › whatChanges: `staggerMs` between one card's start and the next's;
+// within a card, the blur starts at `blurAtMs`, the "with Cordo" line appears at `afterAtMs`, once
+// the before line has started to blur, and its highlight sweeps in at `markAtMs`.
+
 /** The count runs up the last stretch, so the number stays three digits wide. */
 const countFrom = 200;
 
@@ -34,6 +33,14 @@ const lineClass = "text-[clamp(1.125rem,1rem+0.45vw,1.375rem)] leading-[1.25] tr
 export function WhatChanges() {
   const [started, setStarted] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const t = useTuning("whatChanges");
+  const { durationMs: blurMs } = useTuning("blur");
+  /** Bumped by the panel's Replay, to wait for the cards to come into view again. */
+  const [round, setRound] = useState(0);
+  useOnReplay("whatChanges", () => {
+    setStarted(false);
+    setRound((r) => r + 1);
+  });
 
   useEffect(() => {
     const el = root.current;
@@ -48,10 +55,24 @@ export function WhatChanges() {
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [round]);
 
   return (
-    <div ref={root} className="what-changes flex w-full max-w-[720px] flex-col gap-2" data-started={started}>
+    <div
+      ref={root}
+      className="what-changes flex w-full max-w-[720px] flex-col gap-2"
+      data-started={started}
+      style={
+        {
+          "--wc-before-ms": `${t.beforeMs}ms`,
+          "--wc-after-at": `${t.afterAtMs}ms`,
+          "--wc-after-ms": `${t.afterMs}ms`,
+          "--wc-mark-at": `${t.markAtMs}ms`,
+          "--wc-mark-ms": `${t.markMs}ms`,
+          "--blur-ms": `${blurMs}ms`,
+        } as CSSProperties
+      }
+    >
       {pairs.map(({ before, lead, mark, trail }, i) => (
         // One card per pair, as a list: the before line, then the with-Cordo line beneath it.
         <div
@@ -59,8 +80,8 @@ export function WhatChanges() {
           className="flex flex-col items-start gap-2 rounded-tile bg-tile px-6 py-6 text-left sm:items-center sm:px-8 sm:py-7 sm:text-center"
           style={
             {
-              "--wc-delay": `${i * staggerMs}ms`,
-              "--blur-delay": `${i * staggerMs + 900}ms`,
+              "--wc-delay": `${i * t.staggerMs}ms`,
+              "--blur-delay": `${i * t.staggerMs + t.blurAtMs}ms`,
             } as CSSProperties
           }
         >
@@ -77,7 +98,7 @@ export function WhatChanges() {
             <Highlight boxClassName="wc-mark origin-left">
               {mark.map((part, p) =>
                 typeof part === "number" ? (
-                  <CountUp key={p} to={part} start={started} delay={i * staggerMs + afterMs} />
+                  <CountUp key={p} to={part} start={started} delay={i * t.staggerMs + t.afterAtMs} />
                 ) : (
                   part
                 ),
@@ -94,6 +115,7 @@ export function WhatChanges() {
 /** A number that counts up once, from `countFrom`, when `start` turns true (after `delay`). */
 function CountUp({ to, start, delay }: { to: number; start: boolean; delay: number }) {
   const [value, setValue] = useState(to);
+  const { countMs } = useTuning("whatChanges");
 
   useEffect(() => {
     if (!start) return;
@@ -112,7 +134,7 @@ function CountUp({ to, start, delay }: { to: number; start: boolean; delay: numb
       window.clearTimeout(timer);
       cancelAnimationFrame(frame);
     };
-  }, [start, to, delay]);
+  }, [start, to, delay, countMs]);
 
   return <span className="tabular-nums">{value}</span>;
 }

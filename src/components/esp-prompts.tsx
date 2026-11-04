@@ -2,6 +2,7 @@
 
 import { Fragment, useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { PageDots } from "./page-dots";
+import { useTuning } from "./tuning";
 import { Highlight } from "./ui";
 
 // Three short prompts, as one sentence that answers the problem above it ("So before it fades, jot
@@ -41,10 +42,6 @@ const prompts = [
   },
 ] as const;
 
-const stepMs = 4200;
-/** A character's turn in the typing, in ms. */
-const typeMs = 16;
-
 /** A media query's answer, kept in step with the screen (false on the server). */
 function useMedia(query: string) {
   return useSyncExternalStore(
@@ -69,6 +66,8 @@ export function EspPrompts() {
   const [held, setHeld] = useState(false);
   const [onScreen, setOnScreen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  /** `typeMs`: a character's turn in the typing. */
+  const { stepMs, typeMs } = useTuning("prompts");
 
   useEffect(() => {
     const el = root.current;
@@ -85,7 +84,7 @@ export function EspPrompts() {
       if (!document.hidden) setActive((i) => (i + 1) % prompts.length);
     }, stepMs);
     return () => window.clearInterval(timer);
-  }, [cycling, held, onScreen, active]);
+  }, [cycling, held, onScreen, active, stepMs]);
 
   const isOn = (i: number) => !cycling || i === active;
   /** Hover or focus on a wide screen picks a card and holds it there. */

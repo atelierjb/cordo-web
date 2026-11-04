@@ -5,7 +5,9 @@ import { EspPrompts } from "@/components/esp-prompts";
 import { FadingWeek } from "@/components/fading-week";
 import { HeroBackdrop } from "@/components/hero-backdrop";
 import { HeroScroll } from "@/components/hero-scroll";
+import { Reveal } from "@/components/reveal";
 import { Mark } from "@/components/mark";
+import { DialsMount } from "@/components/dials-mount";
 import { BlurredLine } from "@/components/progressive-blur";
 import { StackDeck } from "@/components/stack-deck";
 import { Container, Eyebrow, TileButton } from "@/components/ui";
@@ -30,13 +32,19 @@ const promises = [
 
 const price = "30 days free, then $29.99/year. Cancel anytime.";
 
-/** A centred section heading: eyebrow, headline, subline. */
+/** A centred section heading: eyebrow, headline, subline — each rising into view a beat after the last. */
 function Heading({ eyebrow, title, sub }: { eyebrow: string; title: ReactNode; sub: ReactNode }) {
   return (
     <>
-      <Eyebrow>{eyebrow}</Eyebrow>
-      <h2 className="mt-5 text-headline">{title}</h2>
-      <p className="mt-5 max-w-[760px] text-balance text-body text-muted-strong">{sub}</p>
+      <Reveal>
+        <Eyebrow>{eyebrow}</Eyebrow>
+      </Reveal>
+      <Reveal order={1}>
+        <h2 className="mt-5 text-headline">{title}</h2>
+      </Reveal>
+      <Reveal order={2}>
+        <p className="mt-5 max-w-[760px] text-balance text-body text-muted-strong">{sub}</p>
+      </Reveal>
     </>
   );
 }
@@ -170,24 +178,34 @@ export default function Home() {
       {/* Not a … */}
       <section>
         <Container className="flex flex-col items-center pb-32 pt-16 text-center lg:pb-[140px] lg:pt-10">
-          <h2 className="text-display">
-            Not a journal.
-            <br />
-            Not a streak.
-            <br />
-            Not a pep talk.
-          </h2>
-          <p className="mt-5 text-lead text-muted-strong">Just your own evidence, in your own words.</p>
+          <Reveal>
+            <h2 className="text-display">
+              Not a journal.
+              <br />
+              Not a streak.
+              <br />
+              Not a pep talk.
+            </h2>
+          </Reveal>
+          <Reveal order={1}>
+            <p className="mt-5 text-lead text-muted-strong">Just your own evidence, in your own words.</p>
+          </Reveal>
         </Container>
       </section>
 
       {/* Yours alone — the board's dark band */}
       <section id="privacy" className="theme-dark scroll-mt-6 bg-bg">
         <Container className="flex flex-col items-center py-24 text-center lg:py-[120px]">
-          <h2 className="text-headline">Yours alone.</h2>
+          <Reveal>
+            <h2 className="text-headline">Yours alone.</h2>
+          </Reveal>
           <div className="mt-12 grid w-full gap-2 md:grid-cols-3">
-            {promises.map(({ icon: Icon, title, line }) => (
-              <div key={title} className="flex flex-col items-center gap-10 rounded-tile bg-tile p-7">
+            {promises.map(({ icon: Icon, title, line }, i) => (
+              <Reveal
+                key={title}
+                order={i}
+                className="flex flex-col items-center gap-10 rounded-tile bg-tile p-7"
+              >
                 <span className="inline-flex size-9 items-center justify-center rounded-full bg-blue-tint">
                   <Icon aria-hidden className="size-[18px] text-blue" strokeWidth={1.75} />
                 </span>
@@ -195,7 +213,7 @@ export default function Home() {
                   <h3 className="text-point">{title}</h3>
                   <p className="text-base leading-[1.45] text-muted-strong">{line}</p>
                 </div>
-              </div>
+              </Reveal>
             ))}
           </div>
         </Container>
@@ -216,6 +234,9 @@ export default function Home() {
           </div>
         </Container>
       </section>
+
+      {/* Live motion controls (DialKit), in development only */}
+      <DialsMount />
     </>
   );
 }

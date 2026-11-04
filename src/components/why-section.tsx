@@ -4,6 +4,7 @@ import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { CardStack, type CardStackHandle } from "./card-stack";
 import { Mark } from "./mark";
 import { PageDots } from "./page-dots";
+import { useTuning } from "./tuning";
 import { Eyebrow } from "./ui";
 import { whyCards, type WhyCard } from "@/content/why";
 
@@ -19,6 +20,7 @@ const exit: [number, number] = [1, -0.35];
 export function WhySection() {
   const [active, setActive] = useState(0);
   const stack = useRef<CardStackHandle>(null);
+  const { spread, depth, tilt, speed } = useTuning("stacks");
   const id = useId();
 
   function onDotKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -54,11 +56,11 @@ export function WhySection() {
               <CardFace key={card.title} card={card} index={i} />
             ))}
             visible={3}
-            spread={0.7}
-            depth={0.5}
-            tilt={18}
+            spread={spread}
+            depth={depth}
+            tilt={tilt}
             threshold={110}
-            speed={0.85}
+            speed={speed}
             sendToBackOnClick
             exit={exit}
             veilColor="#ffffff"
