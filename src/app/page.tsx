@@ -185,8 +185,8 @@ export default function Home() {
         </Container>
       </DialSection>
 
-      {/* Yours alone — the board's dark band */}
-      <DialSection dial="privacy" id="privacy" className="theme-dark scroll-mt-6 bg-bg">
+      {/* Yours alone */}
+      <DialSection dial="privacy" id="privacy" className="scroll-mt-6">
         <Container className="flex flex-col items-center py-24 text-center lg:py-[120px]">
           <Reveal>
             <h2 className="text-headline">Yours alone.</h2>
@@ -210,21 +210,6 @@ export default function Home() {
           </div>
         </Container>
       </DialSection>
-
-      {/* Final CTA */}
-      <section className="bg-blue text-white">
-        <Container className="flex flex-col items-center gap-7 py-24 text-center lg:py-[120px]">
-          <h2 className="text-[clamp(2.5rem,1.7rem+3vw,4rem)] leading-[1.05] tracking-[-0.0375em]">
-            Start your balance tonight.
-          </h2>
-          <p className="text-body text-white/85">One line is enough.</p>
-          <div className="flex w-full flex-col items-center">
-            <TileButton href={appStoreUrl} tone="white">
-              Start your free trial
-            </TileButton>
-          </div>
-        </Container>
-      </section>
 
       {/* Live motion controls (DialKit), in development only */}
       <DialsMount />
