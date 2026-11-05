@@ -95,10 +95,11 @@ export const defaults = {
     tickMs: 1600,
     rollMs: 450,
     rollEase: [0.23, 1, 0.32, 1] as Bezier,
-    spinCount: 50,
+    spinCount: 20,
     spinMs: 2200,
-    /** An ease-out quart. */
-    spinEase: [0.25, 1, 0.5, 1] as Bezier,
+    /** A sharp ease-out that runs a touch past the end — the count is held at the number, so it lands
+     *  early (about 1.4s in) rather than overshooting. Tuned in DialKit. */
+    spinEase: [0.15, 1.02, 0.59, 1.05] as Bezier,
   },
   /** The Flip back pile (stack-deck.tsx), which moves on by itself… */
   flipBackStack: { ...stack, autoplayMs: 6000 },

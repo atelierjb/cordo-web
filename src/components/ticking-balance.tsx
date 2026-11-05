@@ -131,8 +131,8 @@ export function TickingBalance({
     let frame = 0;
     const step = (now: number) => {
       const progress = Math.min(1, (now - begin) / spinMs);
-      // Rounded down, so the last steps stretch out and it lands as the spin ends, easing into the
-      // tick rather than landing early and pausing.
+      // Rounded down, so the last steps stretch out and it lands as the curve reaches its end (a curve
+      // that runs past the end lands early: the count is held at the number, never past it).
       const value = start + Math.floor(spinCount * Math.min(1, ease(progress)));
       if (value !== last) {
         const gap = now - lastAt;
