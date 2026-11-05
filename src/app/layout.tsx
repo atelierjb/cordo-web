@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { LoadingScreen } from "@/components/loading-screen";
+import { MesurerMount } from "@/components/mesurer-mount";
 import { SiteFooter, SiteNav } from "@/components/site-chrome";
 import { appStoreId, loaderSeenKey, storeName } from "@/content/site";
 import "./globals.css";
@@ -51,6 +52,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SiteNav />
         <main className="flex-1 overflow-x-clip">{children}</main>
         <SiteFooter />
+        {/* Design tools (Mesurer), in development only */}
+        <MesurerMount />
       </body>
     </html>
   );
