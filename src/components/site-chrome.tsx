@@ -54,7 +54,7 @@ export function SiteNav() {
 
 /**
  * The footer, on the blue: on the left, what Cordo isn't ("Not a journal. Not a streak. Not a pep
- * talk.") over what it is; then a hairline, then the copyright and the links in a 72px row — the
+ * talk.") and what it is ("Just proof of your capabilities."); then a hairline, then the copyright and the links in a 72px row — the
  * nav's height, so the line sits as far from the text as it does in the nav.
  */
 export function SiteFooter() {
@@ -63,16 +63,15 @@ export function SiteFooter() {
       <Container>
         <div className="pb-16 pt-20 lg:pb-20 lg:pt-24">
           <Reveal>
-            <p className="text-title">
+            <p className="text-headline">
               Not a journal.
               <br />
               Not a streak.
               <br />
               Not a pep talk.
+              <br />
+              Just proof of your capabilities.
             </p>
-          </Reveal>
-          <Reveal order={1}>
-            <p className="mt-4 text-body">Just your own evidence, in your own words.</p>
           </Reveal>
         </div>
         <div className="flex flex-col gap-4 shadow-[inset_0_0.75px_0_white] py-6 text-sm sm:h-[72px] sm:flex-row sm:items-center sm:justify-between sm:py-0">

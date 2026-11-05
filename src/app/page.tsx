@@ -55,7 +55,7 @@ export default function Home() {
           the ground fades to the pale grey over the end of the turn (hero-backdrop.tsx) */}
       <HeroBackdrop until="problem" />
       <HeroScroll alt="Cordo's Home screen on an iPhone: Total deposits 248, with 208 Effort, 88 Success and 83 Progress lines.">
-        <Container className="flex flex-col items-center pt-16 text-center lg:pt-20">
+        <Container className="flex flex-col items-center pt-24 text-center lg:pt-32">
           {/* In view from the start, so it comes in as the loader leaves (the intro moment). */}
           <Reveal>
             <EspRings />
@@ -188,9 +188,7 @@ export default function Home() {
       {/* Yours alone */}
       <DialSection dial="privacy" id="privacy" className="scroll-mt-6">
         <Container className="flex flex-col items-center py-24 text-center lg:py-[120px]">
-          <Reveal>
-            <h2 className="text-headline">Yours alone.</h2>
-          </Reveal>
+          <Heading eyebrow="Privacy" title="Yours alone." sub="Your evidence is personal. Only you can read it." />
           <div className="mt-12 grid w-full gap-2 md:grid-cols-3">
             {promises.map(({ icon: Icon, title, line }, i) => (
               <Reveal
