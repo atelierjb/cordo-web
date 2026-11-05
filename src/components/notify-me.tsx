@@ -6,7 +6,7 @@ import { joinLaunchList, type LaunchListState } from "@/app/actions/launch-list"
 
 /**
  * The hero's call to action until the app is out: an outlined tile, the tile button's size and type
- * ("Coming soon · Get notified"). Pressed, it becomes an email field in the same tile, with an arrow
+ * ("Get notified"). Pressed, it becomes an email field in the same tile, with an arrow
  * to send; then a thank-you. The address goes to the launch list (actions/launch-list.ts).
  */
 export function NotifyMe() {
@@ -31,9 +31,7 @@ export function NotifyMe() {
         onClick={() => setOpen(true)}
         className={`${tile} group justify-between gap-6 px-5 transition-[border-color,scale] duration-150 ease-out hover:border-ink/70 active:scale-[0.98] motion-reduce:active:scale-100`}
       >
-        <span>
-          Coming soon <span className="text-muted-strong">· Get notified</span>
-        </span>
+        <span>Get notified</span>
         <Bell aria-hidden className="size-[18px]" strokeWidth={1.75} />
       </button>
     );

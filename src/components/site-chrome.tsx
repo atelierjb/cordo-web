@@ -19,13 +19,15 @@ const sections = [
  * the App Store), a hairline along its bottom (the content's
  * width, matching the footer's). On the landing page it sits on the hero's night ground, so it takes
  * the dark tokens there; the legal pages keep the light ones.
- * The section links hide on a phone. Its line (and the footer's) is a 0.75px inset shadow rather than
- * a border: browsers round a border down to whole device pixels (0.75px draws as 0.5px at 2×).
+ * On a phone the landing page has no nav at all (its sections are a scroll away); the legal pages
+ * keep it, without the section links, as the way back home. Its line (and the footer's) is a 0.75px
+ * inset shadow rather than a border: browsers round a border down to whole device pixels (0.75px
+ * draws as 0.5px at 2×).
  */
 export function SiteNav() {
   const onNight = usePathname() === "/";
   return (
-    <header className={onNight ? "theme-dark" : undefined}>
+    <header className={onNight ? "theme-dark max-md:hidden" : undefined}>
       <Container>
         <div className="flex h-[72px] items-center justify-between gap-6 shadow-[inset_0_-0.75px_0_var(--color-ink)]">
           <Link href="/" className="flex items-center gap-2.5">
