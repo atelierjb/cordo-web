@@ -135,6 +135,25 @@ export default function Home() {
         </Container>
       </DialSection>
 
+      {/* What changes — the stakes and the success, one card at a time (what-changes.tsx) */}
+      <DialSection dial="whatChanges">
+        <Container className="flex flex-col items-center py-24 text-center lg:py-[120px]">
+          <Heading
+            eyebrow="What changes"
+            title={
+              <>
+                <BlurredLine scale={1.4}>From a fleeting feeling</BlurredLine> <br />
+                to a record of proof.
+              </>
+            }
+            sub="Same days, same you. The difference is what you can see."
+          />
+          <Reveal kind="visual" className="mt-14 flex w-full justify-center">
+            <WhatChanges />
+          </Reveal>
+        </Container>
+      </DialSection>
+
       {/* Flip back */}
       <DialSection dial="flipBack">
         <Container className="flex flex-col items-center py-24 text-center lg:py-[120px]">
@@ -155,25 +174,6 @@ export default function Home() {
           />
           <Reveal kind="visual" className="mt-10 w-full text-left">
             <StackDeck />
-          </Reveal>
-        </Container>
-      </DialSection>
-
-      {/* What changes — the stakes and the success, side by side, played once (what-changes.tsx) */}
-      <DialSection dial="whatChanges">
-        <Container className="flex flex-col items-center py-24 text-center lg:py-[120px]">
-          <Heading
-            eyebrow="What changes"
-            title={
-              <>
-                <BlurredLine scale={1.4}>From a fleeting feeling</BlurredLine> <br />
-                to a record of proof.
-              </>
-            }
-            sub="Same days, same you. The difference is what you can see."
-          />
-          <Reveal kind="visual" className="mt-14 flex w-full justify-center">
-            <WhatChanges />
           </Reveal>
         </Container>
       </DialSection>

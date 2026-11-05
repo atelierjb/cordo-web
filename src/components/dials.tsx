@@ -88,7 +88,7 @@ const sectionReveal = (id: SectionId) => ({
   reveal: { _collapsed: true, ...revealControls(d.revealBySection[id] ?? d.reveal) },
 });
 
-const sectionsWithReveal: SectionId[] = ["hero", "problem", "prompts", "grow", "flipBack", "whatChanges", "why", "privacy"];
+const sectionsWithReveal: SectionId[] = ["hero", "problem", "prompts", "grow", "whatChanges", "flipBack", "why", "privacy"];
 
 const panel = (id: string, onAction?: () => void) => ({ id: `cordo-${id}`, persist: true, defaultCollapsed: true, onAction });
 const section = (id: SectionId) => panel(`section-${id}`, () => replay(id));
@@ -166,28 +166,16 @@ export function Dials() {
     {
       ...sectionReveal("grow"),
       balance: {
+        spin: {
+          count: range(d.balance.spinCount, 0, 200, 1),
+          motion: easing(d.balance.spinMs, d.balance.spinEase),
+        },
         tick: range(d.balance.tickMs, 300, 4000, 50),
         roll: easing(d.balance.rollMs, d.balance.rollEase),
       },
       replay: action,
     },
     section("grow"),
-  );
-
-  const flipBack = useDialKitController(
-    "Flip back",
-    {
-      ...sectionReveal("flipBack"),
-      stack: {
-        spread: range(d.flipBackStack.spread, 0, 2, 0.05),
-        depth: range(d.flipBackStack.depth, 0, 1, 0.05),
-        tilt: range(d.flipBackStack.tilt, 0, 45, 1),
-        speed: range(d.flipBackStack.speed, 0.2, 2, 0.05),
-        autoplay: range(d.flipBackStack.autoplayMs, 1000, 15000, 250),
-      },
-      replay: action,
-    },
-    section("flipBack"),
   );
 
   const whatChanges = useDialKitController(
@@ -215,6 +203,22 @@ export function Dials() {
       replay: action,
     },
     section("whatChanges"),
+  );
+
+  const flipBack = useDialKitController(
+    "Flip back",
+    {
+      ...sectionReveal("flipBack"),
+      stack: {
+        spread: range(d.flipBackStack.spread, 0, 2, 0.05),
+        depth: range(d.flipBackStack.depth, 0, 1, 0.05),
+        tilt: range(d.flipBackStack.tilt, 0, 45, 1),
+        speed: range(d.flipBackStack.speed, 0.2, 2, 0.05),
+        autoplay: range(d.flipBackStack.autoplayMs, 1000, 15000, 250),
+      },
+      replay: action,
+    },
+    section("flipBack"),
   );
 
   const why = useDialKitController(
@@ -278,7 +282,15 @@ export function Dials() {
   const gr = grow.values;
   useEffect(() => {
     const roll = toCss(gr.balance.roll, d.balance.rollEase);
-    setTuning("balance", { tickMs: gr.balance.tick, rollMs: roll.ms, rollEase: roll.ease });
+    const spin = toCss(gr.balance.spin.motion, d.balance.spinEase);
+    setTuning("balance", {
+      tickMs: gr.balance.tick,
+      rollMs: roll.ms,
+      rollEase: roll.ease,
+      spinCount: gr.balance.spin.count,
+      spinMs: spin.ms,
+      spinEase: spin.ease,
+    });
   }, [gr]);
 
   const fb = flipBack.values;

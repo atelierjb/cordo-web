@@ -15,8 +15,8 @@ export type SectionId =
   | "problem"
   | "prompts"
   | "grow"
-  | "flipBack"
   | "whatChanges"
+  | "flipBack"
   | "why"
   | "privacy";
 
@@ -89,8 +89,17 @@ export const defaults = {
   },
   /** Three short prompts (esp-prompts.tsx). */
   prompts: { stepMs: 4200, typeMs: 16 },
-  /** The Total deposits odometer (ticking-balance.tsx). */
-  balance: { tickMs: 1600, rollMs: 450, rollEase: [0.23, 1, 0.32, 1] as Bezier },
+  /** The Total deposits odometer (ticking-balance.tsx): it spins up `spinCount` to its number over
+   *  `spinMs` on `spinEase` (fast, then slower and slower), then ticks up by one every `tickMs`. */
+  balance: {
+    tickMs: 1600,
+    rollMs: 450,
+    rollEase: [0.23, 1, 0.32, 1] as Bezier,
+    spinCount: 50,
+    spinMs: 2200,
+    /** An ease-out quart. */
+    spinEase: [0.25, 1, 0.5, 1] as Bezier,
+  },
   /** The Flip back pile (stack-deck.tsx), which moves on by itself… */
   flipBackStack: { ...stack, autoplayMs: 6000 },
   /** …and the Why it works pile (why-section.tsx), which only moves when you move it. */
