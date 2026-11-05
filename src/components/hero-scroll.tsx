@@ -30,7 +30,8 @@ const standBottom = 0.991;
 // How long the turn runs, the hold after it, the rise and its curve, the pacing of the frames and
 // where the flat phone starts are in tuning.ts › heroScroll. At first the flat phone lies whole at the
 // bottom of the viewport, `fold` px above its edge and at least `gap` px below the copy; where that's
-// too little room it starts smaller (down to `minScale`) and grows to full size as it rises.
+// too little room (a short phone screen) it starts lower, partly under the fold, and rises into view
+// as it turns. It's always full size: scaling up while it turned read as a separate, jarring step.
 /** Frames loading at once. */
 const parallel = 6;
 
@@ -57,7 +58,6 @@ export function HeroScroll({ children, alt }: { children: ReactNode; alt: string
     const loaded: boolean[] = [];
     let drawn = -1;
     let startY = 0;
-    let startScale = 1;
     /** The scroll position at which the last frame lands. */
     let end = 1;
     let frame = 0;
@@ -87,7 +87,6 @@ export function HeroScroll({ children, alt }: { children: ReactNode; alt: string
       const progress = clamp(window.scrollY / end);
       const risen = rise(clamp(progress / tuning.current.riseShare));
       phoneEl.style.translate = `0 ${(startY * (1 - risen)).toFixed(1)}px`;
-      phoneEl.style.scale = (startScale + (1 - startScale) * risen).toFixed(4);
       draw(Math.round(clamp(turn(progress)) * (frameCount - 1)));
     };
     const schedule = () => {
@@ -99,7 +98,7 @@ export function HeroScroll({ children, alt }: { children: ReactNode; alt: string
     // once the track reaches the top of the viewport and lets go when the track runs out, so the
     // track is the stage plus the scroll from there to the end of the hold.
     const measure = () => {
-      const { overrun, hold, fold, gap, minScale } = tuning.current;
+      const { overrun, hold, fold, gap } = tuning.current;
       const density = Math.min(window.devicePixelRatio || 1, 2);
       const width = phoneEl.offsetWidth;
       const height = phoneEl.offsetHeight;
@@ -112,14 +111,12 @@ export function HeroScroll({ children, alt }: { children: ReactNode; alt: string
       const copyBottom = copyEl.offsetTop + copyEl.offsetHeight;
       const top = trackEl.getBoundingClientRect().top + window.scrollY;
       // Where the flat phone sits at first, measured from the track's top (the copy's top): its
-      // bottom just above the viewport's bottom edge (less the room above the track, the nav
-      // spacer), scaled down if it can't fit whole between there and the copy. The phone scales
-      // from its top edge (globals.css), so its top is the box's top plus the scaled share.
+      // bottom just above the viewport's bottom edge (less the room above the track, the nav), but
+      // never closer than `gap` to the copy — so on a short screen it starts partly under the fold.
       const bottom = window.innerHeight - top - fold;
       const flatHeight = (flatBottom - flatTop) * height;
-      startScale = Math.min(1, Math.max(minScale, (bottom - copyBottom - gap) / flatHeight));
-      const start = Math.max(bottom - flatHeight * startScale, copyBottom + gap);
-      startY = start - (inset + (stage - inset - height) / 2 + flatTop * height * startScale);
+      const start = Math.max(bottom - flatHeight, copyBottom + gap);
+      startY = start - (inset + (stage - inset - height) / 2 + flatTop * height);
       end = Math.max(1, (top + copyBottom) * overrun);
       trackEl.style.height = `${Math.round(stage + end * (1 + hold) - top)}px`;
       // The gap under the standing phone, when the stage lets go, is --hero-tail (globals.css: the

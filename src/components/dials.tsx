@@ -115,7 +115,6 @@ export function Dials() {
           _collapsed: true,
           fold: range(d.heroScroll.fold, 0, 200, 1),
           gap: range(d.heroScroll.gap, 0, 200, 1),
-          minScale: range(d.heroScroll.minScale, 0.2, 1, 0.01),
         },
       },
       background: {
@@ -237,7 +236,6 @@ export function Dials() {
       turnEase: toCss(h.phone.turnCurve, d.heroScroll.turnEase).ease,
       fold: h.phone.start.fold,
       gap: h.phone.start.gap,
-      minScale: h.phone.start.minScale,
     });
     setTuning("backdrop", {
       from: h.background.from,

@@ -52,10 +52,10 @@ export const defaults = {
     /** How the frames pace out over the scroll: about linear, as the render was timed. */
     turnEase: [0, 0, 1, 0.99] as Bezier,
     /** The flat phone first lies `fold` px above the viewport's bottom edge and at least `gap` px
-     *  below the copy; where that's too little room it starts smaller, down to `minScale`. */
+     *  below the copy; where that's too little room it starts lower, partly under the fold. Always at
+     *  full size: growing while it turns reads as a second, separate movement. */
     fold: 20,
     gap: 48,
-    minScale: 0.6,
   },
   /** The ground fading from night to the pale grey over the end of the turn (hero-backdrop.tsx). */
   backdrop: {
