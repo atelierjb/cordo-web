@@ -7,7 +7,7 @@ import { prefersReducedMotion } from "./intro";
 import { Reveal } from "./reveal";
 import { SectionContext, useTuningRef } from "./tuning";
 
-// The hero phone, scrubbed by the scroll: 94 frames (the render's 2160² frames cropped to where the
+// The hero phone, scrubbed by the scroll: 120 frames (the render's 2160² frames cropped to where the
 // phone goes across them all, scaled to 960 × 1501 and encoded as transparent WebP) of the phone
 // rising from lying flat, almost edge-on, to standing up and facing you. The hero is a scroll track whose stage sticks to the viewport: the copy scrolls away
 // as usual while the phone lifts from under it to the middle and turns to face you. The track is
@@ -17,7 +17,7 @@ import { SectionContext, useTuningRef } from "./tuning";
 // it in reverse — it follows the scroll position, not a clock. Reduce Motion and no JavaScript get the copy
 // above the standing phone as a plain image (globals.css, .hero-scroll).
 
-const frameCount = 94;
+const frameCount = 120;
 const frameSrc = (index: number) => `/hero/swivel/${String(index).padStart(3, "0")}.webp`;
 /** The standing phone: the last frame, and the still for Reduce Motion and no JavaScript. */
 const still = frameSrc(frameCount - 1);
