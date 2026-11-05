@@ -1,0 +1,3 @@
+# Never upload local secrets or test output with a CLI deploy (Vercel builds from the source).
+.env*
+.playwright-mcp
