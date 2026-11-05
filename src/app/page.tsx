@@ -31,8 +31,6 @@ const promises = [
   { icon: Hand, title: "No ads. No AI.", line: "No trackers, no analytics, nothing reading your words." },
 ];
 
-const price = "30 days free, then $29.99/year. Cancel anytime.";
-
 /** A centred section heading: eyebrow, headline, subline — each rising into view a beat after the last. */
 function Heading({ eyebrow, title, sub }: { eyebrow: string; title: ReactNode; sub: ReactNode }) {
   return (
@@ -127,7 +125,7 @@ export default function Home() {
           {/* HomeView's totalCardFace, laid out in globals.css (.total-card): "Total deposits"
               top-left, the figure top-right, the same padding on every edge measured to the glyphs'
               ink; taller on a phone, with the figure bottom-right. */}
-          <Reveal kind="visual" className="mt-12 w-full max-w-[800px]">
+          <Reveal kind="visual" className="mt-12 w-full max-w-[800px] lg:max-w-[600px]">
             <div className="total-card @container relative w-full overflow-hidden rounded-tile bg-blue text-left text-white">
               <Mark className="pointer-events-none absolute left-0 -top-[6cqw] w-[41cqw] text-white opacity-[0.06]" />
               <p className="total-card-label absolute leading-none">Total deposits</p>
@@ -187,24 +185,6 @@ export default function Home() {
         </Container>
       </DialSection>
 
-      {/* Not a … */}
-      <DialSection dial="notA">
-        <Container className="flex flex-col items-center pb-32 pt-16 text-center lg:pb-[140px] lg:pt-10">
-          <Reveal>
-            <h2 className="text-display">
-              Not a journal.
-              <br />
-              Not a streak.
-              <br />
-              Not a pep talk.
-            </h2>
-          </Reveal>
-          <Reveal order={1}>
-            <p className="mt-5 text-lead text-muted-strong">Just your own evidence, in your own words.</p>
-          </Reveal>
-        </Container>
-      </DialSection>
-
       {/* Yours alone — the board's dark band */}
       <DialSection dial="privacy" id="privacy" className="theme-dark scroll-mt-6 bg-bg">
         <Container className="flex flex-col items-center py-24 text-center lg:py-[120px]">
@@ -216,7 +196,7 @@ export default function Home() {
               <Reveal
                 key={title}
                 order={i}
-                className="flex flex-col items-center gap-10 rounded-tile bg-tile p-7"
+                className="flex flex-col items-start gap-10 rounded-tile bg-tile p-7 text-left"
               >
                 <span className="inline-flex size-9 items-center justify-center rounded-full bg-blue-tint">
                   <Icon aria-hidden className="size-[18px] text-blue" strokeWidth={1.75} />
@@ -238,11 +218,10 @@ export default function Home() {
             Start your balance tonight.
           </h2>
           <p className="text-body text-white/85">One line is enough.</p>
-          <div className="flex w-full flex-col items-center gap-3">
+          <div className="flex w-full flex-col items-center">
             <TileButton href={appStoreUrl} tone="white">
               Start your free trial
             </TileButton>
-            <p className="text-sm text-white/70">{price}</p>
           </div>
         </Container>
       </section>

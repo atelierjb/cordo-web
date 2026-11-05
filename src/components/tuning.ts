@@ -18,7 +18,6 @@ export type SectionId =
   | "flipBack"
   | "whatChanges"
   | "why"
-  | "notA"
   | "privacy";
 
 /** Headings, tiles and visuals rising into view (reveal.tsx). */
@@ -96,9 +95,10 @@ export const defaults = {
   flipBackStack: { ...stack, autoplayMs: 6000 },
   /** …and the Why it works pile (why-section.tsx), which only moves when you move it. */
   whyStack: stack,
-  /** What changes, card by card (what-changes.tsx); each `…AtMs` is from the card's start. */
+  /** What changes, one card at a time (what-changes.tsx): a card every `cycleMs`; each `…AtMs` is
+   *  from the card's start. */
   whatChanges: {
-    staggerMs: 450,
+    cycleMs: 5500,
     beforeMs: 600,
     blurAtMs: 900,
     afterAtMs: 1700,

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Mark } from "./mark";
+import { Reveal } from "./reveal";
 import { Container } from "./ui";
 import { appStoreUrl, brand } from "@/content/site";
 
@@ -28,9 +29,9 @@ export function SiteNav() {
         <div className="flex h-[72px] items-center justify-between gap-6 shadow-[inset_0_-0.75px_0_var(--color-ink)]">
           <Link href="/" className="flex items-center gap-2.5">
             <Mark className="h-[26px] w-[27px]" />
-            <span className="text-[17px] tracking-[-0.01em]">{brand}</span>
+            <span className="text-[14px] tracking-[-0.01em]">{brand}</span>
           </Link>
-          <nav aria-label="Main" className="flex items-center gap-8 text-[15px]">
+          <nav aria-label="Main" className="flex items-center gap-8 text-[14px]">
             <span className="hidden items-center gap-8 md:flex">
               {sections.map(({ href, label }) => (
                 <Link key={href} href={href} className="transition-opacity hover:opacity-70">
@@ -53,13 +54,30 @@ export function SiteNav() {
 
 /**
  * The footer, on the blue — straight on from the landing page's blue call to action, so the two read
- * as one band: a hairline, then the copyright and the links in a 72px row — the nav's height, so the
- * line sits as far from the text as it does in the nav.
+ * as one band: on the left, what Cordo isn't ("Not a journal. Not a streak. Not a pep talk.") over
+ * what it is; then a hairline, then the copyright and the links in a 72px row — the nav's height, so
+ * the line sits as far from the text as it does in the nav. On the landing page the call to action
+ * above already leaves the room over the lines; elsewhere the footer makes its own.
  */
 export function SiteFooter() {
+  const afterCallToAction = usePathname() === "/";
   return (
     <footer className="bg-blue text-white">
       <Container>
+        <div className={`pb-16 lg:pb-20 ${afterCallToAction ? "" : "pt-20 lg:pt-24"}`}>
+          <Reveal>
+            <p className="text-title">
+              Not a journal.
+              <br />
+              Not a streak.
+              <br />
+              Not a pep talk.
+            </p>
+          </Reveal>
+          <Reveal order={1}>
+            <p className="mt-4 text-body text-white/70">Just your own evidence, in your own words.</p>
+          </Reveal>
+        </div>
         <div className="flex flex-col gap-4 shadow-[inset_0_0.75px_0_white] py-6 text-sm sm:h-[72px] sm:flex-row sm:items-center sm:justify-between sm:py-0">
           <p>© 2026 Cordo</p>
           <nav className="flex gap-7" aria-label="Footer">

@@ -88,7 +88,7 @@ const sectionReveal = (id: SectionId) => ({
   reveal: { _collapsed: true, ...revealControls(d.revealBySection[id] ?? d.reveal) },
 });
 
-const sectionsWithReveal: SectionId[] = ["hero", "problem", "prompts", "grow", "flipBack", "whatChanges", "why", "notA", "privacy"];
+const sectionsWithReveal: SectionId[] = ["hero", "problem", "prompts", "grow", "flipBack", "whatChanges", "why", "privacy"];
 
 const panel = (id: string, onAction?: () => void) => ({ id: `cordo-${id}`, persist: true, defaultCollapsed: true, onAction });
 const section = (id: SectionId) => panel(`section-${id}`, () => replay(id));
@@ -195,7 +195,7 @@ export function Dials() {
     {
       ...sectionReveal("whatChanges"),
       cards: {
-        stagger: range(d.whatChanges.staggerMs, 0, 1500, 25),
+        cycle: range(d.whatChanges.cycleMs, 2000, 12000, 100),
         before: {
           in: range(d.whatChanges.beforeMs, 0, 2000, 25),
           blurAt: range(d.whatChanges.blurAtMs, 0, 3000, 25),
@@ -232,7 +232,6 @@ export function Dials() {
     section("why"),
   );
 
-  const notA = useDialKitController("Not a journal…", { ...sectionReveal("notA"), replay: action }, section("notA"));
   const privacy = useDialKitController("Yours alone", { ...sectionReveal("privacy"), replay: action }, section("privacy"));
 
   // ── Into the store ──────────────────────────────────────────────────────────────────────────────
@@ -299,7 +298,7 @@ export function Dials() {
   useEffect(
     () =>
       setTuning("whatChanges", {
-        staggerMs: wc.cards.stagger,
+        cycleMs: wc.cards.cycle,
         beforeMs: wc.cards.before.in,
         blurAtMs: wc.cards.before.blurAt,
         afterAtMs: wc.cards.after.at,
@@ -334,12 +333,11 @@ export function Dials() {
   useSectionReveal("flipBack", flipBack, pw);
   useSectionReveal("whatChanges", whatChanges, pw);
   useSectionReveal("why", why, pw);
-  useSectionReveal("notA", notA, pw);
   useSectionReveal("privacy", privacy, pw);
 
   // ── Follow the page ─────────────────────────────────────────────────────────────────────────────
 
-  const panels = { hero, problem, prompts, grow, flipBack, whatChanges, why, notA, privacy };
+  const panels = { hero, problem, prompts, grow, flipBack, whatChanges, why, privacy };
   const latestPanels = useRef(panels);
   useEffect(() => {
     latestPanels.current = panels;
