@@ -21,13 +21,14 @@ import { WhySection } from "@/components/why-section";
 // section by section: every section centred, its heading above its visual. Copy follows the app's
 // glossary (deposit / bank / balance; no streaks, nothing that says the balance "only goes up").
 
-/** What changes: the before line, and the with-Cordo line — the words before its highlight, the
- *  highlight, the words after. */
-const changes = [
-  { before: "One hard day rewrites the whole week.", lead: "One hard day sits next to ", mark: "249 things you did", trail: "." },
-  { before: "Monday’s win is gone by Friday.", lead: "Monday’s win is ", mark: "still there", trail: " months later." },
-  { before: "You walk into the big moment on a feeling.", lead: "You walk in ", mark: "knowing", trail: " what you’ve already done." },
-];
+/** What changes, in one before-and-after: the before line, and the with-Cordo line — the words
+ *  before its highlight, the highlight, the words after. (249: the balance tile's number.) */
+const change = {
+  before: "One hard day rewrites the whole week.",
+  lead: "One hard day sits next to ",
+  mark: "249 things you did",
+  trail: ".",
+};
 
 const promises = [
   { icon: Smartphone, title: "On your device", line: "Stored privately on your iPhone. Works offline." },
@@ -136,28 +137,24 @@ export default function Home() {
               balance (bottom-right). One column on a phone, in the same order. Every tile's title is the
               same size (text-card). */}
           <div className="mt-8 grid w-full gap-2 text-left sm:mt-12 md:grid-cols-3">
-            {/* What changes: the before line, its end blurring out as it comes into view; the with-Cordo
-                line beneath it, the difference highlighted. */}
+            {/* What changes: one before-and-after — the before line, its end blurring out as it comes
+                into view; the with-Cordo line beneath it, the difference highlighted. */}
             <Reveal kind="visual" className="md:col-span-2">
               <div className="flex h-full flex-col justify-between gap-10 rounded-tile bg-tile p-7 sm:p-9">
                 <h3 className="text-trim text-card">
                   From a fleeting feeling <br className="max-sm:hidden" />
                   to a record of proof.
                 </h3>
-                <ul className="flex flex-col divide-y divide-hairline">
-                  {changes.map(({ before, lead, mark, trail }) => (
-                    <li key={before} className="flex flex-col gap-2.5 py-5 first:pt-0 last:pb-0">
-                      <p className="text-trim text-[17px] leading-[1.35] tracking-[-0.01em] text-muted-strong">
-                        <BlurredLine>{before}</BlurredLine>
-                      </p>
-                      <p className="text-trim text-[17px] leading-[1.35] tracking-[-0.01em]">
-                        {lead}
-                        <Highlight>{mark}</Highlight>
-                        {trail}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
+                <div className="flex flex-col gap-3 text-[17px] leading-[1.35] tracking-[-0.015em] sm:text-[21px]">
+                  <p className="text-trim text-muted-strong">
+                    <BlurredLine>{change.before}</BlurredLine>
+                  </p>
+                  <p className="text-trim">
+                    {change.lead}
+                    <Highlight>{change.mark}</Highlight>
+                    {change.trail}
+                  </p>
+                </div>
               </div>
             </Reveal>
 
