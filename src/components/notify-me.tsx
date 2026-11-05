@@ -19,7 +19,7 @@ export function NotifyMe() {
   if (state.status === "done") {
     return (
       <p role="status" className={`${tile} px-5`}>
-        Thanks. We’ll email you when Cordo is out.
+        Thanks! We’ll be in touch.
       </p>
     );
   }
