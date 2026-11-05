@@ -1,5 +1,6 @@
 // The public copy of the app's legal text — App/Features/Onboarding/LegalDocument.swift. App Store
-// Connect links here, so it must say exactly what the app says: change both together.
+// Connect links here, so it must say exactly what the app says: change both together. One section is
+// the website's own and isn't in the app: the privacy policy's "This website's launch list".
 import { brand, contactEmail, freeTrialDays, legalUpdated } from "./site";
 
 export type LegalSection = { lead?: string; body: string };
@@ -49,7 +50,7 @@ export const terms: LegalDocument = {
 export const privacy: LegalDocument = {
   slug: "privacy",
   title: "Privacy Policy",
-  summary: `${brand} collects nothing. Your evidence stays on your device and in your own end-to-end encrypted iCloud.`,
+  summary: `The ${brand} app collects nothing. Your evidence stays on your device and in your own end-to-end encrypted iCloud.`,
   sections: [
     { body: "Short version: your evidence is yours, it stays private, and we never see it." },
     { lead: "On your device.", body: "Your deposits are stored on your iPhone and work fully offline." },
@@ -73,8 +74,16 @@ export const privacy: LegalDocument = {
       lead: "Your control.",
       body: `Export everything as a Markdown file anytime in Settings › Export your evidence. To delete it all, delete the app and remove ${brand}'s data in the Settings app › your name › iCloud › Manage Storage.`,
     },
+    // The website's own (not in the app's LegalDocument): the hero's "Get notified" (actions/launch-list.ts).
+    {
+      lead: "This website's launch list.",
+      body: `This site has no ads, trackers or analytics. If you ask to hear when ${brand} is out, we keep the email address you give us, with your consent, and use it only to tell you when ${brand} is out. It's stored with Resend (resend.com), the email service we use, which processes it in the United States. It isn't shared with anyone else, and the app never sees it. Unsubscribe with the link in any email, or ask us ${contact} to see or delete your address. You can also complain to your data protection authority.`,
+    },
     { lead: "Contact.", body: `Questions about privacy? Reach us ${contact}.` },
   ],
 };
+
+/** The privacy policy changed on its own (the website's launch list), after the shared date. */
+export const privacyUpdated = "2026-11-05";
 
 export { legalUpdated };
