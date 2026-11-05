@@ -86,7 +86,7 @@ const sectionReveal = () => ({
   reveal: { _collapsed: true, ...revealControls(d.reveal) },
 });
 
-const sectionsWithReveal: SectionId[] = ["problem", "prompts", "grow", "flipBack", "whatChanges", "why", "notA", "privacy"];
+const sectionsWithReveal: SectionId[] = ["hero", "problem", "prompts", "grow", "flipBack", "whatChanges", "why", "notA", "privacy"];
 
 const panel = (id: string, onAction?: () => void) => ({ id: `cordo-${id}`, persist: true, defaultCollapsed: true, onAction });
 const section = (id: SectionId) => panel(`section-${id}`, () => replay(id));
@@ -101,6 +101,7 @@ export function Dials() {
   const hero = useDialKitController(
     "Hero",
     {
+      ...sectionReveal(),
       phone: {
         length: range(d.heroScroll.overrun, 0.5, 4, 0.05),
         hold: range(d.heroScroll.hold, 0, 1, 0.01),
@@ -121,8 +122,9 @@ export function Dials() {
         space: { type: "select" as const, options: ["oklab", "oklch", "srgb"] },
       },
       rings: { step: range(d.rings.stepMs, 300, 4000, 50) },
+      replay: action,
     },
-    panel("section-hero"),
+    section("hero"),
   );
 
   const problem = useDialKitController(
@@ -323,6 +325,7 @@ export function Dials() {
     [wy],
   );
 
+  useSectionReveal("hero", hero, pw);
   useSectionReveal("problem", problem, pw);
   useSectionReveal("prompts", prompts, pw);
   useSectionReveal("grow", grow, pw);

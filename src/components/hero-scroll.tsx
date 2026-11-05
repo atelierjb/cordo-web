@@ -4,7 +4,8 @@ import Image from "next/image";
 import { cubicBezier } from "motion";
 import { useEffect, useRef, type ReactNode } from "react";
 import { prefersReducedMotion } from "./intro";
-import { useTuningRef } from "./tuning";
+import { Reveal } from "./reveal";
+import { SectionContext, useTuningRef } from "./tuning";
 
 // The hero phone, scrubbed by the scroll: 132 frames (every other frame of the 264-frame render,
 // cropped to the phone and encoded as transparent WebP) of the phone rising from lying flat to
@@ -170,24 +171,32 @@ export function HeroScroll({ children, alt }: { children: ReactNode; alt: string
   }, [tuning]);
 
   return (
-    <section ref={track} data-dial-section="hero" className="hero-scroll theme-dark relative bg-bg">
-      <div ref={copy} className="hero-scroll-copy">
-        {children}
-      </div>
-      <div className="hero-scroll-stage flex items-center justify-center">
-        <div ref={phone} className="hero-scroll-phone relative aspect-[960/1328]">
-          <Image
-            src={still}
-            alt={alt}
-            width={960}
-            height={1328}
-            unoptimized
-            priority
-            className="hero-scroll-still absolute inset-0 size-full"
-          />
-          <canvas ref={canvas} role="img" aria-label={alt} className="hero-scroll-canvas absolute inset-0 size-full" />
+    // The hero is the panel's "hero" section: its copy takes that section's reveal (tuning.ts).
+    <SectionContext value="hero">
+      <section ref={track} data-dial-section="hero" className="hero-scroll theme-dark relative bg-bg">
+        <div ref={copy} className="hero-scroll-copy">
+          {children}
         </div>
-      </div>
-    </section>
+        <div className="hero-scroll-stage flex items-center justify-center">
+          <div ref={phone} className="hero-scroll-phone relative aspect-[960/1328]">
+            {/* The phone comes in after the copy, as a visual. Inside the phone's box, so the scroll
+                (which moves the box) and the reveal (which moves this) don't touch; it plays as soon
+                as any of it is on screen, as the flat phone may only just show at the bottom. */}
+            <Reveal kind="visual" order={4} threshold={0} className="absolute inset-0">
+              <Image
+                src={still}
+                alt={alt}
+                width={960}
+                height={1328}
+                unoptimized
+                priority
+                className="hero-scroll-still absolute inset-0 size-full"
+              />
+              <canvas ref={canvas} role="img" aria-label={alt} className="hero-scroll-canvas absolute inset-0 size-full" />
+            </Reveal>
+          </div>
+        </div>
+      </section>
+    </SectionContext>
   );
 }

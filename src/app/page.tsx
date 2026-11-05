@@ -58,18 +58,25 @@ export default function Home() {
       <HeroBackdrop until="problem" />
       <HeroScroll alt="Cordo's Home screen on an iPhone: Total deposits 248, with 208 Effort, 88 Success and 83 Progress lines.">
         <Container className="flex flex-col items-center pt-16 text-center lg:pt-20">
-          <EspRings />
-          <h1 className="mt-7 text-display">
-            You’re more capable <br className="max-sm:hidden" />
-            than you think.
-          </h1>
-          <p className="mt-6 max-w-[720px] text-lead text-muted-strong">
-            Cordo is an iPhone app that builds confidence from evidence. Bank what you did, and flip back to it on the
-            days you doubt yourself.
-          </p>
-          <TileButton href={appStoreUrl} className="mt-8">
-            Download on App Store
-          </TileButton>
+          {/* In view from the start, so it comes in as the loader leaves (the intro moment). */}
+          <Reveal>
+            <EspRings />
+          </Reveal>
+          <Reveal order={1}>
+            <h1 className="mt-7 text-display">
+              You’re more capable <br className="max-sm:hidden" />
+              than you think.
+            </h1>
+          </Reveal>
+          <Reveal order={2}>
+            <p className="mt-6 max-w-[720px] text-lead text-muted-strong">
+              Cordo is an iPhone app that builds confidence from evidence. Bank what you did, and flip back to it on
+              the days you doubt yourself.
+            </p>
+          </Reveal>
+          <Reveal order={3} className="mt-8 flex w-full justify-center">
+            <TileButton href={appStoreUrl}>Download on App Store</TileButton>
+          </Reveal>
         </Container>
       </HeroScroll>
 
