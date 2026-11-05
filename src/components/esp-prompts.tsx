@@ -152,7 +152,7 @@ export function EspPrompts() {
 
       {/* On a narrow screen the cards share one spot (only the current one shows, crossfading);
           tapping it moves on. */}
-      <Reveal kind="visual" className="mt-14 flex w-full flex-col items-center">
+      <Reveal kind="visual" className="mt-8 flex w-full flex-col items-center sm:mt-14">
         <div
           id={`${id}-cards`}
           className={`grid w-full gap-10 lg:grid-cols-3 lg:gap-6 ${single ? "[grid-template-areas:'card']" : ""}`}
@@ -187,9 +187,9 @@ export function EspPrompts() {
                   >
                     {p.field}
                   </span>
-                  <h3 className="text-[19px] tracking-[-0.02em]">{p.name}</h3>
+                  <h3 className="text-[16px] tracking-[-0.02em] sm:text-[19px]">{p.name}</h3>
                 </span>
-                <p aria-label={p.line} className="esp-type text-[20px] leading-[1.35] tracking-[-0.02em]">
+                <p aria-label={p.line} className="esp-type text-[17px] leading-[1.35] tracking-[-0.02em] sm:text-[20px]">
                   {/* Keyed by the cycle, so the typing starts over each time this one comes round. */}
                   <span aria-hidden key={cycling && i === active ? `on-${active}` : "off"}>
                     {[...p.line].map((char, c) => (

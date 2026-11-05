@@ -103,7 +103,7 @@ export function WhySection() {
         <Reveal order={2}>
           <p className="mt-5 text-body text-muted-strong">Four short ideas from the research.</p>
         </Reveal>
-        <div ref={first} className="mt-12 w-full max-w-[1000px] text-left">
+        <div ref={first} className="mt-8 w-full max-w-[1000px] text-left sm:mt-12">
           {card(0)}
         </div>
       </div>

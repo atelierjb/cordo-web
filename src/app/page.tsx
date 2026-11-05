@@ -105,7 +105,7 @@ export default function Home() {
               </>
             }
           />
-          <Reveal kind="visual" className="mt-14 w-full text-left">
+          <Reveal kind="visual" className="mt-8 w-full text-left sm:mt-14">
             <FadingWeek />
           </Reveal>
         </Container>
@@ -135,7 +135,7 @@ export default function Home() {
           {/* Two rows, wide and narrow tiles swapping sides: What changes and No streaks; Yours alone and the
               balance (bottom-right). One column on a phone, in the same order. Every tile's title is the
               same size (text-card). */}
-          <div className="mt-12 grid w-full gap-2 text-left md:grid-cols-3">
+          <div className="mt-8 grid w-full gap-2 text-left sm:mt-12 md:grid-cols-3">
             {/* What changes: the before line, its end blurring out as it comes into view; the with-Cordo
                 line beneath it, the difference highlighted. */}
             <Reveal kind="visual" className="md:col-span-2">
@@ -231,7 +231,7 @@ export default function Home() {
               </>
             }
           />
-          <Reveal kind="visual" className="mt-10 w-full text-left">
+          <Reveal kind="visual" className="mt-8 w-full text-left sm:mt-10">
             <StackDeck />
           </Reveal>
         </Container>
