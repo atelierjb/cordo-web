@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { Mark } from "./mark";
 import { Reveal } from "./reveal";
 import { Container } from "./ui";
-import { appStoreUrl, brand } from "@/content/site";
+import { brand } from "@/content/site";
 
 const sections = [
   { href: "/#how-it-works", label: "How it works" },
@@ -15,9 +15,10 @@ const sections = [
 
 /**
  * The nav: a plain bar at the top of the page that scrolls away with it — the mark and name on the
- * left, the sections and the trial button on the right, a hairline along its bottom (the content's
+ * left, the sections on the right (a "Start your free trial" button joins them once the app is on
+ * the App Store), a hairline along its bottom (the content's
  * width, matching the footer's). On the landing page it sits on the hero's night ground, so it takes
- * the dark tokens there (the button turns light with dark text); the legal pages keep the light ones.
+ * the dark tokens there; the legal pages keep the light ones.
  * The section links hide on a phone. Its line (and the footer's) is a 0.75px inset shadow rather than
  * a border: browsers round a border down to whole device pixels (0.75px draws as 0.5px at 2×).
  */
@@ -39,12 +40,6 @@ export function SiteNav() {
                 </Link>
               ))}
             </span>
-            <a
-              href={appStoreUrl}
-              className="rounded-tile bg-ink px-3.5 py-2.5 leading-none text-on-ink transition-opacity duration-150 hover:opacity-90"
-            >
-              Start your free trial
-            </a>
           </nav>
         </div>
       </Container>

@@ -7,15 +7,15 @@ import { HeroBackdrop } from "@/components/hero-backdrop";
 import { HeroScroll } from "@/components/hero-scroll";
 import { Reveal } from "@/components/reveal";
 import { Mark } from "@/components/mark";
+import { NotifyMe } from "@/components/notify-me";
 import { DialSection } from "@/components/dial-section";
 import { DialsMount } from "@/components/dials-mount";
 import { BlurredLine } from "@/components/progressive-blur";
 import { StackDeck } from "@/components/stack-deck";
-import { Container, Eyebrow, TileButton } from "@/components/ui";
+import { Container, Eyebrow } from "@/components/ui";
 import { TickingBalance } from "@/components/ticking-balance";
 import { WhatChanges } from "@/components/what-changes";
 import { WhySection } from "@/components/why-section";
-import { appStoreUrl } from "@/content/site";
 
 // The landing page — pen.dev "Cordo — Website explorations" › "A++ · Sharp · Centred · StoryBrand",
 // section by section: every section centred, its heading above its visual. Copy follows the app's
@@ -73,7 +73,8 @@ export default function Home() {
             </p>
           </Reveal>
           <Reveal order={3} className="mt-8 flex w-full justify-center">
-            <TileButton href={appStoreUrl}>Download on App Store</TileButton>
+            {/* Until the app is on the App Store: then a TileButton to appStoreUrl, "Download on App Store". */}
+            <NotifyMe />
           </Reveal>
         </Container>
       </HeroScroll>
