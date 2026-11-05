@@ -128,7 +128,7 @@ html.js:not(.loader-seen) {
    what Reduce Motion and no JavaScript see. With both, it becomes a tall scroll track: the copy is
    lifted out of the flow so it scrolls away by itself, and the stage holds the canvas in the
    viewport until a little after the copy has left it. The phone is as tall as the viewport allows,
-   or as the width allows on a narrow screen (1.3833 = 1328 / 960, the frame's shape). */
+   or as the width allows on a narrow screen (1.5635 = 1501 / 960, the frame's shape). */
 /* The gap under the phone down to the problem section's padding: half a section gap, like the
    padding at the top of every section (py-24 lg:py-[120px]), so the two add up to the same rhythm. */
 .hero-scroll {
@@ -169,7 +169,7 @@ html.js:not(.loader-seen) {
   html.js .hero-scroll-phone {
     width: auto;
     transform-origin: 50% 0;
-    height: min(calc(100svh - 120px), calc((100vw - 32px) * 1.3833));
+    height: min(calc(100svh - 120px), calc((100vw - 32px) * 1.5635));
   }
   html.js .hero-scroll-still {
     display: none;
@@ -180,7 +180,7 @@ html.js:not(.loader-seen) {
 }
 @media (prefers-reduced-motion: no-preference) and (min-width: 640px) {
   html.js .hero-scroll-phone {
-    height: min(calc(100svh - 136px), calc((100vw - 32px) * 1.3833));
+    height: min(calc(100svh - 136px), calc((100vw - 32px) * 1.5635));
   }
 }
 
