@@ -15,10 +15,10 @@ import {
 // Development only (dials-mount.tsx): DialKit panels for the landing page, section by section,
 // writing into the tuning store (tuning.ts) that the components read. On top, the page-wide reveal;
 // below it, one panel per section, in page order, holding that section's animations — and a "Custom
-// reveal" switch that gives the section its own reveal instead of the page-wide one. The panels
-// follow the page: the section across the middle of the viewport opens, the others close. Tweaks
-// persist in this browser across reloads; "Copy parameters" gives the values to paste back into
-// tuning.ts.
+// reveal" switch that gives the section its own reveal instead of the page-wide one. Everything
+// starts folded — every section, and every folder inside one — and stays as you leave it. (A curve's
+// own editor always opens with its folder: DialKit has no setting for that.) Tweaks persist in this
+// browser across reloads; "Copy parameters" gives the values to paste back into tuning.ts.
 
 type Bezier = [number, number, number, number];
 type Range = [number, number, number, number];
@@ -52,7 +52,7 @@ const revealControls = (r: RevealSettings) => ({
   scale: range(r.scale, 0.8, 1, 0.01),
   fade: r.fade,
   threshold: range(r.threshold, 0, 0.5, 0.01),
-  visuals: { distance: range(r.visualDistance, 0, 200, 1), scale: range(r.visualScale, 0.8, 1, 0.01) },
+  visuals: { _collapsed: true, distance: range(r.visualDistance, 0, 200, 1), scale: range(r.visualScale, 0.8, 1, 0.01) },
 });
 
 type RevealValues = {
@@ -96,7 +96,7 @@ const section = (id: SectionId) => panel(`section-${id}`, () => replay(id));
 export function Dials() {
   const pageWide = useDialKitController(
     "Reveal · page-wide",
-    { ...revealControls(d.reveal), replayAll: { ...action, label: "Replay all" } },
+    { reveal: { _collapsed: true, ...revealControls(d.reveal) }, replayAll: { ...action, label: "Replay all" } },
     panel("reveal", () => replay(...sectionsWithReveal)),
   );
 
@@ -105,6 +105,7 @@ export function Dials() {
     {
       ...sectionReveal("hero"),
       phone: {
+        _collapsed: true,
         length: range(d.heroScroll.overrun, 0.5, 4, 0.05),
         hold: range(d.heroScroll.hold, 0, 1, 0.01),
         riseShare: range(d.heroScroll.riseShare, 0.1, 1, 0.01),
@@ -118,12 +119,13 @@ export function Dials() {
         },
       },
       background: {
+        _collapsed: true,
         from: range(d.backdrop.from, 0, 1.5, 0.01),
         to: range(d.backdrop.to, 0, 1.5, 0.01),
         curve: curve(d.backdrop.ease),
         space: { type: "select" as const, options: ["oklab", "oklch", "srgb"] },
       },
-      rings: { step: range(d.rings.stepMs, 300, 4000, 50) },
+      rings: { _collapsed: true, step: range(d.rings.stepMs, 300, 4000, 50) },
       replay: action,
     },
     section("hero"),
@@ -134,10 +136,12 @@ export function Dials() {
     {
       ...sectionReveal("problem"),
       headlineBlur: {
+        _collapsed: true,
         fadeIn: range(d.blur.problem.durationMs, 100, 4000, 50),
         delay: range(d.blur.problem.headlineDelayMs, 0, 2000, 25),
       },
       fadingWeek: {
+        _collapsed: true,
         step: range(d.fadingWeek.stepMs, 300, 3000, 50),
         fade: easing(d.fadingWeek.fadeMs, d.fadingWeek.fadeEase),
         shrink: range(d.fadingWeek.shrink, 0.7, 1, 0.01),
@@ -153,6 +157,7 @@ export function Dials() {
     {
       ...sectionReveal("prompts"),
       prompts: {
+        _collapsed: true,
         step: range(d.prompts.stepMs, 1500, 10000, 100),
         typePerChar: range(d.prompts.typeMs, 0, 60, 1),
       },
@@ -166,7 +171,9 @@ export function Dials() {
     {
       ...sectionReveal("grow"),
       balance: {
+        _collapsed: true,
         spin: {
+          _collapsed: true,
           count: range(d.balance.spinCount, 0, 200, 1),
           motion: easing(d.balance.spinMs, d.balance.spinEase),
         },
@@ -183,12 +190,15 @@ export function Dials() {
     {
       ...sectionReveal("whatChanges"),
       cards: {
+        _collapsed: true,
         cycle: range(d.whatChanges.cycleMs, 2000, 12000, 100),
         before: {
+          _collapsed: true,
           in: range(d.whatChanges.beforeMs, 0, 2000, 25),
           blurAt: range(d.whatChanges.blurAtMs, 0, 3000, 25),
         },
         after: {
+          _collapsed: true,
           at: range(d.whatChanges.afterAtMs, 0, 4000, 25),
           in: range(d.whatChanges.afterMs, 0, 2000, 25),
           markAt: range(d.whatChanges.markAtMs, 0, 4000, 25),
@@ -197,6 +207,7 @@ export function Dials() {
         },
       },
       blur: {
+        _collapsed: true,
         fadeIn: range(d.blur.whatChanges.durationMs, 100, 4000, 50),
         headlineDelay: range(d.blur.whatChanges.headlineDelayMs, 0, 2000, 25),
       },
@@ -210,6 +221,7 @@ export function Dials() {
     {
       ...sectionReveal("flipBack"),
       stack: {
+        _collapsed: true,
         spread: range(d.flipBackStack.spread, 0, 2, 0.05),
         depth: range(d.flipBackStack.depth, 0, 1, 0.05),
         tilt: range(d.flipBackStack.tilt, 0, 45, 1),
@@ -226,6 +238,7 @@ export function Dials() {
     {
       ...sectionReveal("why"),
       stack: {
+        _collapsed: true,
         spread: range(d.whyStack.spread, 0, 2, 0.05),
         depth: range(d.whyStack.depth, 0, 1, 0.05),
         tilt: range(d.whyStack.tilt, 0, 45, 1),
@@ -240,7 +253,7 @@ export function Dials() {
 
   // ── Into the store ──────────────────────────────────────────────────────────────────────────────
 
-  const pw = pageWide.values;
+  const pw = pageWide.values.reveal;
   useEffect(() => setTuning("reveal", fromReveal(pw)), [pw]);
 
   const h = hero.values;
@@ -346,31 +359,6 @@ export function Dials() {
   useSectionReveal("whatChanges", whatChanges, pw);
   useSectionReveal("why", why, pw);
   useSectionReveal("privacy", privacy, pw);
-
-  // ── Follow the page ─────────────────────────────────────────────────────────────────────────────
-
-  const panels = { hero, problem, prompts, grow, flipBack, whatChanges, why, privacy };
-  const latestPanels = useRef(panels);
-  useEffect(() => {
-    latestPanels.current = panels;
-  });
-  useEffect(() => {
-    let inView: string | undefined;
-    // A line across the middle of the viewport: the section it crosses is the one being looked at.
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const id = (entry.target as HTMLElement).dataset.dialSection;
-          if (!entry.isIntersecting || !id || id === inView) continue;
-          inView = id;
-          for (const [key, controller] of Object.entries(latestPanels.current)) controller.setOpen(key === id);
-        }
-      },
-      { rootMargin: "-50% 0px -50% 0px" },
-    );
-    document.querySelectorAll("[data-dial-section]").forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
 
   return <DialRoot position="bottom-right" />;
 }
