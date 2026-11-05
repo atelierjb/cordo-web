@@ -12,15 +12,15 @@ export const defaults = {
   /** The hero phone rising and turning with the scroll (hero-scroll.tsx). Shares are of the turn's scroll. */
   heroScroll: {
     /** The last frame lands at this multiple of the scroll it takes the copy to leave the viewport. */
-    overrun: 1.5,
+    overrun: 1.65,
     /** After the last frame, the stage holds for this share of the turn's scroll before letting go. */
-    hold: 0.1,
+    hold: 0,
     /** The phone reaches the middle at this share of the turn… */
     riseShare: 0.85,
-    /** …on this curve (≈ a quadratic ease-in-out). */
-    riseEase: [0.455, 0.03, 0.515, 0.955] as Bezier,
-    /** How the frames pace out over the scroll: linear plays the render as it was timed. */
-    turnEase: [0, 0, 1, 1] as Bezier,
+    /** …on this curve: an ease-in-out that runs a touch past the middle and settles back. */
+    riseEase: [0.455, 0.03, 0.57, 1.08] as Bezier,
+    /** How the frames pace out over the scroll: about linear, as the render was timed. */
+    turnEase: [0, 0, 1, 0.99] as Bezier,
     /** The flat phone first lies `fold` px above the viewport's bottom edge and at least `gap` px
      *  below the copy; where that's too little room it starts smaller, down to `minScale`. */
     fold: 24,

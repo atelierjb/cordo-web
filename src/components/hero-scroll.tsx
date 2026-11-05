@@ -10,9 +10,9 @@ import { useTuningRef } from "./tuning";
 // cropped to the phone and encoded as transparent WebP) of the phone rising from lying flat to
 // standing up. The hero is a scroll track whose stage sticks to the viewport: the copy scrolls away
 // as usual while the phone lifts from under it to the middle and turns to face you. The track is
-// measured from the copy: the last frame lands at 1.5× the scroll it takes the copy to leave the top
-// of the viewport (so the phone is still turning just after the CTA goes), holds for a moment, and
-// then the stage lets go and the page carries on. Scrolling back up plays
+// measured from the copy: the last frame lands at 1.65× the scroll it takes the copy to leave the
+// top of the viewport (so the phone is still turning just after the CTA goes), and then the stage
+// lets go and the page carries on. Scrolling back up plays
 // it in reverse — it follows the scroll position, not a clock. Reduce Motion and no JavaScript get the copy
 // above the standing phone as a plain image (globals.css, .hero-scroll).
 
