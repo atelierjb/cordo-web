@@ -12,14 +12,22 @@ import { DialSection } from "@/components/dial-section";
 import { DialsMount } from "@/components/dials-mount";
 import { BlurredLine } from "@/components/progressive-blur";
 import { StackDeck } from "@/components/stack-deck";
-import { Container, Eyebrow } from "@/components/ui";
+import { Container, Eyebrow, Highlight } from "@/components/ui";
+import { StackUp } from "@/components/stack-up";
 import { TickingBalance } from "@/components/ticking-balance";
-import { WhatChanges } from "@/components/what-changes";
 import { WhySection } from "@/components/why-section";
 
 // The landing page — pen.dev "Cordo — Website explorations" › "A++ · Sharp · Centred · StoryBrand",
 // section by section: every section centred, its heading above its visual. Copy follows the app's
 // glossary (deposit / bank / balance; no streaks, nothing that says the balance "only goes up").
+
+/** What changes: the before line, and the with-Cordo line — the words before its highlight, the
+ *  highlight, the words after. */
+const changes = [
+  { before: "One hard day rewrites the whole week.", lead: "One hard day sits next to ", mark: "249 things you did", trail: "." },
+  { before: "Monday’s win is gone by Friday.", lead: "Monday’s win is ", mark: "still there", trail: " months later." },
+  { before: "You walk into the big moment on a feeling.", lead: "You walk in ", mark: "knowing", trail: " what you’ve already done." },
+];
 
 const promises = [
   { icon: Smartphone, title: "On your device", line: "Stored privately on your iPhone. Works offline." },
@@ -115,43 +123,93 @@ export default function Home() {
         </Container>
       </DialSection>
 
-      {/* Watch it grow — the Total deposits card, in the app's Home card proportions */}
-      <DialSection dial="grow">
+      {/* What you get — Watch it grow, What changes and Yours alone distilled into one bento: What
+          changes, No streaks, Yours alone with the privacy promises, and the balance. */}
+      <DialSection dial="bento" id="what-you-get">
         <Container className="flex flex-col items-center py-24 text-center lg:py-[120px]">
           <Heading
-            eyebrow="Watch it grow"
-            title="A balance that keeps growing."
-            sub="No streaks. Nothing resets. A missed day takes nothing away."
+            eyebrow="What you get"
+            title="Proof that adds up. And stays yours."
+            sub="Every deposit adds to it, and nothing takes from it."
           />
-          {/* HomeView's totalCardFace, laid out in globals.css (.total-card): "Total deposits"
-              top-left, the figure top-right, the same padding on every edge measured to the glyphs'
-              ink; taller on a phone, with the figure bottom-right. */}
-          <Reveal kind="visual" className="mt-12 w-full max-w-[800px] lg:max-w-[600px]">
-            <div className="total-card @container relative w-full overflow-hidden rounded-tile bg-blue text-left text-white">
-              <Mark className="pointer-events-none absolute left-0 -top-[6cqw] w-[41cqw] text-white opacity-[0.06]" />
-              <p className="total-card-label absolute leading-none">Total deposits</p>
-              <TickingBalance from={249} className="total-card-figure absolute leading-none tracking-[-0.083em]" />
-            </div>
-          </Reveal>
-        </Container>
-      </DialSection>
+          {/* Two rows, wide and narrow tiles swapping sides: What changes and No streaks; Yours alone and the
+              balance (bottom-right). One column on a phone, in the same order. Every tile's title is the
+              same size (text-card). */}
+          <div className="mt-12 grid w-full gap-2 text-left md:grid-cols-3">
+            {/* What changes: the before line, its end blurring out as it comes into view; the with-Cordo
+                line beneath it, the difference highlighted. */}
+            <Reveal kind="visual" className="md:col-span-2">
+              <div className="flex h-full flex-col justify-between gap-10 rounded-tile bg-tile p-7 sm:p-9">
+                <h3 className="text-trim text-card">
+                  From a fleeting feeling <br className="max-sm:hidden" />
+                  to a record of proof.
+                </h3>
+                <ul className="flex flex-col divide-y divide-hairline">
+                  {changes.map(({ before, lead, mark, trail }) => (
+                    <li key={before} className="flex flex-col gap-2.5 py-5 first:pt-0 last:pb-0">
+                      <p className="text-trim text-[17px] leading-[1.35] tracking-[-0.01em] text-muted-strong">
+                        <BlurredLine>{before}</BlurredLine>
+                      </p>
+                      <p className="text-trim text-[17px] leading-[1.35] tracking-[-0.01em]">
+                        {lead}
+                        <Highlight>{mark}</Highlight>
+                        {trail}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Reveal>
 
-      {/* What changes — the stakes and the success, one card at a time (what-changes.tsx) */}
-      <DialSection dial="whatChanges">
-        <Container className="flex flex-col items-center py-24 text-center lg:py-[120px]">
-          <Heading
-            eyebrow="What changes"
-            title={
-              <>
-                <BlurredLine scale={1.4}>From a fleeting feeling</BlurredLine> <br />
-                to a record of proof.
-              </>
-            }
-            sub="Same days, same you. The difference is what you can see."
-          />
-          <Reveal kind="visual" className="mt-14 flex w-full justify-center">
-            <WhatChanges />
-          </Reveal>
+            {/* No streaks, with a stack that grows a slab for each banked day and holds on missed ones. */}
+            <Reveal kind="visual" order={1}>
+              <div className="flex h-full flex-col justify-between gap-10 rounded-tile bg-tile p-7 sm:p-9">
+                <h3 className="text-trim text-card">
+                  No streaks.
+                  <br />
+                  Nothing resets.
+                </h3>
+                <StackUp className="w-[140px] self-end" />
+              </div>
+            </Reveal>
+
+            {/* It's all yours: the three privacy promises, listed. Where the nav's Privacy link lands. */}
+            <Reveal kind="visual">
+              <div
+                id="privacy"
+                className="flex h-full scroll-mt-24 flex-col justify-between gap-10 rounded-tile bg-tile p-7 sm:p-9"
+              >
+                <h3 className="text-trim text-card">It’s all yours.</h3>
+                <ul className="flex flex-col gap-5">
+                  {promises.map(({ icon: Icon, title, line }) => (
+                    <li key={title} className="flex items-start gap-3">
+                      <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-blue-tint">
+                        <Icon aria-hidden className="size-3.5 text-blue" strokeWidth={1.75} />
+                      </span>
+                      <div className="flex flex-col gap-2">
+                        <p className="text-trim text-[15px] leading-[1.3] tracking-[-0.01em]">{title}</p>
+                        <p className="text-trim text-[13px] leading-[1.45] text-muted-strong">{line}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Reveal>
+
+            {/* The balance: the app's Total deposits, always ticking up. */}
+            <Reveal kind="visual" order={1} className="md:col-span-2">
+              <div className="@container relative flex h-full min-h-[300px] flex-col justify-between gap-10 overflow-hidden rounded-tile bg-blue p-7 text-white sm:p-9">
+                <Mark className="pointer-events-none absolute -top-[6cqw] left-0 w-[41cqw] text-white opacity-[0.06]" />
+                <h3 className="relative text-trim text-card">A balance that keeps growing.</h3>
+                {/* Its ink on the padding, not its line box: digits sit on the baseline, 0.113em above the
+                    box's bottom, and overhang their columns about 0.03em on the right. */}
+                <TickingBalance
+                  from={249}
+                  className="relative -mb-[0.113em] mr-[0.03em] self-end text-[clamp(6rem,2rem+13vw,13rem)] leading-none tracking-[-0.083em]"
+                />
+              </div>
+            </Reveal>
+          </div>
         </Container>
       </DialSection>
 
@@ -183,30 +241,6 @@ export default function Home() {
       <DialSection dial="why" id="why-it-works" className="scroll-mt-6">
         <Container className="pb-24 pt-20 lg:pb-[140px] lg:pt-[100px]">
           <WhySection />
-        </Container>
-      </DialSection>
-
-      {/* Yours alone */}
-      <DialSection dial="privacy" id="privacy" className="scroll-mt-6">
-        <Container className="flex flex-col items-center py-24 text-center lg:py-[120px]">
-          <Heading eyebrow="Privacy" title="Yours alone." sub="Your evidence is personal. Only you can read it." />
-          <div className="mt-12 grid w-full gap-2 md:grid-cols-3">
-            {promises.map(({ icon: Icon, title, line }, i) => (
-              <Reveal
-                key={title}
-                order={i}
-                className="flex flex-col items-start gap-10 rounded-tile bg-tile p-7 text-left"
-              >
-                <span className="inline-flex size-9 items-center justify-center rounded-full bg-blue-tint">
-                  <Icon aria-hidden className="size-[18px] text-blue" strokeWidth={1.75} />
-                </span>
-                <div className="flex flex-col gap-1.5">
-                  <h3 className="text-point">{title}</h3>
-                  <p className="text-base leading-[1.45] text-muted-strong">{line}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
         </Container>
       </DialSection>
 

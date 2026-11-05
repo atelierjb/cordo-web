@@ -14,11 +14,9 @@ export type SectionId =
   | "hero"
   | "problem"
   | "prompts"
-  | "grow"
-  | "whatChanges"
+  | "bento"
   | "flipBack"
-  | "why"
-  | "privacy";
+  | "why";
 
 /** Headings, tiles and visuals rising into view (reveal.tsx). */
 const reveal = {
@@ -101,28 +99,18 @@ export const defaults = {
      *  early (about 1.4s in) rather than overshooting. Tuned in DialKit. */
     spinEase: [0.15, 1.02, 0.59, 1.05] as Bezier,
   },
+  /** No streaks' stack (stack-up.tsx): a day every `stepMs`; a slab drops on over `dropMs`. */
+  stackUp: { stepMs: 450, dropMs: 500 },
   /** The Flip back pile (stack-deck.tsx), which moves on by itself… */
   flipBackStack: { ...stack, autoplayMs: 6000 },
-  /** …and the Why it works pile (why-section.tsx), which only moves when you move it. */
-  whyStack: stack,
-  /** What changes, one card at a time (what-changes.tsx): a card every `cycleMs`; each `…AtMs` is
-   *  from the card's start. */
-  whatChanges: {
-    cycleMs: 5500,
-    beforeMs: 600,
-    blurAtMs: 900,
-    afterAtMs: 1700,
-    afterMs: 500,
-    markAtMs: 2000,
-    markMs: 600,
-    countMs: 900,
-  },
-  /** The progressive blur fading in over a line (progressive-blur.tsx), by section: the headline's
-   *  starts `headlineDelayMs` after it's in view; What changes' cards use the same fade-in. */
+  /** Why it works' stacking cards (why-section.tsx): each card beneath shrinks `scaleStep` for every
+   *  card that comes over it, and each pins `peek` px lower than the one before. */
+  whyCards: { scaleStep: 0.03, peek: 14 },
+  /** The progressive blur fading in over the problem's headline (progressive-blur.tsx), starting
+   *  `headlineDelayMs` after it's in view. */
   blur: {
     problem: { durationMs: 1800, headlineDelayMs: 400 },
-    whatChanges: { durationMs: 1800, headlineDelayMs: 400 },
-  } as Record<"problem" | "whatChanges", { durationMs: number; headlineDelayMs: number }>,
+  },
 };
 
 export type Tuning = typeof defaults;

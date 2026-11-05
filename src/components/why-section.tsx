@@ -1,37 +1,29 @@
 "use client";
 
-import { useId, useRef, useState, type KeyboardEvent } from "react";
-import { CardStack, type CardStackHandle } from "./card-stack";
+import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
+import { useRef, type CSSProperties } from "react";
 import { Mark } from "./mark";
-import { PageDots } from "./page-dots";
 import { Reveal } from "./reveal";
 import { useTuning } from "./tuning";
 import { Eyebrow } from "./ui";
 import { whyCards, type WhyCard } from "@/content/why";
 
-// Why it works: the six ideas as a pile of cards (CardStack, adapted from React Bits' Stack), centred
-// under the heading, with the app's page dots beneath. Drag or flick the top card and it's thrown
-// just clear of the pile and tucks in underneath; a click does the same; a dot brings its card up.
-// It only moves when you move it — no autoplay, so each idea stays as long as you're reading it.
+// Why it works: the four research ideas as stacking cards (after Fancy Components' Stacking Cards) —
+// the ones that make the case: the problem, the proof, why flipping back works, and evidence over pep
+// talk. (The app's other two, "How Cordo sees it", stay in content/why.ts and the app.) Each card
+// pins as it reaches the middle of the viewport, a step lower than the one before, and the next slides
+// up over it; the ones beneath shrink a little from their top edge as you scroll on, so their tops
+// peek out above as a pile. The pinning is CSS (position: sticky); only the shrink follows the scroll
+// in JS. Blue; a card of Cordo's own view, if one is added back, is night. Reduce Motion: the cards
+// still stack, without the shrink.
 
-const count = whyCards.length;
-/** Clicks, dots and keys throw up and to the right. */
-const exit: [number, number] = [1, -0.35];
+const cards = whyCards.filter((card) => !card.ownView);
+const count = cards.length;
 
 export function WhySection() {
-  const [active, setActive] = useState(0);
-  const stack = useRef<CardStackHandle>(null);
-  const { spread, depth, tilt, speed } = useTuning("whyStack");
-  const id = useId();
-
-  function onDotKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
-    if (step === undefined) return;
-    event.preventDefault();
-    const next = (active + step + count) % count;
-    stack.current?.goTo(next);
-    document.getElementById(`${id}-dot-${next}`)?.focus();
-  }
+  const stack = useRef<HTMLOListElement>(null);
+  const { scrollYProgress } = useScroll({ target: stack, offset: ["start start", "end end"] });
+  const { scaleStep, peek } = useTuning("whyCards");
 
   return (
     <div className="flex flex-col items-center text-center">
@@ -45,70 +37,73 @@ export function WhySection() {
         </h2>
       </Reveal>
       <Reveal order={2}>
-        <p className="mt-5 text-body text-muted-strong">Six short ideas: the research, and how Cordo sees it.</p>
+        <p className="mt-5 text-body text-muted-strong">Four short ideas from the research.</p>
       </Reveal>
 
-      <Reveal kind="visual" className="mt-12 flex w-full flex-col items-center">
-        <div
-          id={`${id}-card`}
-          role="tabpanel"
-          aria-labelledby={`${id}-dot-${active}`}
-          className="@container relative mx-auto aspect-[620/640] w-full max-w-[620px] text-left max-sm:aspect-[620/880]"
-        >
-          {/* The pile's box: the board's proportions on a wide screen; on a phone the cards take
-              nearly the full width. */}
-          <div className="absolute left-[14.5%] top-[7.8%] h-[84.4%] w-[71%] max-sm:left-[6%] max-sm:top-[5%] max-sm:h-[90%] max-sm:w-[88%]">
-            <CardStack
-              ref={stack}
-              cards={whyCards.map((card, i) => (
-                <CardFace key={card.title} card={card} index={i} />
-              ))}
-              visible={3}
-              spread={spread}
-              depth={depth}
-              tilt={tilt}
-              threshold={110}
-              speed={speed}
-              sendToBackOnClick
-              exit={exit}
-              veilColor="#ffffff"
-              shadow="0 12px 32px -12px rgba(22, 26, 34, 0.35)"
-              onChange={setActive}
-              label="Why it works cards. Press Enter or an arrow key for the next idea."
-            />
-          </div>
-        </div>
-
-        <PageDots
-          className="mt-4"
-          count={count}
-          active={active}
-          label="The six ideas"
-          dotId={(i) => `${id}-dot-${i}`}
-          controls={`${id}-card`}
-          dotLabel={(i) => whyCards[i].title}
-          onSelect={(i) => stack.current?.goTo(i)}
-          onKeyDown={onDotKeyDown}
-        />
-      </Reveal>
+      {/* --card-h: every card's height; each pins at the middle of the viewport, `peek` px lower than the
+          one before (the pile's height kept clear of the top). */}
+      <ol
+        ref={stack}
+        className="mt-12 flex w-full max-w-[1000px] flex-col gap-[18svh] text-left [--card-h:min(480px,70svh)] sm:[--card-h:min(440px,64svh)]"
+        style={{ "--peek": `${peek}px`, "--pile": `${peek * (count - 1)}px` } as CSSProperties}
+      >
+        {cards.map((card, i) => (
+          <StackedCard key={card.title} card={card} index={i} progress={scrollYProgress} scaleStep={scaleStep} />
+        ))}
+        {/* Room after the last card, so it pins too and the finished pile holds a moment before the
+            stack scrolls on. A spacer, not a margin: a pinned card's margin must stay inside the list
+            too, so a margin would make the last card let go sooner, not later. */}
+        <li aria-hidden className="h-[12svh]" />
+      </ol>
     </div>
   );
 }
 
-function CardFace({ card, index }: { card: WhyCard; index: number }) {
+/** One card: pinned a step lower than the one before, shrinking as the ones after it come over. */
+function StackedCard({
+  card,
+  index,
+  progress,
+  scaleStep,
+}: {
+  card: WhyCard;
+  index: number;
+  progress: MotionValue<number>;
+  scaleStep: number;
+}) {
+  const reduceMotion = useReducedMotion();
+  // From when it pins (its share of the way through) to the end, down a step for each card after it.
+  const scale = useTransform(progress, [index / count, 1], [1, 1 - (count - 1 - index) * scaleStep]);
+  const transform = useTransform(scale, (s) => (reduceMotion ? "none" : `scale(${s})`));
+  const night = card.ownView;
+
   return (
-    <div className="absolute inset-0 flex flex-col justify-between bg-blue p-[4.5cqw]">
-      <Mark className="pointer-events-none absolute -top-[6cqw] right-[-2cqw] w-[40cqw] text-ink opacity-[0.12]" />
-      <div className="relative flex items-center justify-between text-[max(11px,2.1cqw)]">
-        <span className="text-white/70">
-          {String(index + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
-        </span>
-        <span className="rounded-tile bg-white/15 px-[1.45cqw] py-[0.8cqw] text-white">{card.tag}</span>
-      </div>
-      <div className="relative flex flex-col gap-[2.3cqw]">
-        <p className="text-[max(19px,5.5cqw)] leading-[1.2] tracking-[-0.03em] text-white">{card.title}.</p>
-        <p className="text-[max(13px,2.6cqw)] leading-[1.45] text-white/85">{card.detail}</p>
-      </div>
-    </div>
+    <li
+      className="sticky"
+      style={{ top: `calc(max(24px, (100svh - var(--card-h) - var(--pile)) / 2) + ${index} * var(--peek))` }}
+    >
+      <motion.article
+        style={{ transform }}
+        className={`@container relative flex h-[var(--card-h)] origin-top flex-col justify-between overflow-hidden rounded-tile p-6 shadow-[0_-12px_32px_-18px_rgba(22,26,34,0.45)] sm:p-9 ${
+          night ? "bg-night text-white" : "bg-blue text-white"
+        }`}
+      >
+        <Mark
+          className={`pointer-events-none absolute -top-[8cqw] right-[-4cqw] w-[44cqw] max-sm:w-[70cqw] ${
+            night ? "text-white opacity-[0.06]" : "text-ink opacity-[0.12]"
+          }`}
+        />
+        <div className="relative flex items-center justify-between gap-4 text-sm">
+          <span className="text-white/70">
+            {String(index + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
+          </span>
+          <span className="rounded-tile bg-white/15 px-2.5 py-1.5">{card.tag}</span>
+        </div>
+        <div className="relative flex max-w-[640px] flex-col gap-4">
+          <h3 className="text-card">{card.title}.</h3>
+          <p className="text-body text-white/85">{card.detail}</p>
+        </div>
+      </motion.article>
+    </li>
   );
 }

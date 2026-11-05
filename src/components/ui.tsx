@@ -24,7 +24,7 @@ export function Highlight({
 }: {
   children: ReactNode;
   tone?: "blue" | "quiet" | "faded";
-  /** Extra classes for the box, e.g. a hook for animating it in (What changes). */
+  /** Extra classes for the box, e.g. a hook for animating it in. */
   boxClassName?: string;
 }) {
   const word = { blue: "text-blue-text", quiet: "", faded: "text-muted" }[tone];

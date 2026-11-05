@@ -46,6 +46,13 @@
   --radius-tile: 4px;
 }
 
+/* A block's first line trimmed to its capitals and its last to the baseline, so the space around it
+   (a tile's padding) is measured to the letters, not the line box. Where it isn't supported the
+   line box simply stays as it is. */
+@utility text-trim {
+  text-box: trim-both cap alphabetic;
+}
+
 @layer base {
   /* The page's ground. On the landing page --page-bg fades it from night (behind the hero) to the
      pale grey as the problem section comes up (hero-backdrop.tsx). */
@@ -222,36 +229,6 @@ html.js:not(.loader-seen) {
   }
 }
 
-/* What changes (what-changes.tsx), one card at a time, each played as it comes up ([data-started]
-   "true"): the before line appears, then a progressive blur fades in over it (below); the with-Cordo
-   line comes up and its highlight sweeps in behind the difference from the left. Before a card has
-   played ("false") its lines and highlight wait out of sight; once it has ("done") it keeps its
-   finished look, so it fades out whole. Only with JavaScript and motion; otherwise the finished cards
-   show, both sides fully readable. */
-@media (prefers-reduced-motion: no-preference) {
-  html.js .wc-card[data-started="false"] .wc-before,
-  html.js .wc-card[data-started="false"] .wc-after {
-    opacity: 0;
-  }
-  html.js .wc-card[data-started="false"] .wc-mark {
-    scale: 0 1;
-  }
-  html.js .wc-card[data-started="true"] .wc-before {
-    animation: wc-before var(--wc-before-ms) ease-out var(--wc-delay) both;
-  }
-  html.js .wc-card[data-started="true"] .wc-mark {
-    animation: wc-mark var(--wc-mark-ms) cubic-bezier(0.22, 1, 0.36, 1) calc(var(--wc-delay) + var(--wc-mark-at)) both;
-  }
-  html.js .wc-card[data-started="true"] .wc-after {
-    animation: wc-after var(--wc-after-ms) ease-out calc(var(--wc-delay) + var(--wc-after-at)) both;
-  }
-}
-@keyframes wc-before {
-  from {
-    opacity: 0;
-    translate: 0 6px;
-  }
-}
 /* The progressive blur (progressive-blur.tsx): four backdrop blurs over the type, each blurring
    what's beneath it (the type and the layers before it) and masked to start a band further right,
    so the blur builds up smoothly to about 3px × --blur-scale at the right — soft, but the last word
@@ -318,49 +295,38 @@ html.js:not(.loader-seen) {
     opacity: 0;
   }
 }
-@keyframes wc-mark {
-  from {
-    scale: 0 1;
+
+/* No streaks' stack (stack-up.tsx): once it's in view, each slab drops on at its day (--at), and a
+   missed day's dashed outline shows and fades where the next slab would go. Until then the slabs wait
+   out of sight — only with JavaScript and motion; otherwise the finished stack shows. The outlines
+   are only ever seen mid-animation. */
+.stack-up .ghost {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.js .stack-up[data-started="false"] .slab {
+    opacity: 0;
+  }
+  html.js .stack-up[data-started="true"] .slab {
+    animation: slab-drop var(--drop-ms) cubic-bezier(0.23, 1, 0.32, 1) var(--at) both;
+  }
+  html.js .stack-up[data-started="true"] .ghost {
+    animation: ghost-blink calc(var(--step-ms) * 1.6) ease-out var(--at) both;
   }
 }
-@keyframes wc-after {
+@keyframes slab-drop {
   from {
     opacity: 0;
-    translate: 0 6px;
+    translate: 0 -28px;
   }
 }
-
-/* The Total deposits card (Watch it grow), from the app's HomeView.totalCardFace. Every length is a
-   share of the card's width (cqw on the children). --pad is the padding on every edge, measured to
-   the glyphs' ink; Untitled Sans in a 1em line box puts digits' ink at 0.149em–0.887em from the
-   top (0.738em tall) and a capital's top 0.161em down, with ink starting 0.04em in. Wide: the app's
-   shape (392 × 85.3), the figure top-right, level with the label, filling the height between the
-   paddings. Phone: a taller card with the figure bigger and bottom-right, clear of the label. */
-.total-card {
-  aspect-ratio: 392 / 85.3;
-  --pad: 3.2cqw;
-  --label: max(12px, 2.2cqw);
-  --figure: calc((21.8cqw - 2 * var(--pad)) / 0.738);
-}
-.total-card-label {
-  font-size: var(--label);
-  top: calc(var(--pad) - 0.161 * var(--label));
-  left: calc(var(--pad) - 0.04 * var(--label));
-}
-.total-card-figure {
-  font-size: var(--figure);
-  top: calc(var(--pad) - 0.149 * var(--figure));
-  right: var(--pad);
-}
-@media (max-width: 639px) {
-  .total-card {
-    aspect-ratio: 2 / 1;
-    --pad: 5cqw;
-    --figure: 40cqw;
+@keyframes ghost-blink {
+  0%,
+  100% {
+    opacity: 0;
   }
-  .total-card-figure {
-    top: auto;
-    bottom: calc(var(--pad) - 0.113 * var(--figure));
+  25% {
+    opacity: 1;
   }
 }
 

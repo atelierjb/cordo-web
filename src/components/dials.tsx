@@ -88,7 +88,7 @@ const sectionReveal = (id: SectionId) => ({
   reveal: { _collapsed: true, ...revealControls(d.revealBySection[id] ?? d.reveal) },
 });
 
-const sectionsWithReveal: SectionId[] = ["hero", "problem", "prompts", "grow", "whatChanges", "flipBack", "why", "privacy"];
+const sectionsWithReveal: SectionId[] = ["hero", "problem", "prompts", "bento", "flipBack", "why"];
 
 const panel = (id: string, onAction?: () => void) => ({ id: `cordo-${id}`, persist: true, defaultCollapsed: true, onAction });
 const section = (id: SectionId) => panel(`section-${id}`, () => replay(id));
@@ -166,10 +166,15 @@ export function Dials() {
     section("prompts"),
   );
 
-  const grow = useDialKitController(
-    "Watch it grow",
+  const bento = useDialKitController(
+    "What you get",
     {
-      ...sectionReveal("grow"),
+      ...sectionReveal("bento"),
+      noStreaks: {
+        _collapsed: true,
+        step: range(d.stackUp.stepMs, 100, 1500, 25),
+        drop: range(d.stackUp.dropMs, 100, 1500, 25),
+      },
       balance: {
         _collapsed: true,
         spin: {
@@ -182,38 +187,7 @@ export function Dials() {
       },
       replay: action,
     },
-    section("grow"),
-  );
-
-  const whatChanges = useDialKitController(
-    "What changes",
-    {
-      ...sectionReveal("whatChanges"),
-      cards: {
-        _collapsed: true,
-        cycle: range(d.whatChanges.cycleMs, 2000, 12000, 100),
-        before: {
-          _collapsed: true,
-          in: range(d.whatChanges.beforeMs, 0, 2000, 25),
-          blurAt: range(d.whatChanges.blurAtMs, 0, 3000, 25),
-        },
-        after: {
-          _collapsed: true,
-          at: range(d.whatChanges.afterAtMs, 0, 4000, 25),
-          in: range(d.whatChanges.afterMs, 0, 2000, 25),
-          markAt: range(d.whatChanges.markAtMs, 0, 4000, 25),
-          markIn: range(d.whatChanges.markMs, 0, 2000, 25),
-          count: range(d.whatChanges.countMs, 0, 3000, 25),
-        },
-      },
-      blur: {
-        _collapsed: true,
-        fadeIn: range(d.blur.whatChanges.durationMs, 100, 4000, 50),
-        headlineDelay: range(d.blur.whatChanges.headlineDelayMs, 0, 2000, 25),
-      },
-      replay: action,
-    },
-    section("whatChanges"),
+    section("bento"),
   );
 
   const flipBack = useDialKitController(
@@ -237,19 +211,16 @@ export function Dials() {
     "Why it works",
     {
       ...sectionReveal("why"),
-      stack: {
+      cards: {
         _collapsed: true,
-        spread: range(d.whyStack.spread, 0, 2, 0.05),
-        depth: range(d.whyStack.depth, 0, 1, 0.05),
-        tilt: range(d.whyStack.tilt, 0, 45, 1),
-        speed: range(d.whyStack.speed, 0.2, 2, 0.05),
+        scaleStep: range(d.whyCards.scaleStep, 0, 0.1, 0.005),
+        peek: range(d.whyCards.peek, 0, 48, 1),
       },
       replay: action,
     },
     section("why"),
   );
 
-  const privacy = useDialKitController("Yours alone", { ...sectionReveal("privacy"), replay: action }, section("privacy"));
 
   // ── Into the store ──────────────────────────────────────────────────────────────────────────────
 
@@ -292,19 +263,20 @@ export function Dials() {
   const pm = prompts.values;
   useEffect(() => setTuning("prompts", { stepMs: pm.prompts.step, typeMs: pm.prompts.typePerChar }), [pm]);
 
-  const gr = grow.values;
+  const bt = bento.values;
   useEffect(() => {
-    const roll = toCss(gr.balance.roll, d.balance.rollEase);
-    const spin = toCss(gr.balance.spin.motion, d.balance.spinEase);
+    setTuning("stackUp", { stepMs: bt.noStreaks.step, dropMs: bt.noStreaks.drop });
+    const roll = toCss(bt.balance.roll, d.balance.rollEase);
+    const spin = toCss(bt.balance.spin.motion, d.balance.spinEase);
     setTuning("balance", {
-      tickMs: gr.balance.tick,
+      tickMs: bt.balance.tick,
       rollMs: roll.ms,
       rollEase: roll.ease,
-      spinCount: gr.balance.spin.count,
+      spinCount: bt.balance.spin.count,
       spinMs: spin.ms,
       spinEase: spin.ease,
     });
-  }, [gr]);
+  }, [bt]);
 
   const fb = flipBack.values;
   useEffect(
@@ -319,46 +291,27 @@ export function Dials() {
     [fb],
   );
 
-  const wc = whatChanges.values;
-  useEffect(
-    () =>
-      setTuning("whatChanges", {
-        cycleMs: wc.cards.cycle,
-        beforeMs: wc.cards.before.in,
-        blurAtMs: wc.cards.before.blurAt,
-        afterAtMs: wc.cards.after.at,
-        afterMs: wc.cards.after.in,
-        markAtMs: wc.cards.after.markAt,
-        markMs: wc.cards.after.markIn,
-        countMs: wc.cards.after.count,
-      }),
-    [wc],
-  );
-
   useEffect(
     () =>
       setTuning("blur", {
         problem: { durationMs: pr.headlineBlur.fadeIn, headlineDelayMs: pr.headlineBlur.delay },
-        whatChanges: { durationMs: wc.blur.fadeIn, headlineDelayMs: wc.blur.headlineDelay },
       }),
-    [pr, wc],
+    [pr],
   );
 
   const wy = why.values;
   useEffect(
     () =>
-      setTuning("whyStack", { spread: wy.stack.spread, depth: wy.stack.depth, tilt: wy.stack.tilt, speed: wy.stack.speed }),
+      setTuning("whyCards", { scaleStep: wy.cards.scaleStep, peek: wy.cards.peek }),
     [wy],
   );
 
   useSectionReveal("hero", hero, pw);
   useSectionReveal("problem", problem, pw);
   useSectionReveal("prompts", prompts, pw);
-  useSectionReveal("grow", grow, pw);
+  useSectionReveal("bento", bento, pw);
   useSectionReveal("flipBack", flipBack, pw);
-  useSectionReveal("whatChanges", whatChanges, pw);
   useSectionReveal("why", why, pw);
-  useSectionReveal("privacy", privacy, pw);
 
   return <DialRoot position="bottom-right" />;
 }

@@ -6,7 +6,7 @@ import { CardStack } from "./card-stack";
 import { useTuning } from "./tuning";
 import { useDeckPause } from "./use-deck-pause";
 
-// The Stack section's deck: the same pile as Why it works (CardStack — drag, flick or click the top
+// The Stack section's deck: a pile of cards (CardStack — drag, flick or click the top
 // card to send it under; it moves on by itself every few seconds), drawn like the app's Stack cards:
 // focus dot + area top-left, ↗ top-right, the field and its evidence, "#247" bottom-left and the date
 // bottom-right, on a plain white tile — the focus colour is only the dot. Sizes are shares of the 620-wide deck (cqw).
@@ -21,7 +21,7 @@ const deposits = [
 ] as const;
 
 const letter = { Effort: "E", Success: "S", Progress: "P" } as const;
-/** Clicks and autoplay throw up and to the left — the other way from Why it works. */
+/** Clicks and autoplay throw up and to the left. */
 const exit: [number, number] = [-1, -0.35];
 
 export function StackDeck() {
@@ -31,7 +31,7 @@ export function StackDeck() {
 
   return (
     <div ref={section} className="@container relative mx-auto aspect-[620/640] w-full max-w-[620px] max-sm:aspect-[620/720]">
-      {/* The pile's box, as in Why it works: nearly the full width on a phone. */}
+      {/* The pile's box: nearly the full width on a phone. */}
       <div className="absolute left-[14.5%] top-[7.8%] h-[84.4%] w-[71%] max-sm:left-[6%] max-sm:top-[5%] max-sm:h-[90%] max-sm:w-[88%]">
         <CardStack
           cards={deposits.map((deposit) => (
