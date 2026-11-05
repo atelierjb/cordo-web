@@ -27,7 +27,7 @@ const exit: [number, number] = [-1, -0.35];
 export function StackDeck() {
   const section = useRef<HTMLDivElement>(null);
   const paused = useDeckPause(section);
-  const { spread, depth, tilt, speed, autoplayMs } = useTuning("stacks");
+  const { spread, depth, tilt, speed, autoplayMs } = useTuning("flipBackStack");
 
   return (
     <div ref={section} className="@container relative mx-auto aspect-[620/640] w-full max-w-[620px] max-sm:aspect-[620/720]">

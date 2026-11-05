@@ -34,10 +34,10 @@ export function WhatChanges() {
   const [started, setStarted] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const t = useTuning("whatChanges");
-  const { durationMs: blurMs } = useTuning("blur");
+  const { durationMs: blurMs } = useTuning("blur").whatChanges;
   /** Bumped by the panel's Replay, to wait for the cards to come into view again. */
   const [round, setRound] = useState(0);
-  useOnReplay("whatChanges", () => {
+  useOnReplay(() => {
     setStarted(false);
     setRound((r) => r + 1);
   });

@@ -1,12 +1,45 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { createContext, useContext, useEffect, useRef, useSyncExternalStore } from "react";
 
 // The landing page's motion settings, in one place. Components read them with `useTuning`; in
-// development the DialKit panel (dials.tsx) changes them live. In production nothing writes to the
-// store, so these defaults are the page's values — when a tuning is right, copy it here.
+// development the DialKit panel (dials.tsx) changes them live, section by section. In production
+// nothing writes to the store, so these defaults are the page's values — when a tuning is right,
+// copy it here.
 
 type Bezier = [number, number, number, number];
+
+/** The landing page's sections, as the panel groups them (dial-section.tsx marks them on the page). */
+export type SectionId =
+  | "hero"
+  | "problem"
+  | "prompts"
+  | "grow"
+  | "flipBack"
+  | "whatChanges"
+  | "why"
+  | "notA"
+  | "privacy";
+
+/** Headings, tiles and visuals rising into view (reveal.tsx). */
+const reveal = {
+  distance: 64,
+  durationMs: 800,
+  ease: [0.23, 1, 0.32, 1] as Bezier,
+  /** Between one element and the next in a group. */
+  staggerMs: 80,
+  scale: 1,
+  fade: true,
+  /** How far into the viewport an element's top comes before it plays, as a share of its height. */
+  threshold: 0.1,
+  /** Visuals (cards, stacks, the fading week) travel and scale on their own; the rest is shared. */
+  visualDistance: 64,
+  visualScale: 1,
+};
+export type RevealSettings = typeof reveal;
+
+/** A card pile (card-stack.tsx). */
+const stack = { spread: 0.7, depth: 0.5, tilt: 18, speed: 0.85 };
 
 export const defaults = {
   /** The hero phone rising and turning with the scroll (hero-scroll.tsx). Shares are of the turn's scroll. */
@@ -30,26 +63,18 @@ export const defaults = {
   /** The ground fading from night to the pale grey over the end of the turn (hero-backdrop.tsx). */
   backdrop: {
     /** The fade's start and end, as shares of the turn's scroll (1 = the last frame). */
-    from: 0.7,
+    from: 0.75,
     to: 1,
     ease: [0, 0, 1, 1] as Bezier,
     /** The colour space the mix runs through: it sets the colours in between. */
     space: "oklab" as "oklab" | "oklch" | "srgb",
   },
-  /** Section headings and tiles rising into view (reveal.tsx). */
-  reveal: {
-    distance: 64,
-    durationMs: 800,
-    ease: [0.23, 1, 0.32, 1] as Bezier,
-    /** Between one element and the next in a group. */
-    staggerMs: 80,
-    scale: 1,
-    fade: true,
-    /** How far into the viewport an element's top comes before it plays, as a share of its height. */
-    threshold: 0.1,
-  },
+  /** The page-wide reveal… */
+  reveal,
+  /** …and a section's own, where it has one (null: it follows the page-wide reveal). */
+  revealBySection: {} as Partial<Record<SectionId, RevealSettings | null>>,
   /** The hero's E·S·P rings walking through a deposit (esp-rings.tsx). */
-  rings: { stepMs: 1600 },
+  rings: { stepMs: 1500 },
   /** The problem section's week, stacking up and fading (fading-week.tsx). */
   fadingWeek: {
     stepMs: 1100,
@@ -64,8 +89,10 @@ export const defaults = {
   prompts: { stepMs: 4200, typeMs: 16 },
   /** The Total deposits odometer (ticking-balance.tsx). */
   balance: { tickMs: 1600, rollMs: 450, rollEase: [0.23, 1, 0.32, 1] as Bezier },
-  /** Both card piles: Flip back (stack-deck.tsx) and Why it works (why-section.tsx). */
-  stacks: { spread: 0.7, depth: 0.5, tilt: 18, speed: 0.85, autoplayMs: 6000 },
+  /** The Flip back pile (stack-deck.tsx), which moves on by itself… */
+  flipBackStack: { ...stack, autoplayMs: 6000 },
+  /** …and the Why it works pile (why-section.tsx), which only moves when you move it. */
+  whyStack: stack,
   /** What changes, card by card (what-changes.tsx); each `…AtMs` is from the card's start. */
   whatChanges: {
     staggerMs: 450,
@@ -77,16 +104,19 @@ export const defaults = {
     markMs: 600,
     countMs: 900,
   },
-  /** The progressive blur fading in over a line (progressive-blur.tsx). */
-  blur: { durationMs: 1800, headlineDelayMs: 400 },
+  /** The progressive blur fading in over a line (progressive-blur.tsx), by section: the headline's
+   *  starts `headlineDelayMs` after it's in view; What changes' cards use the same fade-in. */
+  blur: {
+    problem: { durationMs: 1800, headlineDelayMs: 400 },
+    whatChanges: { durationMs: 1800, headlineDelayMs: 400 },
+  } as Record<"problem" | "whatChanges", { durationMs: number; headlineDelayMs: number }>,
 };
 
 export type Tuning = typeof defaults;
 export type TuningKey = keyof Tuning;
-export type Replayable = "reveal" | "whatChanges" | "blur";
 
 let current: Tuning = defaults;
-const replays: Record<Replayable, number> = { reveal: 0, whatChanges: 0, blur: 0 };
+const replays: Partial<Record<SectionId, number>> = {};
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
@@ -99,13 +129,18 @@ export function setTuning<K extends TuningKey>(key: K, value: Tuning[K]) {
   emit();
 }
 
-/** Plays a one-time animation again (the panel's Replay buttons). */
-export function replay(key: Replayable) {
-  replays[key] += 1;
+/** Gives a section its own reveal, or (null) has it follow the page-wide one again. */
+export function setSectionReveal(section: SectionId, value: RevealSettings | null) {
+  setTuning("revealBySection", { ...current.revealBySection, [section]: value });
+}
+
+/** Plays a section's one-time animations again (the panel's Replay buttons). */
+export function replay(...sections: SectionId[]) {
+  for (const section of sections) replays[section] = (replays[section] ?? 0) + 1;
   emit();
 }
 
-/** One section's settings; the defaults on the server and while hydrating. */
+/** One group of settings; the defaults on the server and while hydrating. */
 export function useTuning<K extends TuningKey>(key: K): Tuning[K] {
   return useSyncExternalStore(
     subscribe,
@@ -133,11 +168,24 @@ export function useTuningRef<K extends TuningKey>(key: K, onChange: () => void) 
   return ref;
 }
 
-/** Calls `run` each time `key` is replayed — never on mount. */
-export function useOnReplay(key: Replayable, run: () => void) {
+/** The section a component sits in (dial-section.tsx), or null outside one. */
+export const SectionContext = createContext<SectionId | null>(null);
+export const useSection = () => useContext(SectionContext);
+
+/** The reveal for the section a component sits in: its own, or the page-wide one. */
+export function useReveal(): RevealSettings {
+  const section = useSection();
+  const pageWide = useTuning("reveal");
+  const bySection = useTuning("revealBySection");
+  return (section && bySection[section]) || pageWide;
+}
+
+/** Calls `run` each time the section it sits in is replayed — never on mount. */
+export function useOnReplay(run: () => void) {
+  const section = useSection();
   const count = useSyncExternalStore(
     subscribe,
-    () => replays[key],
+    () => (section ? (replays[section] ?? 0) : 0),
     () => 0,
   );
   const latest = useRef(run);

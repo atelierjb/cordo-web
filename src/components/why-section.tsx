@@ -4,6 +4,7 @@ import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { CardStack, type CardStackHandle } from "./card-stack";
 import { Mark } from "./mark";
 import { PageDots } from "./page-dots";
+import { Reveal } from "./reveal";
 import { useTuning } from "./tuning";
 import { Eyebrow } from "./ui";
 import { whyCards, type WhyCard } from "@/content/why";
@@ -20,7 +21,7 @@ const exit: [number, number] = [1, -0.35];
 export function WhySection() {
   const [active, setActive] = useState(0);
   const stack = useRef<CardStackHandle>(null);
-  const { spread, depth, tilt, speed } = useTuning("stacks");
+  const { spread, depth, tilt, speed } = useTuning("whyStack");
   const id = useId();
 
   function onDotKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -34,54 +35,62 @@ export function WhySection() {
 
   return (
     <div className="flex flex-col items-center text-center">
-      <Eyebrow>Why it works</Eyebrow>
-      <h2 className="mt-5 text-headline">
-        Built on how confidence <br className="max-sm:hidden" />
-        is actually built.
-      </h2>
-      <p className="mt-5 text-body text-muted-strong">Six short ideas: the research, and how Cordo sees it.</p>
+      <Reveal>
+        <Eyebrow>Why it works</Eyebrow>
+      </Reveal>
+      <Reveal order={1}>
+        <h2 className="mt-5 text-headline">
+          Built on how confidence <br className="max-sm:hidden" />
+          is actually built.
+        </h2>
+      </Reveal>
+      <Reveal order={2}>
+        <p className="mt-5 text-body text-muted-strong">Six short ideas: the research, and how Cordo sees it.</p>
+      </Reveal>
 
-      <div
-        id={`${id}-card`}
-        role="tabpanel"
-        aria-labelledby={`${id}-dot-${active}`}
-        className="@container relative mx-auto mt-12 aspect-[620/640] w-full max-w-[620px] text-left max-sm:aspect-[620/880]"
-      >
-        {/* The pile's box: the board's proportions on a wide screen; on a phone the cards take
-            nearly the full width. */}
-        <div className="absolute left-[14.5%] top-[7.8%] h-[84.4%] w-[71%] max-sm:left-[6%] max-sm:top-[5%] max-sm:h-[90%] max-sm:w-[88%]">
-          <CardStack
-            ref={stack}
-            cards={whyCards.map((card, i) => (
-              <CardFace key={card.title} card={card} index={i} />
-            ))}
-            visible={3}
-            spread={spread}
-            depth={depth}
-            tilt={tilt}
-            threshold={110}
-            speed={speed}
-            sendToBackOnClick
-            exit={exit}
-            veilColor="#ffffff"
-            shadow="0 12px 32px -12px rgba(22, 26, 34, 0.35)"
-            onChange={setActive}
-            label="Why it works cards. Press Enter or an arrow key for the next idea."
-          />
+      <Reveal kind="visual" className="mt-12 flex w-full flex-col items-center">
+        <div
+          id={`${id}-card`}
+          role="tabpanel"
+          aria-labelledby={`${id}-dot-${active}`}
+          className="@container relative mx-auto aspect-[620/640] w-full max-w-[620px] text-left max-sm:aspect-[620/880]"
+        >
+          {/* The pile's box: the board's proportions on a wide screen; on a phone the cards take
+              nearly the full width. */}
+          <div className="absolute left-[14.5%] top-[7.8%] h-[84.4%] w-[71%] max-sm:left-[6%] max-sm:top-[5%] max-sm:h-[90%] max-sm:w-[88%]">
+            <CardStack
+              ref={stack}
+              cards={whyCards.map((card, i) => (
+                <CardFace key={card.title} card={card} index={i} />
+              ))}
+              visible={3}
+              spread={spread}
+              depth={depth}
+              tilt={tilt}
+              threshold={110}
+              speed={speed}
+              sendToBackOnClick
+              exit={exit}
+              veilColor="#ffffff"
+              shadow="0 12px 32px -12px rgba(22, 26, 34, 0.35)"
+              onChange={setActive}
+              label="Why it works cards. Press Enter or an arrow key for the next idea."
+            />
+          </div>
         </div>
-      </div>
 
-      <PageDots
-        className="mt-4"
-        count={count}
-        active={active}
-        label="The six ideas"
-        dotId={(i) => `${id}-dot-${i}`}
-        controls={`${id}-card`}
-        dotLabel={(i) => whyCards[i].title}
-        onSelect={(i) => stack.current?.goTo(i)}
-        onKeyDown={onDotKeyDown}
-      />
+        <PageDots
+          className="mt-4"
+          count={count}
+          active={active}
+          label="The six ideas"
+          dotId={(i) => `${id}-dot-${i}`}
+          controls={`${id}-card`}
+          dotLabel={(i) => whyCards[i].title}
+          onSelect={(i) => stack.current?.goTo(i)}
+          onKeyDown={onDotKeyDown}
+        />
+      </Reveal>
     </div>
   );
 }

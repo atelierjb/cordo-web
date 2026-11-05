@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { prefersReducedMotion } from "./intro";
-import { useOnReplay, useTuning } from "./tuning";
+import { useOnReplay, useSection, useTuning } from "./tuning";
 
 /**
  * A progressive blur over its positioned parent, sharp on the left and blurring towards the right:
@@ -29,10 +29,10 @@ export function ProgressiveBlur() {
 export function BlurredLine({ children, scale = 1, delayMs }: { children: ReactNode; scale?: number; delayMs?: number }) {
   const [started, setStarted] = useState(false);
   const root = useRef<HTMLSpanElement>(null);
-  const { durationMs, headlineDelayMs } = useTuning("blur");
+  const { durationMs, headlineDelayMs } = useTuning("blur")[useSection() === "whatChanges" ? "whatChanges" : "problem"];
   /** Bumped by the panel's Replay, to wait for the line to come into view again. */
   const [round, setRound] = useState(0);
-  useOnReplay("blur", () => {
+  useOnReplay(() => {
     setStarted(false);
     setRound((r) => r + 1);
   });

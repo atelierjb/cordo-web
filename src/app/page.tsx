@@ -7,6 +7,7 @@ import { HeroBackdrop } from "@/components/hero-backdrop";
 import { HeroScroll } from "@/components/hero-scroll";
 import { Reveal } from "@/components/reveal";
 import { Mark } from "@/components/mark";
+import { DialSection } from "@/components/dial-section";
 import { DialsMount } from "@/components/dials-mount";
 import { BlurredLine } from "@/components/progressive-blur";
 import { StackDeck } from "@/components/stack-deck";
@@ -73,7 +74,7 @@ export default function Home() {
       </HeroScroll>
 
       {/* The problem */}
-      <section id="problem">
+      <DialSection dial="problem" id="problem">
         <Container className="flex flex-col items-center py-24 text-center lg:py-[120px]">
           <Heading
             eyebrow="The problem"
@@ -90,24 +91,26 @@ export default function Home() {
               </>
             }
           />
-          <div className="mt-14 w-full text-left">
+          <Reveal kind="visual" className="mt-14 w-full text-left">
             <FadingWeek />
-          </div>
+          </Reveal>
         </Container>
-      </section>
+      </DialSection>
 
       {/* Three short prompts — as one sentence over three columns (esp-prompts.tsx) */}
-      <section id="how-it-works" className="scroll-mt-6">
+      <DialSection dial="prompts" id="how-it-works" className="scroll-mt-6">
         <Container className="flex flex-col items-center py-24 text-center lg:py-[120px]">
-          <Eyebrow>Three short prompts</Eyebrow>
+          <Reveal>
+            <Eyebrow>Three short prompts</Eyebrow>
+          </Reveal>
           <div className="mt-5 w-full">
             <EspPrompts />
           </div>
         </Container>
-      </section>
+      </DialSection>
 
       {/* Watch it grow — the Total deposits card, in the app's Home card proportions */}
-      <section>
+      <DialSection dial="grow">
         <Container className="flex flex-col items-center py-24 text-center lg:py-[120px]">
           <Heading
             eyebrow="Watch it grow"
@@ -117,16 +120,18 @@ export default function Home() {
           {/* HomeView's totalCardFace, laid out in globals.css (.total-card): "Total deposits"
               top-left, the figure top-right, the same padding on every edge measured to the glyphs'
               ink; taller on a phone, with the figure bottom-right. */}
-          <div className="total-card @container relative mt-12 w-full max-w-[800px] overflow-hidden rounded-tile bg-blue text-left text-white">
-            <Mark className="pointer-events-none absolute left-0 -top-[6cqw] w-[41cqw] text-white opacity-[0.06]" />
-            <p className="total-card-label absolute leading-none">Total deposits</p>
-            <TickingBalance from={249} className="total-card-figure absolute leading-none tracking-[-0.083em]" />
-          </div>
+          <Reveal kind="visual" className="mt-12 w-full max-w-[800px]">
+            <div className="total-card @container relative w-full overflow-hidden rounded-tile bg-blue text-left text-white">
+              <Mark className="pointer-events-none absolute left-0 -top-[6cqw] w-[41cqw] text-white opacity-[0.06]" />
+              <p className="total-card-label absolute leading-none">Total deposits</p>
+              <TickingBalance from={249} className="total-card-figure absolute leading-none tracking-[-0.083em]" />
+            </div>
+          </Reveal>
         </Container>
-      </section>
+      </DialSection>
 
       {/* Flip back */}
-      <section>
+      <DialSection dial="flipBack">
         <Container className="flex flex-col items-center py-24 text-center lg:py-[120px]">
           <Heading
             eyebrow="Flip back"
@@ -143,14 +148,14 @@ export default function Home() {
               </>
             }
           />
-          <div className="mt-10 w-full text-left">
+          <Reveal kind="visual" className="mt-10 w-full text-left">
             <StackDeck />
-          </div>
+          </Reveal>
         </Container>
-      </section>
+      </DialSection>
 
       {/* What changes — the stakes and the success, side by side, played once (what-changes.tsx) */}
-      <section>
+      <DialSection dial="whatChanges">
         <Container className="flex flex-col items-center py-24 text-center lg:py-[120px]">
           <Heading
             eyebrow="What changes"
@@ -162,21 +167,21 @@ export default function Home() {
             }
             sub="Same days, same you. The difference is what you can see."
           />
-          <div className="mt-14 flex w-full justify-center">
+          <Reveal kind="visual" className="mt-14 flex w-full justify-center">
             <WhatChanges />
-          </div>
+          </Reveal>
         </Container>
-      </section>
+      </DialSection>
 
       {/* Why it works */}
-      <section id="why-it-works" className="scroll-mt-6">
+      <DialSection dial="why" id="why-it-works" className="scroll-mt-6">
         <Container className="pb-24 pt-20 lg:pb-[140px] lg:pt-[100px]">
           <WhySection />
         </Container>
-      </section>
+      </DialSection>
 
       {/* Not a … */}
-      <section>
+      <DialSection dial="notA">
         <Container className="flex flex-col items-center pb-32 pt-16 text-center lg:pb-[140px] lg:pt-10">
           <Reveal>
             <h2 className="text-display">
@@ -191,10 +196,10 @@ export default function Home() {
             <p className="mt-5 text-lead text-muted-strong">Just your own evidence, in your own words.</p>
           </Reveal>
         </Container>
-      </section>
+      </DialSection>
 
       {/* Yours alone — the board's dark band */}
-      <section id="privacy" className="theme-dark scroll-mt-6 bg-bg">
+      <DialSection dial="privacy" id="privacy" className="theme-dark scroll-mt-6 bg-bg">
         <Container className="flex flex-col items-center py-24 text-center lg:py-[120px]">
           <Reveal>
             <h2 className="text-headline">Yours alone.</h2>
@@ -217,7 +222,7 @@ export default function Home() {
             ))}
           </div>
         </Container>
-      </section>
+      </DialSection>
 
       {/* Final CTA */}
       <section className="bg-blue text-white">

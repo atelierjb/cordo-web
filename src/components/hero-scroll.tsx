@@ -170,7 +170,7 @@ export function HeroScroll({ children, alt }: { children: ReactNode; alt: string
   }, [tuning]);
 
   return (
-    <section ref={track} className="hero-scroll theme-dark relative bg-bg">
+    <section ref={track} data-dial-section="hero" className="hero-scroll theme-dark relative bg-bg">
       <div ref={copy} className="hero-scroll-copy">
         {children}
       </div>

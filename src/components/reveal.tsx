@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { onIntro } from "./intro";
-import { cubicBezier, useOnReplay, useTuning } from "./tuning";
+import { cubicBezier, useOnReplay, useReveal } from "./tuning";
 
 /**
  * Slides and fades its children in the first time they scroll into view — the React Bits
@@ -10,11 +10,12 @@ import { cubicBezier, useOnReplay, useTuning } from "./tuning";
  * `data-revealed`, and globals.css (.reveal) transitions it from its offset. It plays once, and not
  * before the intro moment, so whatever is on screen as the loader leaves comes in with the page.
  * Without JavaScript nothing is hidden; under Reduce Motion it only fades. Unset props come from
- * the page's tuning (tuning.ts › reveal).
+ * its section's reveal, or the page-wide one (tuning.ts › reveal, revealBySection).
  */
 export function Reveal({
   children,
   className = "",
+  kind = "text",
   order = 0,
   delay = 0,
   direction = "vertical",
@@ -23,6 +24,8 @@ export function Reveal({
 }: {
   children: ReactNode;
   className?: string;
+  /** A visual (a card, a stack) takes its distance and scale from the visual settings. */
+  kind?: "text" | "visual";
   /** Its place in a group that comes in together: each place waits one stagger longer. */
   order?: number;
   /** Extra wait in ms, on top of its place in the group. */
@@ -42,7 +45,12 @@ export function Reveal({
   /** How far into the viewport its top must come before it plays, as a share of the viewport's height. */
   threshold?: number;
 }) {
-  const { distance, durationMs, ease, staggerMs, scale, fade, threshold } = { ...useTuning("reveal"), ...overrides };
+  const tuning = useReveal();
+  const { distance, durationMs, ease, staggerMs, scale, fade, threshold } = {
+    ...tuning,
+    ...(kind === "visual" ? { distance: tuning.visualDistance, scale: tuning.visualScale } : {}),
+    ...overrides,
+  };
   const root = useRef<HTMLDivElement>(null);
   const restart = useRef(() => {});
 
@@ -80,7 +88,7 @@ export function Reveal({
     };
   }, [threshold]);
 
-  useOnReplay("reveal", () => restart.current());
+  useOnReplay(() => restart.current());
 
   const offset = reverse ? -distance : distance;
   const translate = direction === "horizontal" ? `${offset}px 0` : `0 ${offset}px`;

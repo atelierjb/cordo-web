@@ -1,228 +1,404 @@
 "use client";
 
-import { DialRoot, useDialKit } from "dialkit";
+import { DialRoot, useDialKitController } from "dialkit";
 import "dialkit/styles.css";
-import { useEffect } from "react";
-import { defaults as d, replay, setTuning } from "./tuning";
+import { useEffect, useRef } from "react";
+import {
+  defaults as d,
+  replay,
+  setSectionReveal,
+  setTuning,
+  type RevealSettings,
+  type SectionId,
+} from "./tuning";
 
-// Development only (dials-mount.tsx): a DialKit panel per section of the landing page, writing into
-// the tuning store (tuning.ts) that the components read. Tweaks persist in this browser across
-// reloads; "Copy" in the panel gives the values to paste back into tuning.ts's defaults.
+// Development only (dials-mount.tsx): DialKit panels for the landing page, section by section,
+// writing into the tuning store (tuning.ts) that the components read. On top, the page-wide reveal;
+// below it, one panel per section, in page order, holding that section's animations — and a "Custom
+// reveal" switch that gives the section its own reveal instead of the page-wide one. The panels
+// follow the page: the section across the middle of the viewport opens, the others close. Tweaks
+// persist in this browser across reloads; "Copy parameters" gives the values to paste back into
+// tuning.ts.
 
 type Bezier = [number, number, number, number];
+type Range = [number, number, number, number];
 
+/** A slider: its default, min, max and step. */
+const range = (value: number, min: number, max: number, step: number): Range => [value, min, max, step];
 /** A DialKit easing control, from a duration in ms and a cubic-bezier. */
 const easing = (durationMs: number, ease: Bezier) => ({ type: "easing" as const, duration: durationMs / 1000, ease });
 /** A curve over the scroll: only its shape counts — its editor's Duration does nothing here. */
 const curve = (ease: Bezier) => easing(1000, ease);
+const action = { type: "action" as const };
+
+type Transition = { type: string; duration?: number; ease?: number[]; visualDuration?: number };
 
 /**
  * An easing control's value as CSS timing. Its editor can switch to a spring, which CSS can't run:
  * then the curve stays as it was and only the spring's visual duration is taken.
  */
-function toCss(value: { type: string; duration?: number; ease?: number[]; visualDuration?: number }, fallback: Bezier) {
+function toCss(value: Transition, fallback: Bezier) {
   if (value.type === "easing" && value.duration !== undefined && value.ease?.length === 4) {
     return { ms: Math.round(value.duration * 1000), ease: value.ease as Bezier };
   }
   return { ms: Math.round((value.visualDuration ?? value.duration ?? 0.5) * 1000), ease: fallback };
 }
 
-const options = (id: string, onAction?: () => void) => ({
-  id: `cordo-${id}`,
-  persist: true,
-  defaultCollapsed: true,
-  onAction,
+/** The reveal controls, starting from `r`. */
+const revealControls = (r: RevealSettings) => ({
+  motion: easing(r.durationMs, r.ease),
+  distance: range(r.distance, 0, 200, 1),
+  stagger: range(r.staggerMs, 0, 300, 5),
+  scale: range(r.scale, 0.8, 1, 0.01),
+  fade: r.fade,
+  threshold: range(r.threshold, 0, 0.5, 0.01),
+  visuals: { distance: range(r.visualDistance, 0, 200, 1), scale: range(r.visualScale, 0.8, 1, 0.01) },
 });
 
+type RevealValues = {
+  motion: Transition;
+  distance: number;
+  stagger: number;
+  scale: number;
+  fade: boolean;
+  threshold: number;
+  visuals: { distance: number; scale: number };
+};
+
+function fromReveal(v: RevealValues): RevealSettings {
+  const { ms, ease } = toCss(v.motion, d.reveal.ease);
+  return {
+    distance: v.distance,
+    durationMs: ms,
+    ease,
+    staggerMs: v.stagger,
+    scale: v.scale,
+    fade: v.fade,
+    threshold: v.threshold,
+    visualDistance: v.visuals.distance,
+    visualScale: v.visuals.scale,
+  };
+}
+
+/** Every section with a reveal starts on the page-wide one; its own controls sit folded below. */
+const sectionReveal = () => ({
+  customReveal: false,
+  reveal: { _collapsed: true, ...revealControls(d.reveal) },
+});
+
+const sectionsWithReveal: SectionId[] = ["problem", "prompts", "grow", "flipBack", "whatChanges", "why", "notA", "privacy"];
+
+const panel = (id: string, onAction?: () => void) => ({ id: `cordo-${id}`, persist: true, defaultCollapsed: true, onAction });
+const section = (id: SectionId) => panel(`section-${id}`, () => replay(id));
+
 export function Dials() {
-  const hero = useDialKit(
-    "Hero phone (scroll)",
+  const pageWide = useDialKitController(
+    "Reveal · page-wide",
+    { ...revealControls(d.reveal), replayAll: { ...action, label: "Replay all" } },
+    panel("reveal", () => replay(...sectionsWithReveal)),
+  );
+
+  const hero = useDialKitController(
+    "Hero",
     {
-      length: [d.heroScroll.overrun, 0.5, 4, 0.05],
-      hold: [d.heroScroll.hold, 0, 1, 0.01],
-      riseShare: [d.heroScroll.riseShare, 0.1, 1, 0.01],
-      riseCurve: curve(d.heroScroll.riseEase),
-      turnCurve: curve(d.heroScroll.turnEase),
-      start: {
-        _collapsed: true,
-        fold: [d.heroScroll.fold, 0, 200, 1],
-        gap: [d.heroScroll.gap, 0, 200, 1],
-        minScale: [d.heroScroll.minScale, 0.2, 1, 0.01],
+      phone: {
+        length: range(d.heroScroll.overrun, 0.5, 4, 0.05),
+        hold: range(d.heroScroll.hold, 0, 1, 0.01),
+        riseShare: range(d.heroScroll.riseShare, 0.1, 1, 0.01),
+        riseCurve: curve(d.heroScroll.riseEase),
+        turnCurve: curve(d.heroScroll.turnEase),
+        start: {
+          _collapsed: true,
+          fold: range(d.heroScroll.fold, 0, 200, 1),
+          gap: range(d.heroScroll.gap, 0, 200, 1),
+          minScale: range(d.heroScroll.minScale, 0.2, 1, 0.01),
+        },
       },
+      background: {
+        from: range(d.backdrop.from, 0, 1.5, 0.01),
+        to: range(d.backdrop.to, 0, 1.5, 0.01),
+        curve: curve(d.backdrop.ease),
+        space: { type: "select" as const, options: ["oklab", "oklch", "srgb"] },
+      },
+      rings: { step: range(d.rings.stepMs, 300, 4000, 50) },
     },
-    options("hero-scroll"),
+    panel("section-hero"),
   );
 
-  const backdrop = useDialKit(
-    "Hero background",
+  const problem = useDialKitController(
+    "The problem",
     {
-      from: [d.backdrop.from, 0, 1.5, 0.01],
-      to: [d.backdrop.to, 0, 1.5, 0.01],
-      curve: curve(d.backdrop.ease),
-      space: { type: "select", options: ["oklab", "oklch", "srgb"] },
+      ...sectionReveal(),
+      headlineBlur: {
+        fadeIn: range(d.blur.problem.durationMs, 100, 4000, 50),
+        delay: range(d.blur.problem.headlineDelayMs, 0, 2000, 25),
+      },
+      fadingWeek: {
+        step: range(d.fadingWeek.stepMs, 300, 3000, 50),
+        fade: easing(d.fadingWeek.fadeMs, d.fadingWeek.fadeEase),
+        shrink: range(d.fadingWeek.shrink, 0.7, 1, 0.01),
+        closeUp: range(d.fadingWeek.closeUp, 0.5, 1, 0.01),
+      },
+      replay: action,
     },
-    options("backdrop"),
+    section("problem"),
   );
 
-  const reveal = useDialKit(
-    "Reveal (headings, tiles)",
-    {
-      motion: easing(d.reveal.durationMs, d.reveal.ease),
-      distance: [d.reveal.distance, 0, 200, 1],
-      stagger: [d.reveal.staggerMs, 0, 300, 5],
-      scale: [d.reveal.scale, 0.8, 1, 0.01],
-      fade: d.reveal.fade,
-      threshold: [d.reveal.threshold, 0, 0.5, 0.01],
-      replay: { type: "action" },
-    },
-    { ...options("reveal", () => replay("reveal")), defaultCollapsed: false },
-  );
-
-  const rings = useDialKit("Hero rings", { step: [d.rings.stepMs, 300, 4000, 50] }, options("rings"));
-
-  const week = useDialKit(
-    "Fading week",
-    {
-      step: [d.fadingWeek.stepMs, 300, 3000, 50],
-      fade: easing(d.fadingWeek.fadeMs, d.fadingWeek.fadeEase),
-      shrink: [d.fadingWeek.shrink, 0.7, 1, 0.01],
-      closeUp: [d.fadingWeek.closeUp, 0.5, 1, 0.01],
-    },
-    options("fading-week"),
-  );
-
-  const prompts = useDialKit(
+  const prompts = useDialKitController(
     "Three short prompts",
-    { step: [d.prompts.stepMs, 1500, 10000, 100], typePerChar: [d.prompts.typeMs, 0, 60, 1] },
-    options("prompts"),
-  );
-
-  const balance = useDialKit(
-    "Balance",
-    { tick: [d.balance.tickMs, 300, 4000, 50], roll: easing(d.balance.rollMs, d.balance.rollEase) },
-    options("balance"),
-  );
-
-  const stacks = useDialKit(
-    "Card stacks",
     {
-      spread: [d.stacks.spread, 0, 2, 0.05],
-      depth: [d.stacks.depth, 0, 1, 0.05],
-      tilt: [d.stacks.tilt, 0, 45, 1],
-      speed: [d.stacks.speed, 0.2, 2, 0.05],
-      autoplay: [d.stacks.autoplayMs, 1000, 15000, 250],
+      ...sectionReveal(),
+      prompts: {
+        step: range(d.prompts.stepMs, 1500, 10000, 100),
+        typePerChar: range(d.prompts.typeMs, 0, 60, 1),
+      },
+      replay: action,
     },
-    options("stacks"),
+    section("prompts"),
   );
 
-  const changes = useDialKit(
+  const grow = useDialKitController(
+    "Watch it grow",
+    {
+      ...sectionReveal(),
+      balance: {
+        tick: range(d.balance.tickMs, 300, 4000, 50),
+        roll: easing(d.balance.rollMs, d.balance.rollEase),
+      },
+      replay: action,
+    },
+    section("grow"),
+  );
+
+  const flipBack = useDialKitController(
+    "Flip back",
+    {
+      ...sectionReveal(),
+      stack: {
+        spread: range(d.flipBackStack.spread, 0, 2, 0.05),
+        depth: range(d.flipBackStack.depth, 0, 1, 0.05),
+        tilt: range(d.flipBackStack.tilt, 0, 45, 1),
+        speed: range(d.flipBackStack.speed, 0.2, 2, 0.05),
+        autoplay: range(d.flipBackStack.autoplayMs, 1000, 15000, 250),
+      },
+      replay: action,
+    },
+    section("flipBack"),
+  );
+
+  const whatChanges = useDialKitController(
     "What changes",
     {
-      stagger: [d.whatChanges.staggerMs, 0, 1500, 25],
-      before: { in: [d.whatChanges.beforeMs, 0, 2000, 25], blurAt: [d.whatChanges.blurAtMs, 0, 3000, 25] },
-      after: {
-        at: [d.whatChanges.afterAtMs, 0, 4000, 25],
-        in: [d.whatChanges.afterMs, 0, 2000, 25],
-        markAt: [d.whatChanges.markAtMs, 0, 4000, 25],
-        markIn: [d.whatChanges.markMs, 0, 2000, 25],
-        count: [d.whatChanges.countMs, 0, 3000, 25],
+      ...sectionReveal(),
+      cards: {
+        stagger: range(d.whatChanges.staggerMs, 0, 1500, 25),
+        before: {
+          in: range(d.whatChanges.beforeMs, 0, 2000, 25),
+          blurAt: range(d.whatChanges.blurAtMs, 0, 3000, 25),
+        },
+        after: {
+          at: range(d.whatChanges.afterAtMs, 0, 4000, 25),
+          in: range(d.whatChanges.afterMs, 0, 2000, 25),
+          markAt: range(d.whatChanges.markAtMs, 0, 4000, 25),
+          markIn: range(d.whatChanges.markMs, 0, 2000, 25),
+          count: range(d.whatChanges.countMs, 0, 3000, 25),
+        },
       },
-      replay: { type: "action" },
+      blur: {
+        fadeIn: range(d.blur.whatChanges.durationMs, 100, 4000, 50),
+        headlineDelay: range(d.blur.whatChanges.headlineDelayMs, 0, 2000, 25),
+      },
+      replay: action,
     },
-    options("what-changes", () => replay("whatChanges")),
+    section("whatChanges"),
   );
 
-  const blur = useDialKit(
-    "Progressive blur",
+  const why = useDialKitController(
+    "Why it works",
     {
-      fadeIn: [d.blur.durationMs, 100, 4000, 50],
-      headlineDelay: [d.blur.headlineDelayMs, 0, 2000, 25],
-      replay: { type: "action" },
+      ...sectionReveal(),
+      stack: {
+        spread: range(d.whyStack.spread, 0, 2, 0.05),
+        depth: range(d.whyStack.depth, 0, 1, 0.05),
+        tilt: range(d.whyStack.tilt, 0, 45, 1),
+        speed: range(d.whyStack.speed, 0.2, 2, 0.05),
+      },
+      replay: action,
     },
-    options("blur", () => replay("blur")),
+    section("why"),
   );
 
-  useEffect(
-    () =>
-      setTuning("heroScroll", {
-        overrun: hero.length,
-        hold: hero.hold,
-        riseShare: hero.riseShare,
-        riseEase: toCss(hero.riseCurve, d.heroScroll.riseEase).ease,
-        turnEase: toCss(hero.turnCurve, d.heroScroll.turnEase).ease,
-        fold: hero.start.fold,
-        gap: hero.start.gap,
-        minScale: hero.start.minScale,
-      }),
-    [hero],
-  );
+  const notA = useDialKitController("Not a journal…", { ...sectionReveal(), replay: action }, section("notA"));
+  const privacy = useDialKitController("Yours alone", { ...sectionReveal(), replay: action }, section("privacy"));
 
-  useEffect(
-    () =>
-      setTuning("backdrop", {
-        from: backdrop.from,
-        to: backdrop.to,
-        ease: toCss(backdrop.curve, d.backdrop.ease).ease,
-        space: backdrop.space as typeof d.backdrop.space,
-      }),
-    [backdrop],
-  );
+  // ── Into the store ──────────────────────────────────────────────────────────────────────────────
 
+  const pw = pageWide.values;
+  useEffect(() => setTuning("reveal", fromReveal(pw)), [pw]);
+
+  const h = hero.values;
   useEffect(() => {
-    const { ms, ease } = toCss(reveal.motion, d.reveal.ease);
-    setTuning("reveal", {
-      distance: reveal.distance,
-      durationMs: ms,
-      ease,
-      staggerMs: reveal.stagger,
-      scale: reveal.scale,
-      fade: reveal.fade,
-      threshold: reveal.threshold,
+    setTuning("heroScroll", {
+      overrun: h.phone.length,
+      hold: h.phone.hold,
+      riseShare: h.phone.riseShare,
+      riseEase: toCss(h.phone.riseCurve, d.heroScroll.riseEase).ease,
+      turnEase: toCss(h.phone.turnCurve, d.heroScroll.turnEase).ease,
+      fold: h.phone.start.fold,
+      gap: h.phone.start.gap,
+      minScale: h.phone.start.minScale,
     });
-  }, [reveal]);
+    setTuning("backdrop", {
+      from: h.background.from,
+      to: h.background.to,
+      ease: toCss(h.background.curve, d.backdrop.ease).ease,
+      space: h.background.space as typeof d.backdrop.space,
+    });
+    setTuning("rings", { stepMs: h.rings.step });
+  }, [h]);
 
-  useEffect(() => setTuning("rings", { stepMs: rings.step }), [rings]);
-
+  const pr = problem.values;
   useEffect(() => {
-    const { ms, ease } = toCss(week.fade, d.fadingWeek.fadeEase);
-    setTuning("fadingWeek", { stepMs: week.step, fadeMs: ms, fadeEase: ease, shrink: week.shrink, closeUp: week.closeUp });
-  }, [week]);
+    const fade = toCss(pr.fadingWeek.fade, d.fadingWeek.fadeEase);
+    setTuning("fadingWeek", {
+      stepMs: pr.fadingWeek.step,
+      fadeMs: fade.ms,
+      fadeEase: fade.ease,
+      shrink: pr.fadingWeek.shrink,
+      closeUp: pr.fadingWeek.closeUp,
+    });
+  }, [pr]);
 
-  useEffect(() => setTuning("prompts", { stepMs: prompts.step, typeMs: prompts.typePerChar }), [prompts]);
+  const pm = prompts.values;
+  useEffect(() => setTuning("prompts", { stepMs: pm.prompts.step, typeMs: pm.prompts.typePerChar }), [pm]);
 
+  const gr = grow.values;
   useEffect(() => {
-    const { ms, ease } = toCss(balance.roll, d.balance.rollEase);
-    setTuning("balance", { tickMs: balance.tick, rollMs: ms, rollEase: ease });
-  }, [balance]);
+    const roll = toCss(gr.balance.roll, d.balance.rollEase);
+    setTuning("balance", { tickMs: gr.balance.tick, rollMs: roll.ms, rollEase: roll.ease });
+  }, [gr]);
 
+  const fb = flipBack.values;
   useEffect(
     () =>
-      setTuning("stacks", {
-        spread: stacks.spread,
-        depth: stacks.depth,
-        tilt: stacks.tilt,
-        speed: stacks.speed,
-        autoplayMs: stacks.autoplay,
+      setTuning("flipBackStack", {
+        spread: fb.stack.spread,
+        depth: fb.stack.depth,
+        tilt: fb.stack.tilt,
+        speed: fb.stack.speed,
+        autoplayMs: fb.stack.autoplay,
       }),
-    [stacks],
+    [fb],
   );
 
+  const wc = whatChanges.values;
   useEffect(
     () =>
       setTuning("whatChanges", {
-        staggerMs: changes.stagger,
-        beforeMs: changes.before.in,
-        blurAtMs: changes.before.blurAt,
-        afterAtMs: changes.after.at,
-        afterMs: changes.after.in,
-        markAtMs: changes.after.markAt,
-        markMs: changes.after.markIn,
-        countMs: changes.after.count,
+        staggerMs: wc.cards.stagger,
+        beforeMs: wc.cards.before.in,
+        blurAtMs: wc.cards.before.blurAt,
+        afterAtMs: wc.cards.after.at,
+        afterMs: wc.cards.after.in,
+        markAtMs: wc.cards.after.markAt,
+        markMs: wc.cards.after.markIn,
+        countMs: wc.cards.after.count,
       }),
-    [changes],
+    [wc],
   );
 
-  useEffect(() => setTuning("blur", { durationMs: blur.fadeIn, headlineDelayMs: blur.headlineDelay }), [blur]);
+  useEffect(
+    () =>
+      setTuning("blur", {
+        problem: { durationMs: pr.headlineBlur.fadeIn, headlineDelayMs: pr.headlineBlur.delay },
+        whatChanges: { durationMs: wc.blur.fadeIn, headlineDelayMs: wc.blur.headlineDelay },
+      }),
+    [pr, wc],
+  );
+
+  const wy = why.values;
+  useEffect(
+    () =>
+      setTuning("whyStack", { spread: wy.stack.spread, depth: wy.stack.depth, tilt: wy.stack.tilt, speed: wy.stack.speed }),
+    [wy],
+  );
+
+  useSectionReveal("problem", problem, pw);
+  useSectionReveal("prompts", prompts, pw);
+  useSectionReveal("grow", grow, pw);
+  useSectionReveal("flipBack", flipBack, pw);
+  useSectionReveal("whatChanges", whatChanges, pw);
+  useSectionReveal("why", why, pw);
+  useSectionReveal("notA", notA, pw);
+  useSectionReveal("privacy", privacy, pw);
+
+  // ── Follow the page ─────────────────────────────────────────────────────────────────────────────
+
+  const panels = { hero, problem, prompts, grow, flipBack, whatChanges, why, notA, privacy };
+  const latestPanels = useRef(panels);
+  useEffect(() => {
+    latestPanels.current = panels;
+  });
+  useEffect(() => {
+    let inView: string | undefined;
+    // A line across the middle of the viewport: the section it crosses is the one being looked at.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const id = (entry.target as HTMLElement).dataset.dialSection;
+          if (!entry.isIntersecting || !id || id === inView) continue;
+          inView = id;
+          for (const [key, controller] of Object.entries(latestPanels.current)) controller.setOpen(key === id);
+        }
+      },
+      { rootMargin: "-50% 0px -50% 0px" },
+    );
+    document.querySelectorAll("[data-dial-section]").forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
 
   return <DialRoot position="bottom-right" />;
+}
+
+type SectionPanel = {
+  values: { customReveal: boolean; reveal: RevealValues };
+  setValues: (values: never) => void;
+};
+
+/** Whether a section's saved panel (DialKit's persistence, in this browser) had "Custom reveal" on. */
+function savedCustom(id: SectionId) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(`dialkit:${section(id).id}`) ?? "null");
+    return saved?.values?.customReveal === true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Writes a section's reveal into the store: its own while "Custom reveal" is on, else null (the
+ * page-wide one). Switching it on starts the section's controls from where the page-wide reveal is.
+ */
+function useSectionReveal(id: SectionId, panel: SectionPanel, pageWide: RevealValues) {
+  const { customReveal, reveal } = panel.values;
+  const wasCustom = useRef(false);
+  /** DialKit restores saved values after the first render, so a saved "on" arrives looking like a
+   *  switch: the first one, when the save had it on, is that restore and keeps its own values. */
+  const restoring = useRef<boolean | null>(null);
+  const setValues = panel.setValues as (values: unknown) => void;
+
+  useEffect(() => {
+    restoring.current ??= savedCustom(id);
+    const turnedOn = customReveal && !wasCustom.current;
+    wasCustom.current = customReveal;
+    if (turnedOn && restoring.current) {
+      restoring.current = false;
+    } else if (turnedOn) {
+      const { motion, distance, stagger, scale, fade, threshold, visuals } = pageWide;
+      setValues({ reveal: { motion, distance, stagger, scale, fade, threshold, visuals } });
+      setSectionReveal(id, fromReveal(pageWide));
+      return;
+    }
+    setSectionReveal(id, customReveal ? fromReveal(reveal) : null);
+  }, [id, customReveal, reveal, pageWide, setValues]);
 }

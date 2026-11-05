@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 import { useTuningRef } from "./tuning";
 
 // The landing page's ground behind the hero: night while the phone turns, fading to the pale grey
-// over the last stretch of the turn — by default from 70% of the way through to the last frame
+// over the last stretch of the turn — by default from 75% of the way through to the last frame
 // (tuning.ts › backdrop; hero-scroll.tsx records where the last frame lands on the track as
 // data-turn-end), so the problem section
 // comes up on the pale grey. Without the turn (Reduce Motion), it fades as the problem section comes

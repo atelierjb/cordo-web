@@ -2,6 +2,7 @@
 
 import { Fragment, useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { PageDots } from "./page-dots";
+import { Reveal } from "./reveal";
 import { useTuning } from "./tuning";
 import { Highlight } from "./ui";
 
@@ -105,111 +106,117 @@ export function EspPrompts() {
 
   return (
     <div ref={root} className="esp-prompts flex w-full flex-col items-center" data-cycling={cycling}>
-      <h2 className="max-w-[980px] text-headline">
-        So before it fades, jot down:{" "}
-        {prompts.map(({ before, word, after }, i) => (
-          <Fragment key={word}>
-            {/* On a wide screen each phrase stays on one line, so a highlight never breaks mid-phrase.
-                While it cycles, each phrase works as a button — tap, click, Enter or Space makes it
-                current. (A span, not a <button>: a button can't wrap across lines in the sentence.) */}
-            {cycling ? (
-              <span
-                role="button"
-                tabIndex={0}
-                onClick={() => setActive(i)}
-                onKeyDown={(event) => {
-                  if (event.key !== "Enter" && event.key !== " ") return;
-                  event.preventDefault();
-                  setActive(i);
-                }}
-                aria-pressed={i === active}
-                aria-controls={`${id}-cards`}
-                className={`cursor-pointer rounded-tile transition-colors duration-300 ease-out lg:whitespace-nowrap ${
-                  isOn(i) ? "text-ink" : "text-muted hover:text-muted-strong"
-                }`}
-              >
-                {before}
-                <Highlight tone={isOn(i) ? "blue" : "faded"}>{word}</Highlight>
-                {after}
-              </span>
-            ) : (
-              <span className="lg:whitespace-nowrap">
-                {before}
-                <Highlight>{word}</Highlight>
-                {after}
-              </span>
-            )}
-            {i < prompts.length - 1 ? " " : null}
-          </Fragment>
-        ))}
-      </h2>
-      <p className="mt-5 text-body text-muted-strong">Answer one. That’s a deposit.</p>
+      <Reveal order={1}>
+        <h2 className="max-w-[980px] text-headline">
+          So before it fades, jot down:{" "}
+          {prompts.map(({ before, word, after }, i) => (
+            <Fragment key={word}>
+              {/* On a wide screen each phrase stays on one line, so a highlight never breaks mid-phrase.
+                  While it cycles, each phrase works as a button — tap, click, Enter or Space makes it
+                  current. (A span, not a <button>: a button can't wrap across lines in the sentence.) */}
+              {cycling ? (
+                <span
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setActive(i)}
+                  onKeyDown={(event) => {
+                    if (event.key !== "Enter" && event.key !== " ") return;
+                    event.preventDefault();
+                    setActive(i);
+                  }}
+                  aria-pressed={i === active}
+                  aria-controls={`${id}-cards`}
+                  className={`cursor-pointer rounded-tile transition-colors duration-300 ease-out lg:whitespace-nowrap ${
+                    isOn(i) ? "text-ink" : "text-muted hover:text-muted-strong"
+                  }`}
+                >
+                  {before}
+                  <Highlight tone={isOn(i) ? "blue" : "faded"}>{word}</Highlight>
+                  {after}
+                </span>
+              ) : (
+                <span className="lg:whitespace-nowrap">
+                  {before}
+                  <Highlight>{word}</Highlight>
+                  {after}
+                </span>
+              )}
+              {i < prompts.length - 1 ? " " : null}
+            </Fragment>
+          ))}
+        </h2>
+      </Reveal>
+      <Reveal order={2}>
+        <p className="mt-5 text-body text-muted-strong">Answer one. That’s a deposit.</p>
+      </Reveal>
 
       {/* On a narrow screen the cards share one spot (only the current one shows, crossfading);
           tapping it moves on. */}
-      <div
-        id={`${id}-cards`}
-        className={`mt-14 grid w-full gap-10 lg:grid-cols-3 lg:gap-6 ${single ? "[grid-template-areas:'card']" : ""}`}
-        onMouseLeave={() => setHeld(false)}
-      >
-        {prompts.map((p, i) => (
-          <div
-            key={p.field}
-            className={`esp-prompt flex flex-col transition-opacity duration-300 ease-out ${
-              single ? `[grid-area:card] ${i === active ? "" : "pointer-events-none opacity-0"}` : ""
-            }`}
-            data-on={isOn(i)}
-            aria-hidden={single && i !== active ? true : undefined}
-            onMouseEnter={() => cycling && pick(i)}
-            onFocus={() => cycling && pick(i)}
-            onBlur={() => setHeld(false)}
-            onClick={() => single && next()}
-          >
-            {/* The field's ring and name, and what it asks for written out beneath. */}
+      <Reveal kind="visual" className="mt-14 flex w-full flex-col items-center">
+        <div
+          id={`${id}-cards`}
+          className={`grid w-full gap-10 lg:grid-cols-3 lg:gap-6 ${single ? "[grid-template-areas:'card']" : ""}`}
+          onMouseLeave={() => setHeld(false)}
+        >
+          {prompts.map((p, i) => (
             <div
-              tabIndex={cycling && wide ? 0 : undefined}
-              className={`flex min-h-[230px] flex-col justify-between gap-8 rounded-tile border bg-tile p-6 text-left outline-offset-4 transition-[opacity,border-color] duration-300 ease-out ${
-                isOn(i) ? "border-hairline opacity-100" : "border-transparent opacity-55"
+              key={p.field}
+              className={`esp-prompt flex flex-col transition-opacity duration-300 ease-out ${
+                single ? `[grid-area:card] ${i === active ? "" : "pointer-events-none opacity-0"}` : ""
               }`}
+              data-on={isOn(i)}
+              aria-hidden={single && i !== active ? true : undefined}
+              onMouseEnter={() => cycling && pick(i)}
+              onFocus={() => cycling && pick(i)}
+              onBlur={() => setHeld(false)}
+              onClick={() => single && next()}
             >
-              <span className="flex items-center gap-2.5">
-                <span
-                  aria-hidden
-                  className={`inline-flex size-[26px] items-center justify-center rounded-full border text-xs transition-colors duration-300 ease-out ${
-                    isOn(i) ? "border-blue bg-blue text-white" : "border-muted text-muted-strong"
-                  }`}
-                >
-                  {p.field}
+              {/* The field's ring and name, and what it asks for written out beneath. */}
+              <div
+                tabIndex={cycling && wide ? 0 : undefined}
+                className={`flex min-h-[230px] flex-col justify-between gap-8 rounded-tile border bg-tile p-6 text-left outline-offset-4 transition-[opacity,border-color] duration-300 ease-out ${
+                  isOn(i) ? "border-hairline opacity-100" : "border-transparent opacity-55"
+                }`}
+              >
+                <span className="flex items-center gap-2.5">
+                  <span
+                    aria-hidden
+                    className={`inline-flex size-[26px] items-center justify-center rounded-full border text-xs transition-colors duration-300 ease-out ${
+                      isOn(i) ? "border-blue bg-blue text-white" : "border-muted text-muted-strong"
+                    }`}
+                  >
+                    {p.field}
+                  </span>
+                  <h3 className="text-[19px] tracking-[-0.02em]">{p.name}</h3>
                 </span>
-                <h3 className="text-[19px] tracking-[-0.02em]">{p.name}</h3>
-              </span>
-              <p aria-label={p.line} className="esp-type text-[20px] leading-[1.35] tracking-[-0.02em]">
-                {/* Keyed by the cycle, so the typing starts over each time this one comes round. */}
-                <span aria-hidden key={cycling && i === active ? `on-${active}` : "off"}>
-                  {[...p.line].map((char, c) => (
-                    <span key={c} style={{ animationDelay: `${c * typeMs}ms` }}>
-                      {char}
-                    </span>
-                  ))}
-                </span>
-              </p>
+                <p aria-label={p.line} className="esp-type text-[20px] leading-[1.35] tracking-[-0.02em]">
+                  {/* Keyed by the cycle, so the typing starts over each time this one comes round. */}
+                  <span aria-hidden key={cycling && i === active ? `on-${active}` : "off"}>
+                    {[...p.line].map((char, c) => (
+                      <span key={c} style={{ animationDelay: `${c * typeMs}ms` }}>
+                        {char}
+                      </span>
+                    ))}
+                  </span>
+                </p>
+              </div>
             </div>
-          </div>
-        ))}
-      </div>
-      {single ? (
-        <PageDots
-          className="mt-4"
-          count={prompts.length}
-          active={active}
-          label="The three prompts"
-          dotId={(i) => `${id}-dot-${i}`}
-          dotLabel={(i) => prompts[i].name}
-          controls={`${id}-cards`}
-          onSelect={setActive}
-          onKeyDown={onDotKeyDown}
-        />
-      ) : null}
+          ))}
+        </div>
+        {single ? (
+          <PageDots
+            className="mt-4"
+            count={prompts.length}
+            active={active}
+            label="The three prompts"
+            dotId={(i) => `${id}-dot-${i}`}
+            dotLabel={(i) => prompts[i].name}
+            controls={`${id}-cards`}
+            onSelect={setActive}
+            onKeyDown={onDotKeyDown}
+          />
+        ) : null}
+      </Reveal>
     </div>
   );
 }
