@@ -56,7 +56,7 @@ export const defaults = {
     turnEase: [0, 0, 1, 0.99] as Bezier,
     /** The flat phone first lies `fold` px above the viewport's bottom edge and at least `gap` px
      *  below the copy; where that's too little room it starts smaller, down to `minScale`. */
-    fold: 24,
+    fold: 20,
     gap: 48,
     minScale: 0.6,
   },
@@ -71,8 +71,11 @@ export const defaults = {
   },
   /** The page-wide reveal… */
   reveal,
-  /** …and a section's own, where it has one (null: it follows the page-wide reveal). */
-  revealBySection: {} as Partial<Record<SectionId, RevealSettings | null>>,
+  /** …and a section's own, where it has one (null or missing: it follows the page-wide reveal). The
+   *  hero's copy and phone step in further apart, as the page's opening. */
+  revealBySection: {
+    hero: { ...reveal, staggerMs: 165 },
+  } as Partial<Record<SectionId, RevealSettings | null>>,
   /** The hero's E·S·P rings walking through a deposit (esp-rings.tsx). */
   rings: { stepMs: 1500 },
   /** The problem section's week, stacking up and fading (fading-week.tsx). */

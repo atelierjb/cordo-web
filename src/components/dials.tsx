@@ -80,10 +80,12 @@ function fromReveal(v: RevealValues): RevealSettings {
   };
 }
 
-/** Every section with a reveal starts on the page-wide one; its own controls sit folded below. */
-const sectionReveal = () => ({
-  customReveal: false,
-  reveal: { _collapsed: true, ...revealControls(d.reveal) },
+/** A section's reveal controls: on its own reveal where tuning.ts gives it one, else on the page-wide
+ *  one, with its own controls folded below. */
+const hasOwnReveal = (id: SectionId) => Boolean(d.revealBySection[id]);
+const sectionReveal = (id: SectionId) => ({
+  customReveal: hasOwnReveal(id),
+  reveal: { _collapsed: true, ...revealControls(d.revealBySection[id] ?? d.reveal) },
 });
 
 const sectionsWithReveal: SectionId[] = ["hero", "problem", "prompts", "grow", "flipBack", "whatChanges", "why", "notA", "privacy"];
@@ -101,7 +103,7 @@ export function Dials() {
   const hero = useDialKitController(
     "Hero",
     {
-      ...sectionReveal(),
+      ...sectionReveal("hero"),
       phone: {
         length: range(d.heroScroll.overrun, 0.5, 4, 0.05),
         hold: range(d.heroScroll.hold, 0, 1, 0.01),
@@ -130,7 +132,7 @@ export function Dials() {
   const problem = useDialKitController(
     "The problem",
     {
-      ...sectionReveal(),
+      ...sectionReveal("problem"),
       headlineBlur: {
         fadeIn: range(d.blur.problem.durationMs, 100, 4000, 50),
         delay: range(d.blur.problem.headlineDelayMs, 0, 2000, 25),
@@ -149,7 +151,7 @@ export function Dials() {
   const prompts = useDialKitController(
     "Three short prompts",
     {
-      ...sectionReveal(),
+      ...sectionReveal("prompts"),
       prompts: {
         step: range(d.prompts.stepMs, 1500, 10000, 100),
         typePerChar: range(d.prompts.typeMs, 0, 60, 1),
@@ -162,7 +164,7 @@ export function Dials() {
   const grow = useDialKitController(
     "Watch it grow",
     {
-      ...sectionReveal(),
+      ...sectionReveal("grow"),
       balance: {
         tick: range(d.balance.tickMs, 300, 4000, 50),
         roll: easing(d.balance.rollMs, d.balance.rollEase),
@@ -175,7 +177,7 @@ export function Dials() {
   const flipBack = useDialKitController(
     "Flip back",
     {
-      ...sectionReveal(),
+      ...sectionReveal("flipBack"),
       stack: {
         spread: range(d.flipBackStack.spread, 0, 2, 0.05),
         depth: range(d.flipBackStack.depth, 0, 1, 0.05),
@@ -191,7 +193,7 @@ export function Dials() {
   const whatChanges = useDialKitController(
     "What changes",
     {
-      ...sectionReveal(),
+      ...sectionReveal("whatChanges"),
       cards: {
         stagger: range(d.whatChanges.staggerMs, 0, 1500, 25),
         before: {
@@ -218,7 +220,7 @@ export function Dials() {
   const why = useDialKitController(
     "Why it works",
     {
-      ...sectionReveal(),
+      ...sectionReveal("why"),
       stack: {
         spread: range(d.whyStack.spread, 0, 2, 0.05),
         depth: range(d.whyStack.depth, 0, 1, 0.05),
@@ -230,8 +232,8 @@ export function Dials() {
     section("why"),
   );
 
-  const notA = useDialKitController("Not a journal…", { ...sectionReveal(), replay: action }, section("notA"));
-  const privacy = useDialKitController("Yours alone", { ...sectionReveal(), replay: action }, section("privacy"));
+  const notA = useDialKitController("Not a journal…", { ...sectionReveal("notA"), replay: action }, section("notA"));
+  const privacy = useDialKitController("Yours alone", { ...sectionReveal("privacy"), replay: action }, section("privacy"));
 
   // ── Into the store ──────────────────────────────────────────────────────────────────────────────
 
@@ -384,14 +386,15 @@ function savedCustom(id: SectionId) {
  */
 function useSectionReveal(id: SectionId, panel: SectionPanel, pageWide: RevealValues) {
   const { customReveal, reveal } = panel.values;
-  const wasCustom = useRef(false);
-  /** DialKit restores saved values after the first render, so a saved "on" arrives looking like a
-   *  switch: the first one, when the save had it on, is that restore and keeps its own values. */
+  /** The first render has the config's defaults: the section's own default for the switch. */
+  const wasCustom = useRef(hasOwnReveal(id));
+  /** DialKit restores saved values after the first render, so a saved "on" over a default "off"
+   *  arrives looking like a switch: the first one is that restore and keeps its own values. */
   const restoring = useRef<boolean | null>(null);
   const setValues = panel.setValues as (values: unknown) => void;
 
   useEffect(() => {
-    restoring.current ??= savedCustom(id);
+    restoring.current ??= savedCustom(id) && !hasOwnReveal(id);
     const turnedOn = customReveal && !wasCustom.current;
     wasCustom.current = customReveal;
     if (turnedOn && restoring.current) {
