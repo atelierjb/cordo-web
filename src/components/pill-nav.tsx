@@ -1,0 +1,271 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { AnimatedMark } from "./animated-mark";
+import { onIntro, prefersReducedMotion } from "./intro";
+import { brand } from "@/content/site";
+
+// The nav, after React Bits' PillNav (split layout, plain items, glide hover, pill indicator, small),
+// in Cordo's colours: it floats at the top of the page, fixed, centred — the logo in a round glass
+// button, the links in a glass bar beside it. One light pill glides to the link under the pointer
+// (a spring whose leading edge runs ahead and trailing edge catches up, settling with a little
+// bounce), and otherwise rests on the section in view (on the landing page), the label on it in ink.
+// The logo plays the app's assembling mark when hovered (animated-mark.tsx). It comes in at the
+// intro moment (intro.ts): the logo pops, the bar unrolls, the links slide in. Below md only the
+// logo shows, and on the landing page nothing (the sections are a scroll away). Reduce Motion: the
+// pill jumps rather than glides, and there's no intro.
+
+const sections = [
+  { id: "how-it-works", label: "How it works" },
+  { id: "what-you-get", label: "What you get" },
+  { id: "why-it-works", label: "Why it works" },
+];
+
+/** How much the pill overshoots as it settles (0–1), and how far it stretches ahead (0–1). */
+const bounce = 0.3;
+const stretch = 0.5;
+const easeOut = "cubic-bezier(0.22, 1, 0.36, 1)";
+
+export function PillNav({ home }: { home: boolean }) {
+  const nav = useRef<HTMLElement>(null);
+  const logo = useRef<HTMLAnchorElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const pill = useRef<HTMLSpanElement>(null);
+  const ink = useRef<HTMLDivElement>(null);
+  const slots = useRef<(HTMLLIElement | null)[]>([]);
+  /** The section in view (landing page only); -1 for none. */
+  const [inView, setInView] = useState(-1);
+  const active = home ? inView : -1;
+  /** What the pill goes to: the hovered (or keyboard-focused) link, else the current section. */
+  const target = useRef({ hover: -1, active: -1 });
+  const wake = useRef(() => {});
+
+  useEffect(() => {
+    target.current.active = active;
+    wake.current();
+  }, [active]);
+
+  // The section in view: the one crossing the middle of the viewport.
+  useEffect(() => {
+    if (!home) return;
+    const crossing = new Map<string, boolean>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) crossing.set(entry.target.id, entry.isIntersecting);
+        setInView(sections.findIndex(({ id }) => crossing.get(id)));
+      },
+      { rootMargin: "-50% 0px -50% 0px" },
+    );
+    for (const { id } of sections) {
+      const section = document.getElementById(id);
+      if (section) observer.observe(section);
+    }
+    return () => observer.disconnect();
+  }, [home]);
+
+  // The pill: two springs, its left and right edges, run every frame while they move.
+  useEffect(() => {
+    const trackEl = track.current;
+    const pillEl = pill.current;
+    const inkEl = ink.current;
+    if (!trackEl || !pillEl || !inkEl) return;
+    const reduce = prefersReducedMotion();
+    const state = { x0: 0, x1: 0, v0: 0, v1: 0, alpha: 0 };
+    let rects: { left: number; width: number }[] = [];
+    let width = 0;
+    let frame = 0;
+    let last = 0;
+
+    const measure = () => {
+      width = trackEl.offsetWidth;
+      rects = slots.current.map((slot) => ({ left: slot?.offsetLeft ?? 0, width: slot?.offsetWidth ?? 0 }));
+    };
+
+    const render = () => {
+      const w = Math.max(0, state.x1 - state.x0);
+      pillEl.style.width = `${w}px`;
+      pillEl.style.transform = `translate3d(${state.x0}px, 0, 0)`;
+      pillEl.style.opacity = `${state.alpha}`;
+      inkEl.style.clipPath = `inset(0 ${width - state.x1}px 0 ${state.x0}px round 999px)`;
+      inkEl.style.opacity = `${state.alpha}`;
+    };
+
+    const tick = (now: number) => {
+      frame = 0;
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+      last = now;
+      const { hover, active: current } = target.current;
+      const to = rects[hover >= 0 ? hover : current];
+      let busy = false;
+      if (to && (hover >= 0 || current >= 0)) {
+        const t0 = to.left;
+        const t1 = to.left + to.width;
+        // Coming in from nothing: start where it's going, a touch small.
+        if (state.alpha < 0.02) Object.assign(state, { x0: t0, x1: t1, v0: 0, v1: 0 });
+        if (reduce) {
+          Object.assign(state, { x0: t0, x1: t1, v0: 0, v1: 0 });
+        } else {
+          // The leading edge is stiffer than the trailing one, so the pill stretches as it goes.
+          const base = 520;
+          const zeta = 1 - 0.55 * bounce;
+          const direction = Math.sign((t0 + t1) / 2 - (state.x0 + state.x1) / 2);
+          const lead = base * (1 + 0.9 * stretch);
+          const trail = base * (1 - 0.5 * stretch);
+          const k0 = direction < 0 ? lead : direction > 0 ? trail : base;
+          const k1 = direction > 0 ? lead : direction < 0 ? trail : base;
+          const steps = Math.ceil(dt / (1 / 240));
+          const h = dt / steps;
+          for (let i = 0; i < steps; i++) {
+            state.v0 += (-k0 * (state.x0 - t0) - 2 * zeta * Math.sqrt(k0) * state.v0) * h;
+            state.x0 += state.v0 * h;
+            state.v1 += (-k1 * (state.x1 - t1) - 2 * zeta * Math.sqrt(k1) * state.v1) * h;
+            state.x1 += state.v1 * h;
+          }
+        }
+        state.alpha += (1 - state.alpha) * (reduce ? 1 : 1 - Math.exp(-dt / 0.06));
+        busy =
+          Math.abs(state.x0 - t0) > 0.05 ||
+          Math.abs(state.x1 - t1) > 0.05 ||
+          Math.abs(state.v0) > 0.5 ||
+          Math.abs(state.v1) > 0.5 ||
+          state.alpha < 0.999;
+      } else {
+        state.alpha += (0 - state.alpha) * (reduce ? 1 : 1 - Math.exp(-dt / 0.07));
+        if (state.alpha > 0.002) busy = true;
+        else state.alpha = 0;
+      }
+      render();
+      if (busy) frame = requestAnimationFrame(tick);
+    };
+
+    wake.current = () => {
+      if (frame) return;
+      last = 0;
+      frame = requestAnimationFrame(tick);
+    };
+
+    measure();
+    render();
+    wake.current();
+    const resize = new ResizeObserver(() => {
+      measure();
+      wake.current();
+    });
+    resize.observe(trackEl);
+    document.fonts?.ready.then(() => {
+      measure();
+      wake.current();
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      resize.disconnect();
+      wake.current = () => {};
+    };
+  }, []);
+
+  // The intro: the logo pops in, the bar unrolls from behind it, the links slide in.
+  useEffect(() => {
+    const el = nav.current;
+    if (!el) return;
+    return onIntro(() => {
+      el.dataset.shown = "";
+      if (prefersReducedMotion()) return;
+      logo.current?.animate(
+        [
+          { opacity: 0, transform: "scale(0.6)" },
+          { opacity: 1, transform: "scale(1)" },
+        ],
+        { duration: 700, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)", fill: "backwards" },
+      );
+      const barEl = bar.current;
+      if (!barEl || !barEl.offsetWidth) return;
+      const w = barEl.offsetWidth;
+      const h = barEl.offsetHeight;
+      barEl.animate(
+        [
+          { clipPath: `inset(0px ${Math.max(0, w - h)}px 0px 0px round ${h / 2}px)` },
+          { clipPath: `inset(0px 0px 0px 0px round ${h / 2}px)` },
+        ],
+        { duration: 760, delay: 90, easing: easeOut, fill: "backwards" },
+      );
+      slots.current.forEach((slot, i) =>
+        slot?.animate(
+          [
+            { opacity: 0, transform: "translateX(-10px)" },
+            { opacity: 1, transform: "translateX(0)" },
+          ],
+          { duration: 560, delay: 200 + i * 50, easing: easeOut, fill: "backwards" },
+        ),
+      );
+    });
+  }, []);
+
+  const point = (index: number) => {
+    target.current.hover = index;
+    wake.current();
+  };
+
+  return (
+    <nav
+      ref={nav}
+      aria-label="Main"
+      className={`pill-nav fixed left-1/2 top-4 z-50 flex -translate-x-1/2 items-center gap-1.5 text-[13px] leading-none ${
+        home ? "max-md:hidden" : ""
+      }`}
+    >
+      {/* The logo: home, and the assembling mark on hover. */}
+      <Link
+        ref={logo}
+        href="/"
+        aria-label={`${brand}, home`}
+        data-replay-on-hover
+        className="pill-nav-glass grid size-9 shrink-0 place-items-center rounded-full text-[#ecece8]"
+      >
+        <AnimatedMark className="w-[18px]" />
+      </Link>
+
+      <div ref={bar} className="pill-nav-glass h-9 rounded-full p-[3px] max-md:hidden">
+        <div ref={track} className="relative h-full" onPointerLeave={() => point(-1)}>
+          <ul className="flex h-full gap-0.5">
+            {sections.map(({ id, label }, i) => (
+              <li
+                key={id}
+                ref={(el) => {
+                  slots.current[i] = el;
+                }}
+                className="flex"
+                onPointerEnter={(event) => event.pointerType !== "touch" && point(i)}
+                onFocus={(event) => event.target.matches(":focus-visible") && point(i)}
+                onBlur={() => point(-1)}
+              >
+                <Link
+                  href={`/#${id}`}
+                  aria-current={i === active ? "location" : undefined}
+                  className="flex h-full items-center rounded-full px-3 tracking-[-0.005em] whitespace-nowrap text-[#ecece8a3] outline-none transition-colors duration-200 hover:text-[#ecece8] focus-visible:ring-2 focus-visible:ring-[#ecece88c]"
+                >
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {/* The pill, and the labels again in ink, clipped to it, so the words on it read dark. */}
+          <span ref={pill} aria-hidden className="pill-nav-pill pointer-events-none absolute inset-y-0 left-0 rounded-full opacity-0" />
+          <div
+            ref={ink}
+            aria-hidden
+            className="pointer-events-none absolute inset-0 flex gap-0.5 text-ink opacity-0"
+            style={{ clipPath: "inset(0 100% 0 0)" }}
+          >
+            {sections.map(({ id, label }) => (
+              <span key={id} className="flex h-full items-center px-3 tracking-[-0.005em] whitespace-nowrap">
+                {label}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+    </nav>
+  );
+}

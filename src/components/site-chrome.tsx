@@ -3,50 +3,22 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatedMark } from "./animated-mark";
-import { Mark } from "./mark";
+import { PillNav } from "./pill-nav";
 import { NotifyMe } from "./notify-me";
 import { Reveal } from "./reveal";
 import { Container } from "./ui";
 import { brand } from "@/content/site";
 
-const sections = [
-  { href: "/#how-it-works", label: "How it works" },
-  { href: "/#why-it-works", label: "Why it works" },
-  { href: "/#privacy", label: "Privacy" },
-];
-
 /**
- * The nav: a plain bar at the top of the page that scrolls away with it — the mark and name on the
- * left, the sections on the right (a "Start your free trial" button joins them once the app is on
- * the App Store), a hairline along its bottom (the content's
- * width, matching the footer's). On the landing page it sits on the hero's night ground, so it takes
- * the dark tokens there; the legal pages keep the light ones.
- * On a phone the landing page has no nav at all (its sections are a scroll away); the legal pages
- * keep it, without the section links, as the way back home. Its line (and the footer's) is a 0.75px
- * inset shadow rather than a border: browsers round a border down to whole device pixels (0.75px
- * draws as 0.5px at 2×).
+ * The top of every page: the floating nav (pill-nav.tsx), fixed, over a spacer as tall as the old
+ * bar (72px) so the content below starts where it did. On the landing page there's no nav on a
+ * phone, so no spacer there either.
  */
 export function SiteNav() {
-  const onNight = usePathname() === "/";
+  const home = usePathname() === "/";
   return (
-    <header className={onNight ? "theme-dark max-md:hidden" : undefined}>
-      <Container>
-        <div className="flex h-[72px] items-center justify-between gap-6 shadow-[inset_0_-0.75px_0_var(--color-ink)]">
-          <Link href="/" className="flex items-center gap-2.5">
-            <Mark className="h-[21.4px] w-[22.2px]" />
-            <span className="text-[14px] tracking-[-0.01em]">{brand}</span>
-          </Link>
-          <nav aria-label="Main" className="flex items-center gap-8 text-[14px]">
-            <span className="hidden items-center gap-8 md:flex">
-              {sections.map(({ href, label }) => (
-                <Link key={href} href={href} className="transition-opacity hover:opacity-70">
-                  {label}
-                </Link>
-              ))}
-            </span>
-          </nav>
-        </div>
-      </Container>
+    <header className={`h-[72px] ${home ? "max-md:h-0" : ""}`}>
+      <PillNav home={home} />
     </header>
   );
 }

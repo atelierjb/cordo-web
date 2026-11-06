@@ -161,8 +161,9 @@ export function AnimatedMark({ className = "", title }: { className?: string; ti
   return (
     <span
       ref={ref}
-      role="img"
+      role={title ? "img" : undefined}
       aria-label={title}
+      aria-hidden={title ? undefined : true}
       className={`relative inline-block ${className}`}
       style={{ aspectRatio: `${box.width} / ${box.height}` }}
     >
