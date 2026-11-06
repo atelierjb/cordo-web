@@ -68,8 +68,8 @@ export function NotifyMe({ align = "center" }: { align?: "center" | "start" }) {
       >
         <span>Launching soon</span>
         {/* The bell in a pill, saying what the press does. */}
-        <span className="flex items-center gap-1.5 rounded-full border border-ink/25 px-3 py-1.5 text-[14px] transition-colors duration-150 ease-out group-hover:bg-ink/10">
-          <Bell aria-hidden className="size-[15px]" strokeWidth={1.75} />
+        <span className="flex items-center gap-1.5 rounded-tile bg-ink/10 px-2.5 py-1.5 text-[13px] transition-colors duration-150 ease-out group-hover:bg-ink/16">
+          <Bell aria-hidden className="size-[14px]" strokeWidth={1.75} />
           Notify me
         </span>
       </button>

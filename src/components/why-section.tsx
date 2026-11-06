@@ -177,8 +177,8 @@ function StackedCard({
           night ? "text-white opacity-[0.06]" : "text-ink opacity-[0.12]"
         }`}
       />
-      <div className="relative flex items-center justify-between gap-4 text-sm">
-        <span className="rounded-tile bg-white/15 px-2.5 py-1.5">{card.tag}</span>
+      <div className="relative flex items-center justify-between gap-4 text-sm max-sm:text-xs">
+        <span className="rounded-tile bg-white/15 px-2.5 py-1.5 max-sm:px-2 max-sm:py-1">{card.tag}</span>
         <span className="text-white/70">
           {String(index + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
         </span>
