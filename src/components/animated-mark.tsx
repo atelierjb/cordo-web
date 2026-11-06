@@ -91,6 +91,8 @@ export function AnimatedMark({ className = "", title }: { className?: string; ti
     const height = slot.clientHeight;
     const pixelWidth = Math.round(width * (1 + 2 * bleed) * density);
     const pixelHeight = Math.round(height * (1 + 2 * bleed) * density);
+    // Hidden (the nav's mark on a phone): nothing to draw on until it has a size.
+    if (!pixelWidth || !pixelHeight) return;
     if (el.width !== pixelWidth || el.height !== pixelHeight) {
       el.width = pixelWidth;
       el.height = pixelHeight;
