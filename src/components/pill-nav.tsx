@@ -223,7 +223,10 @@ export function PillNav({ home }: { home: boolean }) {
         data-replay-on-hover
         className="pill-nav-glass grid size-9 shrink-0 place-items-center rounded-full text-[#ecece8]"
       >
-        <AnimatedMark className="w-[18px]" />
+        {/* Optically centred: its box is centred, but its weight sits low and right in a circle (the
+            big shape fills the top right), so it's nudged up and left — between where its smallest
+            enclosing circle and its centre of mass would put it. */}
+        <AnimatedMark className="w-[18px] -translate-x-[2%] -translate-y-[7%]" />
       </Link>
 
       <div ref={bar} className="pill-nav-glass h-9 rounded-full p-[3px] max-md:hidden">

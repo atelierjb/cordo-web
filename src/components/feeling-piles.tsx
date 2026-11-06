@@ -38,7 +38,24 @@ const kept = fade.length;
 /** How far a square falls from as it lands. */
 const drop = 28;
 
-const diamond = `${w / 2},${edge} ${w - edge},${h / 2} ${w / 2},${h - edge} ${edge},${h / 2}`;
+/** The square's outline: the diamond with its corners softly rounded — each corner a curve that
+ *  starts `round` (a share of the edge) back along both its sides. */
+const round = 0.09;
+const diamond = (() => {
+  const corners = [
+    [w / 2, edge],
+    [w - edge, h / 2],
+    [w / 2, h - edge],
+    [edge, h / 2],
+  ];
+  const toward = (from: number[], to: number[]) => [from[0] + (to[0] - from[0]) * round, from[1] + (to[1] - from[1]) * round];
+  const parts = corners.map((corner, i) => {
+    const before = toward(corner, corners[(i + 3) % 4]);
+    const after = toward(corner, corners[(i + 1) % 4]);
+    return `${i ? "L" : "M"} ${before.join(" ")} Q ${corner.join(" ")} ${after.join(" ")}`;
+  });
+  return `${parts.join(" ")} Z`;
+})();
 
 function Square({ tone, style }: { tone: "proof" | "feeling"; style: CSSProperties }) {
   return (
@@ -48,8 +65,8 @@ function Square({ tone, style }: { tone: "proof" | "feeling"; style: CSSProperti
       className="feeling-square absolute left-0 top-0 overflow-visible"
       style={{ width: w, height: h, ...style }}
     >
-      <polygon
-        points={diamond}
+      <path
+        d={diamond}
         className={`fill-tile ${tone === "proof" ? "stroke-blue" : "stroke-muted-strong"}`}
         strokeWidth={1.25}
         strokeLinejoin="round"

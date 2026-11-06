@@ -3,7 +3,7 @@ import localFont from "next/font/local";
 import { LoadingScreen } from "@/components/loading-screen";
 import { MesurerMount } from "@/components/mesurer-mount";
 import { SiteFooter, SiteNav } from "@/components/site-chrome";
-import { appStoreId, loaderSeenKey, storeName } from "@/content/site";
+import { appStoreId, brand, loaderSeenKey, storeName } from "@/content/site";
 import "./globals.css";
 
 // Untitled Sans Regular from Klim (web licence, order [removed]) — the app's only face. One weight,
@@ -21,10 +21,10 @@ const description =
   "A daily confidence practice. Bank what you did across Effort, Success and Progress, watch your balance grow, and flip back through the proof on a doubting day.";
 
 export const metadata: Metadata = {
-  title: { default: `${storeName} — A daily confidence practice`, template: `%s · ${storeName}` },
+  title: { default: `${brand} — A daily confidence practice`, template: `%s · ${brand}` },
   description,
   applicationName: storeName,
-  openGraph: { title: `${storeName} — A daily confidence practice`, description, type: "website" },
+  openGraph: { title: `${brand} — A daily confidence practice`, description, type: "website" },
   // Shows the App Store banner in Safari on iPhone.
   other: { "apple-itunes-app": `app-id=${appStoreId}` },
 };

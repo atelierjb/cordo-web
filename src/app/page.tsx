@@ -158,7 +158,7 @@ export default function Home() {
         </Container>
       </DialSection>
 
-      {/* What you get — one bento: fleeting feeling to proof, all your deposits, yours alone (the
+      {/* What you get — one bento: all your deposits, fleeting feeling to proof, yours alone (the
           privacy promises), the focus areas, and the balance. */}
       <DialSection dial="bento" id="what-you-get">
         <Container className="flex flex-col items-center py-24 text-center lg:py-[120px]">
@@ -173,21 +173,30 @@ export default function Home() {
               </>
             }
           />
-          {/* Fleeting feeling, all your deposits and the privacy promises; then the focus areas and the
+          {/* All your deposits, fleeting feeling and the privacy promises; then the focus areas and the
               balance. Three columns from lg, two from sm (the balance across both),
               one on a phone, in the same order. Every tile's title is the same size (text-card). */}
           <div className="mt-8 grid w-full gap-2 text-left sm:mt-12 sm:grid-cols-2 lg:grid-cols-3">
-            {/* From a fleeting feeling: the feelings that bury each other beside the proof that stays. */}
+            {/* All your deposits: a month of the app's calendar. */}
             <Reveal kind="visual">
-              <Tile portrait title={<>From a fleeting feeling <TitleBreak />to a record of proof.</>}>
-                <FeelingPiles />
+              <Tile portrait title={<>All your deposits, <TitleBreak />safe in one place.</>}>
+                <DepositCalendar />
               </Tile>
             </Reveal>
 
-            {/* All your deposits: a month of the app's calendar. */}
+            {/* From a fleeting feeling: the feelings that bury each other beside the proof that stays. */}
             <Reveal kind="visual" order={1}>
-              <Tile portrait title={<>All your deposits, <TitleBreak />safe in one place.</>}>
-                <DepositCalendar />
+              {/* The fleeting feeling blurs away towards its end, as it does in the problem headline. */}
+              <Tile
+                portrait
+                title={
+                  <>
+                    <BlurredLine scale={1.2}>From a fleeting feeling</BlurredLine> <TitleBreak />
+                    to a record of proof.
+                  </>
+                }
+              >
+                <FeelingPiles />
               </Tile>
             </Reveal>
 
@@ -222,7 +231,11 @@ export default function Home() {
             <Reveal kind="visual" order={1} className="sm:col-span-2">
               <div className="@container relative flex h-full min-h-[300px] flex-col justify-between gap-10 overflow-hidden rounded-tile bg-blue p-7 text-white sm:p-8">
                 <Mark className="pointer-events-none absolute -top-[6cqw] left-0 w-[41cqw] text-white opacity-[0.06]" />
-                <h3 className={`relative text-trim ${bentoTitle}`}>A balance that keeps growing.</h3>
+                <h3 className={`relative text-trim ${bentoTitle}`}>
+                  A balance that keeps growing.
+                  <br />
+                  Nothing takes from it.
+                </h3>
                 {/* Its ink on the padding, not its line box: digits sit on the baseline, 0.113em above the
                     box's bottom, and overhang their columns about 0.03em on the right. */}
                 <TickingBalance
