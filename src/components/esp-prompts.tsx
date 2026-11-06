@@ -234,7 +234,7 @@ export function EspPrompts() {
                   >
                     {p.field}
                   </span>
-                  <h3 className="text-[16px] tracking-[-0.02em] sm:text-[19px]">{p.name}</h3>
+                  <h3 className="text-[14px] tracking-[-0.02em] sm:text-[16px]">{p.name}</h3>
                 </span>
                 <p aria-label={p.line} className="esp-type text-[17px] leading-[1.35] tracking-[-0.02em] sm:text-[20px]">
                   {/* Keyed by the cycle, so the typing starts over each time this one comes round. */}

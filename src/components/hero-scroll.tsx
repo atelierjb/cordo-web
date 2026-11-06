@@ -9,7 +9,8 @@ import { SectionContext, useTuningRef } from "./tuning";
 
 // The hero phone, scrubbed by the scroll: 120 frames (the render's 2160² frames cropped to where the
 // phone goes across them all, scaled to 960 × 1501 and encoded as transparent WebP) of the phone
-// rising from lying flat, almost edge-on, to standing up and facing you. The hero is a scroll track whose stage sticks to the viewport: the copy scrolls away
+// rising from lying flat (tilted up a touch: the first 18 are skipped, `firstFrame`) to standing up and
+// facing you. The hero is a scroll track whose stage sticks to the viewport: the copy scrolls away
 // as usual while the phone lifts from under it to the middle and turns to face you. The track is
 // measured from the copy: the last frame lands at 1.65× the scroll it takes the copy to leave the
 // top of the viewport (so the phone is still turning just after the CTA goes), and then the stage
@@ -17,14 +18,17 @@ import { SectionContext, useTuningRef } from "./tuning";
 // it in reverse — it follows the scroll position, not a clock. Reduce Motion and no JavaScript get the copy
 // above the standing phone as a plain image (globals.css, .hero-scroll).
 
-const frameCount = 120;
-const frameSrc = (index: number) => `/hero/swivel/${String(index).padStart(3, "0")}.webp`;
+/** The render's first frames are skipped, so the phone starts already tilted up a little, not edge-on. */
+const firstFrame = 18;
+/** Frames played: the render's 120, less those skipped. Index 0 is the render's `firstFrame`. */
+const frameCount = 120 - firstFrame;
+const frameSrc = (index: number) => `/hero/swivel/${String(index + firstFrame).padStart(3, "0")}.webp`;
 /** The standing phone: the last frame, and the still for Reduce Motion and no JavaScript. */
 const still = frameSrc(frameCount - 1);
 /** Where the flat phone of the first frame starts, as a share of the frame's height. */
-const flatTop = 0.392;
+const flatTop = 0.365;
 /** …and where it ends. */
-const flatBottom = 0.547;
+const flatBottom = 0.59;
 /** Where the standing phone of the last frame ends. */
 const standBottom = 0.991;
 // How long the turn runs, the hold after it, the rise and its curve, the pacing of the frames and
