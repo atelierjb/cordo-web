@@ -365,15 +365,14 @@ html.js:not(.loader-seen) {
   }
 }
 
-/* The fleeting-feeling piles (feeling-piles.tsx): each square moves to its place, fades and blurs
-   on a transition — only while a run is live, so the first paint and a replay's reset jump straight
+/* The fleeting-feeling piles (feeling-piles.tsx): each square moves to its place and fades on a
+   transition (its blur is in the SVG, and steps) — only while a run is live, so the first paint and a replay's reset jump straight
    back to empty instead of animating it, and only with motion. */
 @media (prefers-reduced-motion: no-preference) {
   .feeling-piles[data-live="true"] .feeling-square {
     transition:
       translate var(--drop-ms) cubic-bezier(0.23, 1, 0.32, 1),
-      opacity var(--drop-ms) ease-out,
-      filter var(--drop-ms) ease-out;
+      opacity var(--drop-ms) ease-out;
   }
 }
 

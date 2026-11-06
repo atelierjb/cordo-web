@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useId, useState, type CSSProperties } from "react";
 import { useTuning } from "./tuning";
 import { usePlayback } from "./use-moving";
 
@@ -20,8 +20,7 @@ const h = w / 2;
 const step = 14;
 /** Room for half the outline at the edges, so the piles are trimmed to their ink. */
 const edge = 1;
-/** Room around each square's drawing for its blur: a blur that ran past the edge of its box came
- *  out as a coloured line in Safari. The box grows by this on every side, the square stays put. */
+/** Room around each square's drawing for its blur to spread into, inside its own box. */
 const room = 6;
 /** Deposits in the proof pile when it's done. */
 const deposits = 16;
@@ -60,7 +59,15 @@ const diamond = (() => {
   return `${parts.join(" ")} Z`;
 })();
 
-function Square({ tone, style }: { tone: "proof" | "feeling"; style: CSSProperties }) {
+/**
+ * One square. Its blur (px) is drawn in the SVG itself (feGaussianBlur), not a CSS filter: iOS Safari
+ * painted a CSS-filtered square that was moving and fading as its own layer, and left a magenta line
+ * along its edge. The blur steps to each new strength as a square lands (it can't transition); the
+ * move and the fade still glide.
+ */
+function Square({ tone, blur = 0, style }: { tone: "proof" | "feeling"; blur?: number; style: CSSProperties }) {
+  /** Safe as-is in a url(#…) reference. */
+  const id = `blur${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   return (
     <svg
       viewBox={`${-room} ${-room} ${w + 2 * room} ${h + 2 * room}`}
@@ -68,8 +75,16 @@ function Square({ tone, style }: { tone: "proof" | "feeling"; style: CSSProperti
       className="feeling-square absolute overflow-visible"
       style={{ left: -room, top: -room, width: w + 2 * room, height: h + 2 * room, ...style }}
     >
+      {blur > 0 ? (
+        <defs>
+          <filter id={id} x="-10%" y="-20%" width="120%" height="140%">
+            <feGaussianBlur stdDeviation={blur} />
+          </filter>
+        </defs>
+      ) : null}
       <path
         d={diamond}
+        filter={blur > 0 ? `url(#${id})` : undefined}
         className={`fill-tile ${tone === "proof" ? "stroke-blue" : "stroke-muted-strong"}`}
         strokeWidth={1.25}
         strokeLinejoin="round"
@@ -140,10 +155,10 @@ export function FeelingPiles({ className = "" }: { className?: string }) {
             <Square
               key={k}
               tone="feeling"
+              blur={gone ? 2 : look.blur * fading}
               style={{
                 translate: `0 ${waiting ? top - drop : gone ? kept * step : top}px`,
                 opacity: waiting || gone ? 0 : 1 - (1 - look.opacity) * fading,
-                filter: `blur(${gone ? 2 : look.blur * fading}px)`,
               }}
             />
           );
