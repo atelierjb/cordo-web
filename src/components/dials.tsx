@@ -18,7 +18,7 @@ import {
 // reveal" switch that gives the section its own reveal instead of the page-wide one. Everything
 // starts folded — every section, and every folder inside one — and stays as you leave it. (A curve's
 // own editor always opens with its folder: DialKit has no setting for that.) Tweaks persist in this
-// browser across reloads; "Copy parameters" gives the values to paste back into tuning.ts.
+// browser across reloads, until a default in tuning.ts changes (`fingerprint`); "Copy parameters" gives the values to paste back into tuning.ts.
 
 type Bezier = [number, number, number, number];
 type Range = [number, number, number, number];
@@ -90,7 +90,34 @@ const sectionReveal = (id: SectionId) => ({
 
 const sectionsWithReveal: SectionId[] = ["hero", "problem", "prompts", "bento", "flipBack", "why"];
 
-const panel = (id: string, onAction?: () => void) => ({ id: `cordo-${id}`, persist: true, defaultCollapsed: true, onAction });
+/**
+ * A short fingerprint of every default in tuning.ts. It's part of each panel's id, so the panels'
+ * saved values (DialKit keeps all of them, untouched defaults too) only last until a default changes
+ * in code — then every panel starts from the new defaults instead of the ones saved before.
+ */
+const fingerprint = (() => {
+  let hash = 0;
+  for (const char of JSON.stringify(d)) hash = (Math.imul(hash, 31) + char.charCodeAt(0)) | 0;
+  return (hash >>> 0).toString(36);
+})();
+
+// Saved panels from earlier defaults are dead weight: clear them out of this browser.
+if (typeof window !== "undefined") {
+  try {
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith("dialkit:cordo-") && !key.endsWith(`-${fingerprint}`)) localStorage.removeItem(key);
+    }
+  } catch {
+    // Storage blocked: nothing saved to clear.
+  }
+}
+
+const panel = (id: string, onAction?: () => void) => ({
+  id: `cordo-${id}-${fingerprint}`,
+  persist: true,
+  defaultCollapsed: true,
+  onAction,
+});
 const section = (id: SectionId) => panel(`section-${id}`, () => replay(id));
 
 export function Dials() {
@@ -169,10 +196,20 @@ export function Dials() {
     "What you get",
     {
       ...sectionReveal("bento"),
-      noStreaks: {
+      piles: {
         _collapsed: true,
-        step: range(d.stackUp.stepMs, 100, 1500, 25),
-        drop: range(d.stackUp.dropMs, 100, 1500, 25),
+        step: range(d.piles.stepMs, 100, 1500, 25),
+        drop: range(d.piles.dropMs, 100, 1500, 25),
+      },
+      split: {
+        _collapsed: true,
+        hold: range(d.split.holdMs, 0, 2000, 25),
+        rise: range(d.split.riseMs, 100, 3000, 25),
+        stagger: range(d.split.staggerMs, 0, 500, 5),
+      },
+      calendar: {
+        _collapsed: true,
+        day: range(d.calendar.dayMs, 30, 800, 10),
       },
       balance: {
         _collapsed: true,
@@ -214,6 +251,14 @@ export function Dials() {
         _collapsed: true,
         scaleStep: range(d.whyCards.scaleStep, 0, 0.1, 0.005),
         peek: range(d.whyCards.peek, 0, 48, 1),
+      },
+      night: {
+        _collapsed: true,
+        start: range(d.night.start, 1, 4.5, 0.05),
+        end: range(d.night.end, 1, 4.5, 0.05),
+        curve: curve(d.night.ease),
+        typeAt: range(d.night.typeAt, 0, 1, 0.01),
+        typeSpan: range(d.night.typeSpan, 0.01, 1, 0.01),
       },
       replay: action,
     },
@@ -263,7 +308,9 @@ export function Dials() {
 
   const bt = bento.values;
   useEffect(() => {
-    setTuning("stackUp", { stepMs: bt.noStreaks.step, dropMs: bt.noStreaks.drop });
+    setTuning("piles", { stepMs: bt.piles.step, dropMs: bt.piles.drop });
+    setTuning("split", { holdMs: bt.split.hold, riseMs: bt.split.rise, staggerMs: bt.split.stagger });
+    setTuning("calendar", { dayMs: bt.calendar.day });
     const roll = toCss(bt.balance.roll, d.balance.rollEase);
     const spin = toCss(bt.balance.spin.motion, d.balance.spinEase);
     setTuning("balance", {
@@ -301,6 +348,17 @@ export function Dials() {
   useEffect(
     () =>
       setTuning("whyCards", { scaleStep: wy.cards.scaleStep, peek: wy.cards.peek }),
+    [wy],
+  );
+  useEffect(
+    () =>
+      setTuning("night", {
+        start: wy.night.start,
+        end: wy.night.end,
+        ease: toCss(wy.night.curve, d.night.ease).ease,
+        typeAt: wy.night.typeAt,
+        typeSpan: wy.night.typeSpan,
+      }),
     [wy],
   );
 

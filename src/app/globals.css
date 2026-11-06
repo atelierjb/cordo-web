@@ -113,6 +113,20 @@
   color: var(--color-ink);
 }
 
+/* Type over the ground's turn to night at the bottom of the landing page (Why it works): the ink and
+   muted tokens switch from their light values to the night ones while the ground is mid-grey
+   (by default --page-dark 0.45 → 0.55: --night-type-at and --night-type-span, hero-backdrop.tsx,
+   tuning.ts › night). Mixed at the ground's own pace they'd match it halfway and vanish; switched
+   quickly in the middle, either reads on the grey. */
+.night-fade {
+  --night-type: calc(
+    clamp(0, (var(--page-dark, 0) - var(--night-type-at, 0.45)) / var(--night-type-span, 0.1), 1) * 100%
+  );
+  --color-ink: color-mix(in oklab, #ecece8 var(--night-type), #161a22);
+  --color-muted-strong: color-mix(in oklab, #ecece899 var(--night-type), #161a2294);
+  color: var(--color-ink);
+}
+
 /* The hero on the landing page is a night band. Without JavaScript it's a solid one; with it, the
    page's ground itself is night at the top (set before paint by layout.tsx's head script on "/",
    then driven by hero-backdrop.tsx) and the hero is see-through, so the fade into the problem
@@ -295,37 +309,41 @@ html.js:not(.loader-seen) {
   }
 }
 
-/* No streaks' stack (stack-up.tsx): once it's in view, each slab drops on at its day (--at), and a
-   missed day's dashed outline shows and fades where the next slab would go. Until then the slabs wait
-   out of sight — only with JavaScript and motion; otherwise the finished stack shows. The outlines
-   are only ever seen mid-animation. */
-.stack-up .ghost {
-  opacity: 0;
-}
+/* The bento's pictures that play when they're first seen (feeling-piles.tsx, split-bands.tsx,
+   deposit-calendar.tsx) are rendered at their end, for Reduce Motion and no JavaScript. Where they'll
+   play, the page's first paint shows their start instead — empty piles, equal strips at the bottom,
+   a quiet month — until the script takes over (data-ready), so nothing shows finished and then
+   jumps back. */
 @media (prefers-reduced-motion: no-preference) {
-  html.js .stack-up[data-started="false"] .slab {
+  html.js .feeling-piles:not([data-ready="true"]) .feeling-square {
     opacity: 0;
   }
-  html.js .stack-up[data-started="true"] .slab {
-    animation: slab-drop var(--drop-ms) cubic-bezier(0.23, 1, 0.32, 1) var(--at) both;
+  html.js .split-bands:not([data-ready="true"]) > div {
+    height: 28px !important;
+    flex-grow: 0 !important;
   }
-  html.js .stack-up[data-started="true"] .ghost {
-    animation: ghost-blink calc(var(--step-ms) * 1.6) ease-out var(--at) both;
+  html.js .split-bands:not([data-ready="true"]) .split-percent {
+    visibility: hidden;
+  }
+  html.js .deposit-calendar:not([data-ready="true"]) > span {
+    background-color: var(--color-bg);
+    color: var(--color-muted-strong);
+    box-shadow: none;
+  }
+  html.js .deposit-calendar:not([data-ready="true"]) > span > span {
+    opacity: 0;
   }
 }
-@keyframes slab-drop {
-  from {
-    opacity: 0;
-    translate: 0 -28px;
-  }
-}
-@keyframes ghost-blink {
-  0%,
-  100% {
-    opacity: 0;
-  }
-  25% {
-    opacity: 1;
+
+/* The fleeting-feeling piles (feeling-piles.tsx): each square moves to its place, fades and blurs
+   on a transition — only while a run is live, so the first paint and a replay's reset jump straight
+   back to empty instead of animating it, and only with motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .feeling-piles[data-live="true"] .feeling-square {
+    transition:
+      translate var(--drop-ms) cubic-bezier(0.23, 1, 0.32, 1),
+      opacity var(--drop-ms) ease-out,
+      filter var(--drop-ms) ease-out;
   }
 }
 

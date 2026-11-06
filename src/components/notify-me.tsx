@@ -1,15 +1,17 @@
 "use client";
 
 import { ArrowRight, Bell } from "lucide-react";
-import { useActionState, useState } from "react";
+import { useActionState, useId, useState } from "react";
 import { joinLaunchList, type LaunchListState } from "@/app/actions/launch-list";
 
 /**
  * The hero's call to action until the app is out: an outlined tile, the tile button's size and type
  * ("Get notified"). Pressed, it becomes an email field in the same tile, with an arrow
- * to send; then a thank-you. The address goes to the launch list (actions/launch-list.ts).
+ * to send; then a thank-you. The address goes to the launch list (actions/launch-list.ts). It shows
+ * twice on the landing page — centred in the hero, and set left in the footer (`align`).
  */
-export function NotifyMe() {
+export function NotifyMe({ align = "center" }: { align?: "center" | "start" }) {
+  const emailId = useId();
   const [open, setOpen] = useState(false);
   /** Held here, so a failed try keeps what was typed (React resets a form after its action). */
   const [email, setEmail] = useState("");
@@ -38,13 +40,13 @@ export function NotifyMe() {
   }
 
   return (
-    <div className="flex w-full max-w-[360px] flex-col items-center gap-3">
+    <div className={`flex w-full max-w-[360px] flex-col gap-3 ${align === "center" ? "items-center" : "items-start"}`}>
       <form action={action} className={`${tile} focus-within:border-ink/70`}>
-        <label htmlFor="notify-email" className="sr-only">
+        <label htmlFor={emailId} className="sr-only">
           Email address
         </label>
         <input
-          id="notify-email"
+          id={emailId}
           name="email"
           type="email"
           required

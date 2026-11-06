@@ -99,13 +99,24 @@ export const defaults = {
      *  early (about 1.4s in) rather than overshooting. Tuned in DialKit. */
     spinEase: [0.15, 1.02, 0.59, 1.05] as Bezier,
   },
-  /** No streaks' stack (stack-up.tsx): a day every `stepMs`; a slab drops on over `dropMs`. */
-  stackUp: { stepMs: 450, dropMs: 500 },
+  /** The fleeting-feeling piles (feeling-piles.tsx): a deposit every `stepMs`; each square lands,
+   *  sinks or fades over `dropMs`. */
+  piles: { stepMs: 700, dropMs: 700 },
+  /** The Split bands (split-bands.tsx): equal strips for `holdMs`, then each rises over `riseMs`,
+   *  `staggerMs` after the one below (0: all together). */
+  split: { holdMs: 400, riseMs: 1600, staggerMs: 0 },
+  /** The deposits calendar (deposit-calendar.tsx): "today" moves on a day every `dayMs`. */
+  calendar: { dayMs: 220 },
   /** The Flip back pile (stack-deck.tsx), which moves on by itself… */
   flipBackStack: { ...stack, autoplayMs: 6000 },
   /** Why it works' stacking cards (why-section.tsx): each card beneath shrinks `scaleStep` for every
    *  card that comes over it, and each pins `peek` px lower than the one before. */
   whyCards: { scaleStep: 0.03, peek: 14 },
+  /** The ground turning night over Why it works (hero-backdrop.tsx), counted in cards: 1–4 is the
+   *  moment that card lands (1: the heading and first card pin), fractions in between. It starts at
+   *  `start` and is night at `end`, on `ease`. The heading's type switches from dark to light while
+   *  the fade is `typeAt` of the way through, over `typeSpan` of it. */
+  night: { start: 1.25, end: 4, ease: [0, 0, 1, 1] as Bezier, typeAt: 0.5, typeSpan: 0.1 },
   /** The progressive blur fading in over the problem's headline (progressive-blur.tsx), starting
    *  `headlineDelayMs` after it's in view. */
   blur: {

@@ -56,6 +56,10 @@ export function WhySection() {
         natural += li.offsetHeight + gap;
       }
       timing.current = { lands, cover: card.offsetHeight };
+      // Where each card lands, for the ground's turn to night (hero-backdrop.tsx, counted in cards):
+      // the first when the heading block pins, the others from above.
+      const pinned = block.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(block).top) || 0);
+      box.dataset.nightLands = [pinned, ...lands.slice(1)].map(Math.round).join(",");
     };
     measure();
     // The page above can change height too (fonts, images), which moves where the stack starts.
@@ -78,7 +82,7 @@ export function WhySection() {
     // keeps the same bottom edge (padding below the higher ones), so the whole pile lets go together.
     <div
       ref={root}
-      className="relative flex w-full flex-col items-center [--card-h:min(420px,58svh)] sm:[--card-h:min(440px,58svh)]"
+      className="night-fade relative flex w-full flex-col items-center [--card-h:min(420px,58svh)] sm:[--card-h:min(440px,58svh)]"
       style={
         {
           "--peek": `${peek}px`,
@@ -96,12 +100,12 @@ export function WhySection() {
         </Reveal>
         <Reveal order={1}>
           <h2 className="mt-5 text-headline">
-            Built on how confidence <br className="max-sm:hidden" />
-            is actually built.
+            A practice shaped by <br className="max-sm:hidden" />
+            how confidence is built.
           </h2>
         </Reveal>
         <Reveal order={2}>
-          <p className="mt-5 text-body text-muted-strong">Four short ideas from the research.</p>
+          <p className="mt-5 text-body text-muted-strong">Cordo is shaped by ideas from research.</p>
         </Reveal>
         <div ref={first} className="mt-8 w-full max-w-[1000px] text-left sm:mt-12">
           {card(0)}

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Mark } from "./mark";
+import { NotifyMe } from "./notify-me";
 import { Reveal } from "./reveal";
 import { Container } from "./ui";
 import { brand } from "@/content/site";
@@ -50,30 +51,43 @@ export function SiteNav() {
 }
 
 /**
- * The footer, on the blue: on the left, what Cordo isn't ("Not a journal. Not a streak. Not a pep
- * talk.") and what it is ("Just proof of your capabilities."); then a hairline, then the copyright and the links in a 72px row — the
- * nav's height, so the line sits as far from the text as it does in the nav.
+ * The footer: a blue box inset from the page's edges (12px on a phone, 16px from sm), sharp like the
+ * tiles — on the landing page it sits on night, as the ground turns there over Why it works
+ * (hero-backdrop.tsx); the other pages keep the pale ground around it. In the box: the mark in the
+ * top-left corner; what Cordo isn't and what it is, with the launch sign-up under it (the right half
+ * from lg, under the mark below that); then a white hairline across the box with the copyright, and
+ * Privacy, Terms and Contact, on one row beneath it. (pen.dev › "Footer — blue box on night".)
+ * The sign-up's ink is white in here: the box re-scopes the ink tokens it reads.
  */
 export function SiteFooter() {
   return (
-    <footer className="bg-blue text-white">
-      <Container>
-        <div className="pb-16 pt-20 lg:pb-20 lg:pt-24">
-          <Reveal>
-            <p className="text-headline">
-              Not a journal.
-              <br />
-              Not a streak.
-              <br />
-              Not a pep talk.
-              <br />
-              Just proof of your capabilities.
-            </p>
-          </Reveal>
+    <footer className="px-3 pb-3 sm:px-4 sm:pb-4">
+      <div className="flex flex-col rounded-tile bg-blue px-6 pt-7 text-white [--color-ink:#ffffff] [--color-muted-strong:#ffffffb3] sm:px-12 sm:pt-12 lg:min-h-[600px]">
+        <div className="flex flex-1 flex-col gap-14 pb-14 lg:flex-row lg:gap-12 lg:pb-12">
+          <div className="lg:flex-1">
+            <Mark className="w-11 lg:w-16" title={brand} />
+          </div>
+          <div className="flex flex-col gap-[42px] lg:flex-1 lg:gap-[60px]">
+            <Reveal>
+              <p className="text-headline">
+                Not a pep talk.
+                <br />
+                Not a journal.
+                <br />
+                Not a quick fix.
+                <br />
+                <br />
+                Just you and your progress.
+              </p>
+            </Reveal>
+            <Reveal order={1}>
+              <NotifyMe align="start" />
+            </Reveal>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 shadow-[inset_0_0.75px_0_white] py-6 text-sm sm:h-[72px] sm:flex-row sm:items-center sm:justify-between sm:py-0">
+        <div className="flex h-16 items-center justify-between gap-4 text-[13px] shadow-[inset_0_0.75px_0_white] sm:h-[72px] sm:text-sm">
           <p>© 2026 Cordo</p>
-          <nav className="flex gap-7" aria-label="Footer">
+          <nav className="flex gap-[18px] sm:gap-7" aria-label="Footer">
             {[
               { href: "/privacy", label: "Privacy" },
               { href: "/terms", label: "Terms" },
@@ -85,7 +99,7 @@ export function SiteFooter() {
             ))}
           </nav>
         </div>
-      </Container>
+      </div>
     </footer>
   );
 }

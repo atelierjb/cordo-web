@@ -6,7 +6,7 @@ import { Reveal } from "./reveal";
 import { useTuning } from "./tuning";
 import { Highlight } from "./ui";
 
-// Three short prompts, as one sentence that answers the problem above it ("So before it fades, jot
+// Three short prompts, as one sentence that answers the problem above it ("Before it fades, jot
 // down: the effort you gave, a success you had, a bit of progress you made."), each prompt's key word
 // highlighted, over three cards: the field's ring and name at the top, what it asks for written out
 // beneath. It moves through them one at a time: the current phrase, its word and its card are at full
@@ -108,7 +108,7 @@ export function EspPrompts() {
     <div ref={root} className="esp-prompts flex w-full flex-col items-center" data-cycling={cycling}>
       <Reveal order={1}>
         <h2 className="max-w-[980px] text-headline">
-          So before it fades, jot down:{" "}
+          Before it fades, jot down:{" "}
           {prompts.map(({ before, word, after }, i) => (
             <Fragment key={word}>
               {/* On a wide screen each phrase stays on one line, so a highlight never breaks mid-phrase.
@@ -147,7 +147,10 @@ export function EspPrompts() {
         </h2>
       </Reveal>
       <Reveal order={2}>
-        <p className="mt-5 text-body text-muted-strong">Answer one. That’s a deposit.</p>
+        <p className="mt-5 text-body text-muted-strong">
+          Answer one or all of them, in your own words, whenever it suits you. <br className="max-sm:hidden" />
+          That’s a deposit. Each deposit is a practice in noticing your accomplishments.
+        </p>
       </Reveal>
 
       {/* On a narrow screen the cards share one spot (only the current one shows, crossfading);
