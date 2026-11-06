@@ -12,8 +12,9 @@ import { Highlight } from "./ui";
 // beneath. It moves through them one at a time: the current phrase, its word and its card are at full
 // strength while the others step back, and the card's explanation types itself in. Clicking or
 // tapping a phrase in the line makes it current; on a wide screen hovering or focusing a card picks
-// it (and holds it there). On a narrow screen only the current card shows, with the page dots
-// beneath it; a tap on the card moves on. Under Reduce Motion and without JavaScript all three show
+// it (and holds it there). On a narrow screen the cards are a row to swipe through, snapping card
+// by card, the next one peeking in; the page dots beneath follow, and the cycle, a dot or a tap
+// glides the row to its card (a tap on the current card moves on). Under Reduce Motion and without JavaScript all three show
 // at once. Prompts follow ESPCore's EvidenceField.
 
 const prompts = [
@@ -95,6 +96,45 @@ export function EspPrompts() {
     setHeld(true);
   };
   const next = () => setActive((i) => (i + 1) % prompts.length);
+
+  /** The row of cards to swipe on a narrow screen. */
+  const track = useRef<HTMLDivElement>(null);
+  /** Where card `i` sits when it's current: its left edge on the row's padding. */
+  const cardLeft = (el: HTMLDivElement, i: number) =>
+    (el.children[i] as HTMLElement).offsetLeft - (parseFloat(getComputedStyle(el).paddingLeft) || 0);
+
+  // The current card glides into place (after the cycle, a dot or a tap; a swipe is there already).
+  useEffect(() => {
+    const el = track.current;
+    if (!single || !el) return;
+    const left = Math.min(cardLeft(el, active), el.scrollWidth - el.clientWidth);
+    if (Math.abs(el.scrollLeft - left) > 2) el.scrollTo({ left, behavior: "smooth" });
+  }, [single, active]);
+
+  // A swipe makes the card it settles on current: the one nearest the row's start edge (the last
+  // one when the row is scrolled to its end). Settled = no scrolling for a moment.
+  useEffect(() => {
+    const el = track.current;
+    if (!single || !el) return;
+    let timer = 0;
+    const settle = () => {
+      const end = el.scrollLeft >= el.scrollWidth - el.clientWidth - 2;
+      let nearest = 0;
+      prompts.forEach((_, i) => {
+        if (Math.abs(cardLeft(el, i) - el.scrollLeft) < Math.abs(cardLeft(el, nearest) - el.scrollLeft)) nearest = i;
+      });
+      setActive(end ? prompts.length - 1 : nearest);
+    };
+    const onScroll = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(settle, 120);
+    };
+    el.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      el.removeEventListener("scroll", onScroll);
+      window.clearTimeout(timer);
+    };
+  }, [single]);
   function onDotKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
     if (step === undefined) return;
@@ -153,26 +193,28 @@ export function EspPrompts() {
         </p>
       </Reveal>
 
-      {/* On a narrow screen the cards share one spot (only the current one shows, crossfading);
-          tapping it moves on. */}
+      {/* On a narrow screen the cards are a row to swipe, out to the screen's edges (past the
+          Container's padding), so the next card peeks in; each snaps to the content's edge. */}
       <Reveal kind="visual" className="mt-8 flex w-full flex-col items-center sm:mt-14">
         <div
+          ref={track}
           id={`${id}-cards`}
-          className={`grid w-full gap-10 lg:grid-cols-3 lg:gap-6 ${single ? "[grid-template-areas:'card']" : ""}`}
+          className={
+            single
+              ? "relative -mx-6 flex w-[calc(100%+3rem)] snap-x snap-mandatory scroll-px-6 gap-3 overflow-x-auto px-6 [scrollbar-width:none] sm:-mx-10 sm:w-[calc(100%+5rem)] sm:scroll-px-10 sm:px-10 [&::-webkit-scrollbar]:hidden"
+              : "grid w-full gap-10 lg:grid-cols-3 lg:gap-6"
+          }
           onMouseLeave={() => setHeld(false)}
         >
           {prompts.map((p, i) => (
             <div
               key={p.field}
-              className={`esp-prompt flex flex-col transition-opacity duration-300 ease-out ${
-                single ? `[grid-area:card] ${i === active ? "" : "pointer-events-none opacity-0"}` : ""
-              }`}
+              className={`esp-prompt flex flex-col ${single ? "w-[85%] max-w-[420px] shrink-0 snap-start" : ""}`}
               data-on={isOn(i)}
-              aria-hidden={single && i !== active ? true : undefined}
               onMouseEnter={() => cycling && pick(i)}
               onFocus={() => cycling && pick(i)}
               onBlur={() => setHeld(false)}
-              onClick={() => single && next()}
+              onClick={() => single && (i === active ? next() : setActive(i))}
             >
               {/* The field's ring and name, and what it asks for written out beneath. */}
               <div

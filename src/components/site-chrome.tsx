@@ -51,55 +51,57 @@ export function SiteNav() {
 }
 
 /**
- * The footer: a blue box inset from the page's edges (12px on a phone, 16px from sm), sharp like the
- * tiles — on the landing page it sits on night, as the ground turns there over Why it works
- * (hero-backdrop.tsx); the other pages keep the pale ground around it. In the box: the mark in the
- * top-left corner; what Cordo isn't and what it is, with the launch sign-up under it (the right half
- * from lg, under the mark below that); then a white hairline across the box with the copyright, and
- * Privacy, Terms and Contact, on one row beneath it. (pen.dev › "Footer — blue box on night".)
- * The sign-up's ink is white in here: the box re-scopes the ink tokens it reads.
+ * The footer, on night (the dark tokens): on the landing page the ground has already turned night
+ * over Why it works (hero-backdrop.tsx), so it carries straight on; the other pages end on a night
+ * band. The mark in the top-left corner; what Cordo isn't and what it is, with the launch sign-up
+ * under it (the right three-fifths from lg, under the mark below that); then a white hairline across the
+ * content's width with the copyright, and Privacy, Terms and Contact, on one row beneath it.
+ * (pen.dev › "Footer — blue box on night", without the box.)
  */
 export function SiteFooter() {
   return (
-    <footer className="px-3 pb-3 sm:px-4 sm:pb-4">
-      <div className="flex flex-col rounded-tile bg-blue px-6 pt-7 text-white [--color-ink:#ffffff] [--color-muted-strong:#ffffffb3] sm:px-12 sm:pt-12 lg:min-h-[600px]">
-        <div className="flex flex-1 flex-col gap-14 pb-14 lg:flex-row lg:gap-12 lg:pb-12">
-          <div className="lg:flex-1">
-            <Mark className="w-11 lg:w-16" title={brand} />
+    <footer className="theme-dark bg-night">
+      <Container>
+        <div className="flex flex-col pt-16 lg:min-h-[560px] lg:pt-24">
+          <div className="flex flex-1 flex-col gap-14 pb-14 lg:flex-row lg:gap-12 lg:pb-16">
+            {/* Two-fifths for the mark, so the lines beside it keep to one row each. */}
+            <div className="lg:basis-2/5">
+              <Mark className="w-11 text-white lg:w-16" title={brand} />
+            </div>
+            <div className="flex flex-col gap-[42px] lg:flex-1 lg:gap-[60px]">
+              <Reveal>
+                <p className="text-headline text-white">
+                  Not a pep talk.
+                  <br />
+                  Not a journal.
+                  <br />
+                  Not a quick fix.
+                  <br />
+                  <br />
+                  Just you and your progress.
+                </p>
+              </Reveal>
+              <Reveal order={1}>
+                <NotifyMe align="start" />
+              </Reveal>
+            </div>
           </div>
-          <div className="flex flex-col gap-[42px] lg:flex-1 lg:gap-[60px]">
-            <Reveal>
-              <p className="text-headline">
-                Not a pep talk.
-                <br />
-                Not a journal.
-                <br />
-                Not a quick fix.
-                <br />
-                <br />
-                Just you and your progress.
-              </p>
-            </Reveal>
-            <Reveal order={1}>
-              <NotifyMe align="start" />
-            </Reveal>
+          <div className="flex h-16 items-center justify-between gap-4 text-[13px] text-white shadow-[inset_0_0.75px_0_white] sm:h-[72px] sm:text-sm">
+            <p>© 2026 Cordo</p>
+            <nav className="flex gap-[18px] sm:gap-7" aria-label="Footer">
+              {[
+                { href: "/privacy", label: "Privacy" },
+                { href: "/terms", label: "Terms" },
+                { href: "/support", label: "Contact" },
+              ].map(({ href, label }) => (
+                <Link key={href} href={href} className="transition-opacity hover:opacity-70">
+                  {label}
+                </Link>
+              ))}
+            </nav>
           </div>
         </div>
-        <div className="flex h-16 items-center justify-between gap-4 text-[13px] shadow-[inset_0_0.75px_0_white] sm:h-[72px] sm:text-sm">
-          <p>© 2026 Cordo</p>
-          <nav className="flex gap-[18px] sm:gap-7" aria-label="Footer">
-            {[
-              { href: "/privacy", label: "Privacy" },
-              { href: "/terms", label: "Terms" },
-              { href: "/support", label: "Contact" },
-            ].map(({ href, label }) => (
-              <Link key={href} href={href} className="transition-opacity hover:opacity-70">
-                {label}
-              </Link>
-            ))}
-          </nav>
-        </div>
-      </div>
+      </Container>
     </footer>
   );
 }

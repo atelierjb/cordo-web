@@ -108,6 +108,8 @@ export default function Home() {
           </Reveal>
           <Reveal order={2}>
             <p className="mt-6 max-w-[720px] text-lead text-muted-strong">
+              {/* The mark set in the line: about cap height, on the baseline, in the text's own colour. */}
+              <Mark className="mr-[0.25em] inline-block h-[0.78em] w-auto align-[-0.04em]" />
               Cordo is an iPhone app that builds confidence from evidence. Each deposit turns your focus to what you
               did, not just what went wrong. And it all adds up. Bank what you did, and flip back to it on the days
               you doubt yourself.
@@ -192,9 +194,9 @@ export default function Home() {
             {/* Yours alone: the privacy promises, listed. Where the nav's Privacy link lands. */}
             <Reveal kind="visual" order={2}>
               <Tile portrait id="privacy" title={<>This is your practice. <TitleBreak />Yours alone.</>}>
-                <ul className="flex flex-col gap-5">
+                <ul className="flex flex-col divide-y divide-hairline">
                   {promises.map(({ icon: Icon, title, line }) => (
-                    <li key={title} className="flex items-start gap-3">
+                    <li key={title} className="flex items-start gap-3 py-4 first:pt-0 last:pb-0">
                       <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-blue-tint">
                         <Icon aria-hidden className="size-3.5 text-blue" strokeWidth={1.75} />
                       </span>
