@@ -20,6 +20,9 @@ const h = w / 2;
 const step = 14;
 /** Room for half the outline at the edges, so the piles are trimmed to their ink. */
 const edge = 1;
+/** Room around each square's drawing for its blur: a blur that ran past the edge of its box came
+ *  out as a coloured line in Safari. The box grows by this on every side, the square stays put. */
+const room = 6;
 /** Deposits in the proof pile when it's done. */
 const deposits = 16;
 /** A feeling in each place from the top, once the pile is full: how much of it is left, and how
@@ -60,10 +63,10 @@ const diamond = (() => {
 function Square({ tone, style }: { tone: "proof" | "feeling"; style: CSSProperties }) {
   return (
     <svg
-      viewBox={`0 0 ${w} ${h}`}
+      viewBox={`${-room} ${-room} ${w + 2 * room} ${h + 2 * room}`}
       aria-hidden
-      className="feeling-square absolute left-0 top-0 overflow-visible"
-      style={{ width: w, height: h, ...style }}
+      className="feeling-square absolute overflow-visible"
+      style={{ left: -room, top: -room, width: w + 2 * room, height: h + 2 * room, ...style }}
     >
       <path
         d={diamond}

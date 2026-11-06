@@ -61,6 +61,9 @@
     background: var(--page-bg, var(--color-bg));
   }
   html {
+    /* A sideways overscroll is the browser's swipe back (Chrome, Safari on a trackpad): off, so a
+       swipe through the prompt cards can't leave the page. iOS's edge swipe is the system's. */
+    overscroll-behavior-x: none;
     color: var(--color-ink);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;

@@ -35,7 +35,8 @@ export function SiteFooter() {
   return (
     <footer className="theme-dark bg-night">
       <Container>
-        <div className="flex flex-col pt-16 lg:min-h-[560px] lg:pt-24">
+        {/* A white hairline across the top, to match the one above the copyright. */}
+        <div className="flex flex-col pt-16 shadow-[inset_0_0.75px_0_white] lg:min-h-[560px] lg:pt-24">
           <div className="flex flex-1 flex-col gap-14 pb-14 lg:flex-row lg:gap-12 lg:pb-16">
             {/* Two-fifths for the mark, so the lines beside it keep to one row each. */}
             <div className="lg:basis-2/5">

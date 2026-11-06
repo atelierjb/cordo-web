@@ -105,7 +105,10 @@ export function WhySection() {
           </h2>
         </Reveal>
         <Reveal order={2}>
-          <p className="mt-5 text-body text-muted-strong">Cordo is shaped by ideas from research.</p>
+          <p className="mt-5 text-body text-muted-strong">
+            Cordo is a daily practice for building confidence. <br className="max-sm:hidden" />
+            It’s shaped around research and proven concepts.
+          </p>
         </Reveal>
         <div ref={first} className="mt-8 w-full max-w-[1000px] text-left sm:mt-12">
           {card(0)}
@@ -175,13 +178,13 @@ function StackedCard({
         }`}
       />
       <div className="relative flex items-center justify-between gap-4 text-sm">
+        <span className="rounded-tile bg-white/15 px-2.5 py-1.5">{card.tag}</span>
         <span className="text-white/70">
           {String(index + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
         </span>
-        <span className="rounded-tile bg-white/15 px-2.5 py-1.5">{card.tag}</span>
       </div>
       <div className="relative flex max-w-[640px] flex-col gap-4">
-        <h3 className="text-card">{card.title}.</h3>
+        <h3 className="text-card max-sm:text-[1.625rem]">{card.title}.</h3>
         <p className="text-body text-white/85">{card.detail}</p>
       </div>
     </motion.article>

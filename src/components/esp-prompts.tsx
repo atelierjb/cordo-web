@@ -99,31 +99,32 @@ export function EspPrompts() {
 
   /** The row of cards to swipe on a narrow screen. */
   const track = useRef<HTMLDivElement>(null);
-  /** Where card `i` sits when it's current: its left edge on the row's padding. */
-  const cardLeft = (el: HTMLDivElement, i: number) =>
-    (el.children[i] as HTMLElement).offsetLeft - (parseFloat(getComputedStyle(el).paddingLeft) || 0);
+  /** The row's scroll at which card `i` is current: centred on the screen. */
+  const cardLeft = (el: HTMLDivElement, i: number) => {
+    const card = el.children[i] as HTMLElement;
+    return card.offsetLeft + card.offsetWidth / 2 - el.clientWidth / 2;
+  };
 
   // The current card glides into place (after the cycle, a dot or a tap; a swipe is there already).
   useEffect(() => {
     const el = track.current;
     if (!single || !el) return;
-    const left = Math.min(cardLeft(el, active), el.scrollWidth - el.clientWidth);
+    const left = cardLeft(el, active);
     if (Math.abs(el.scrollLeft - left) > 2) el.scrollTo({ left, behavior: "smooth" });
   }, [single, active]);
 
-  // A swipe makes the card it settles on current: the one nearest the row's start edge (the last
-  // one when the row is scrolled to its end). Settled = no scrolling for a moment.
+  // A swipe makes the card it settles on current: the one nearest the centre. Settled = no
+  // scrolling for a moment.
   useEffect(() => {
     const el = track.current;
     if (!single || !el) return;
     let timer = 0;
     const settle = () => {
-      const end = el.scrollLeft >= el.scrollWidth - el.clientWidth - 2;
       let nearest = 0;
       prompts.forEach((_, i) => {
         if (Math.abs(cardLeft(el, i) - el.scrollLeft) < Math.abs(cardLeft(el, nearest) - el.scrollLeft)) nearest = i;
       });
-      setActive(end ? prompts.length - 1 : nearest);
+      setActive(nearest);
     };
     const onScroll = () => {
       window.clearTimeout(timer);
@@ -194,14 +195,15 @@ export function EspPrompts() {
       </Reveal>
 
       {/* On a narrow screen the cards are a row to swipe, out to the screen's edges (past the
-          Container's padding), so the next card peeks in; each snaps to the content's edge. */}
+          Container's padding): each card snaps to the centre with its neighbours peeking in, and
+          the row keeps its overscroll to itself, so a swipe past the end isn't the browser's back. */}
       <Reveal kind="visual" className="mt-8 flex w-full flex-col items-center sm:mt-14">
         <div
           ref={track}
           id={`${id}-cards`}
           className={
             single
-              ? "relative -mx-6 flex w-[calc(100%+3rem)] snap-x snap-mandatory scroll-px-6 gap-3 overflow-x-auto px-6 [scrollbar-width:none] sm:-mx-10 sm:w-[calc(100%+5rem)] sm:scroll-px-10 sm:px-10 [&::-webkit-scrollbar]:hidden"
+              ? "relative -mx-6 flex w-[calc(100%+3rem)] snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-[max(10vw,calc((100vw-420px)/2))] [scrollbar-width:none] sm:-mx-10 sm:w-[calc(100%+5rem)] [&::-webkit-scrollbar]:hidden"
               : "grid w-full gap-10 lg:grid-cols-3 lg:gap-6"
           }
           onMouseLeave={() => setHeld(false)}
@@ -209,7 +211,7 @@ export function EspPrompts() {
           {prompts.map((p, i) => (
             <div
               key={p.field}
-              className={`esp-prompt flex flex-col ${single ? "w-[85%] max-w-[420px] shrink-0 snap-start" : ""}`}
+              className={`esp-prompt flex flex-col ${single ? "w-[80vw] max-w-[420px] shrink-0 snap-center" : ""}`}
               data-on={isOn(i)}
               onMouseEnter={() => cycling && pick(i)}
               onFocus={() => cycling && pick(i)}

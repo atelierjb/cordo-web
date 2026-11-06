@@ -252,7 +252,7 @@ export default function Home() {
       <DialSection dial="flipBack">
         <Container className="flex flex-col items-center py-24 text-center lg:py-[120px]">
           <Heading
-            eyebrow="Flip back"
+            eyebrow="Stack of proof"
             title={
               <>
                 On a doubting day, <br />
@@ -261,8 +261,8 @@ export default function Home() {
             }
             sub={
               <>
-                Before the big moment, Stack brings back what you’ve <br className="max-sm:hidden" />
-                already banked — in your own words.
+                Swipe back through what you’ve already banked, <br className="max-sm:hidden" />
+                one line at a time, in your own words.
               </>
             }
           />
