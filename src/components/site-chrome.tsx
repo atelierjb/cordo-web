@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { AnimatedMark } from "./animated-mark";
 import { Mark } from "./mark";
 import { NotifyMe } from "./notify-me";
 import { Reveal } from "./reveal";
@@ -66,7 +67,8 @@ export function SiteFooter() {
           <div className="flex flex-1 flex-col gap-14 pb-14 lg:flex-row lg:gap-12 lg:pb-16">
             {/* Two-fifths for the mark, so the lines beside it keep to one row each. */}
             <div className="lg:basis-2/5">
-              <Mark className="w-11 text-white lg:w-16" title={brand} />
+              {/* The app's Home screen mark: it assembles as it comes into view, and again on hover. */}
+              <AnimatedMark className="w-11 text-white lg:w-16" title={brand} />
             </div>
             <div className="flex flex-col gap-[42px] lg:flex-1 lg:gap-[60px]">
               <Reveal>
