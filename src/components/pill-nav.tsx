@@ -12,9 +12,8 @@ import { brand } from "@/content/site";
 // (a spring whose leading edge runs ahead and trailing edge catches up, settling with a little
 // bounce), and otherwise rests on the section in view (on the landing page), the label on it in ink.
 // The logo plays the app's assembling mark when hovered (animated-mark.tsx). It comes in at the
-// intro moment (intro.ts): the logo pops, the bar unrolls, the links slide in. Below md only the
-// logo shows, and on the landing page nothing (the sections are a scroll away). Reduce Motion: the
-// pill jumps rather than glides, and there's no intro.
+// intro moment (intro.ts): the logo pops, the bar unrolls, the links slide in. On every screen,
+// phones too (a touch tighter below 420px, smaller type below 380px, to fit a narrow phone). Reduce Motion: the pill jumps rather than glides, and there's no intro.
 
 const sections = [
   { id: "how-it-works", label: "How it works" },
@@ -211,9 +210,7 @@ export function PillNav({ home }: { home: boolean }) {
     <nav
       ref={nav}
       aria-label="Main"
-      className={`pill-nav fixed left-1/2 top-4 z-50 flex -translate-x-1/2 items-center gap-1.5 text-[13px] leading-none ${
-        home ? "max-md:hidden" : ""
-      }`}
+      className="pill-nav fixed left-1/2 top-4 z-50 flex -translate-x-1/2 items-center gap-1.5 text-[13px] leading-none max-[380px]:text-[12px]"
     >
       {/* The logo: home, and the assembling mark on hover. */}
       <Link
@@ -229,7 +226,7 @@ export function PillNav({ home }: { home: boolean }) {
         <AnimatedMark className="w-[18px] -translate-x-[2%] -translate-y-[7%]" />
       </Link>
 
-      <div ref={bar} className="pill-nav-glass h-9 rounded-full p-[3px] max-md:hidden">
+      <div ref={bar} className="pill-nav-glass h-9 rounded-full p-[3px]">
         <div ref={track} className="relative h-full" onPointerLeave={() => point(-1)}>
           <ul className="flex h-full gap-0.5">
             {sections.map(({ id, label }, i) => (
@@ -246,7 +243,7 @@ export function PillNav({ home }: { home: boolean }) {
                 <Link
                   href={`/#${id}`}
                   aria-current={i === active ? "location" : undefined}
-                  className="flex h-full items-center rounded-full px-3 tracking-[-0.005em] whitespace-nowrap text-[#ecece8a3] outline-none transition-colors duration-200 hover:text-[#ecece8] focus-visible:ring-2 focus-visible:ring-[#ecece88c]"
+                  className="flex h-full items-center rounded-full px-3 tracking-[-0.005em] max-[420px]:px-2.5 whitespace-nowrap text-[#ecece8a3] outline-none transition-colors duration-200 hover:text-[#ecece8] focus-visible:ring-2 focus-visible:ring-[#ecece88c]"
                 >
                   {label}
                 </Link>
@@ -262,7 +259,7 @@ export function PillNav({ home }: { home: boolean }) {
             style={{ clipPath: "inset(0 100% 0 0)" }}
           >
             {sections.map(({ id, label }) => (
-              <span key={id} className="flex h-full items-center px-3 tracking-[-0.005em] whitespace-nowrap">
+              <span key={id} className="flex h-full items-center px-3 tracking-[-0.005em] whitespace-nowrap max-[420px]:px-2.5">
                 {label}
               </span>
             ))}

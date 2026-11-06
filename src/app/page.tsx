@@ -110,9 +110,8 @@ export default function Home() {
             <p className="mt-6 max-w-[720px] text-lead text-muted-strong">
               {/* The mark set in the line: about cap height, on the baseline, in the text's own colour. */}
               <Mark className="mr-[0.25em] inline-block h-[0.78em] w-auto align-[-0.04em]" />
-              Cordo is an iPhone app that builds confidence from evidence. Each deposit turns your focus to what you
-              did, not just what went wrong. And it all adds up. Bank what you did, and flip back to it on the days
-              you doubt yourself.
+              Cordo is an iPhone app that helps build confidence from your own evidence. Deposit what you did. Each
+              deposit turns your focus to what you did, not what went wrong. Over time it all adds up.
             </p>
           </Reveal>
           <Reveal order={3} className="mt-8 flex w-full justify-center">
@@ -135,8 +134,8 @@ export default function Home() {
             }
             sub={
               <>
-                That’s how memory is wired. <br className="max-sm:hidden" />
-                But how capable you feel shouldn’t depend on what you happen to remember.
+                That’s how memory is wired. But how capable you feel shouldn’t depend on what you happen to
+                remember.
               </>
             }
           />
@@ -261,7 +260,7 @@ export default function Home() {
             }
             sub={
               <>
-                Swipe back through what you’ve already banked, <br className="max-sm:hidden" />
+                Swipe back through what you’ve already deposited, <br className="max-sm:hidden" />
                 one line at a time, in your own words.
               </>
             }

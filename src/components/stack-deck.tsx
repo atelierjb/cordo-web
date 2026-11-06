@@ -70,7 +70,7 @@ function StackCard({ area, dot, field, line, seq, date }: (typeof deposits)[numb
       </div>
       <div className="flex flex-col gap-[2cqw]">
         <span className="flex items-center gap-[1cqw] text-[max(11px,1.95cqw)] text-muted-strong">
-          <span className="inline-flex size-[max(14px,2.6cqw)] items-center justify-center rounded-full border border-blue text-[max(8px,1.4cqw)] text-blue">
+          <span className="inline-flex size-[max(14px,2.6cqw)] items-center justify-center rounded-full border border-blue bg-blue-tint text-[max(8px,1.4cqw)] text-blue">
             {letter[field]}
           </span>
           {field}

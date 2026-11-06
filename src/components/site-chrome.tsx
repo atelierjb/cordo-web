@@ -11,8 +11,8 @@ import { brand } from "@/content/site";
 
 /**
  * The top of every page: the floating nav (pill-nav.tsx), fixed, over a spacer as tall as the old
- * bar (72px) so the content below starts where it did. On the landing page there's no nav on a
- * phone, so no spacer there either.
+ * bar (72px) so the content below starts where it did — except on the landing page on a phone,
+ * where the hero's own top padding already clears the nav.
  */
 export function SiteNav() {
   const home = usePathname() === "/";
@@ -36,8 +36,8 @@ export function SiteFooter() {
     <footer className="theme-dark bg-night">
       <Container>
         {/* A white hairline across the top, to match the one above the copyright. */}
-        <div className="flex flex-col pt-16 shadow-[inset_0_0.75px_0_white] lg:min-h-[560px] lg:pt-24">
-          <div className="flex flex-1 flex-col gap-14 pb-14 lg:flex-row lg:gap-12 lg:pb-16">
+        <div className="flex flex-col pt-10 shadow-[inset_0_0.75px_0_white] lg:min-h-[560px] lg:pt-14">
+          <div className="flex flex-1 flex-col gap-14 pb-40 lg:flex-row lg:gap-12 lg:pb-56">
             {/* Two-fifths for the mark, so the lines beside it keep to one row each. */}
             <div className="lg:basis-2/5">
               {/* The app's Home screen mark: it assembles as it comes into view, and again on hover. */}
