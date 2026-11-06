@@ -154,13 +154,13 @@ html.js:not(.loader-seen) {
    viewport until a little after the copy has left it. The phone is as tall as the viewport allows,
    or as the width allows on a narrow screen (1.5635 = 1501 / 960, the frame's shape). */
 /* The gap under the phone down to the problem section's padding: half a section gap, like the
-   padding at the top of every section (py-24 lg:py-[120px]), so the two add up to the same rhythm. */
+   padding at the top of every section (py-[115px] lg:py-[144px]), so the two add up to the same rhythm. */
 .hero-scroll {
-  --hero-tail: 96px;
+  --hero-tail: 115px;
 }
 @media (min-width: 1024px) {
   .hero-scroll {
-    --hero-tail: 120px;
+    --hero-tail: 144px;
   }
 }
 .hero-scroll-phone {
@@ -309,42 +309,6 @@ html.js:not(.loader-seen) {
 @keyframes progressive-blur-in {
   from {
     opacity: 0;
-  }
-}
-
-/* A word that catches the light (the hero's "capable"), after React Bits' ShinyText: the word a
-   touch dimmer than its line (75% of the ink), with a soft band of white light sweeping across it,
-   left to right, leaning forward (120°) — the gradient clipped to the letters and slid along. Quiet:
-   only grey to white and back. The sweep takes the first
-   45% of each 5.4s turn (about 2.4s, gliding in and out); the rest is a pause. CSS only, so it runs
-   without script and off the main thread. Under Reduce Motion the word is plain. */
-@media (prefers-reduced-motion: no-preference) {
-  .shiny-word {
-    --shiny-base: color-mix(in oklab, var(--color-ink) 75%, transparent);
-    background-image: linear-gradient(
-      120deg,
-      var(--shiny-base) 0%,
-      var(--shiny-base) 38%,
-      #ffffff 50%,
-      var(--shiny-base) 62%,
-      var(--shiny-base) 100%
-    );
-    background-size: 250% 100%;
-    background-position: 100% 0;
-    background-repeat: no-repeat;
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    animation: shiny-word 5.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-  }
-}
-@keyframes shiny-word {
-  0% {
-    background-position: 100% 0;
-  }
-  45%,
-  100% {
-    background-position: 0% 0;
   }
 }
 

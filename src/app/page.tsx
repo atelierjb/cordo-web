@@ -102,8 +102,7 @@ export default function Home() {
           </Reveal>
           <Reveal order={1}>
             <h1 className="mt-7 text-display">
-              {/* "capable" catches the light now and then (globals.css › .shiny-word). */}
-              You’re more <span className="shiny-word">capable</span> <br className="max-sm:hidden" />
+              You’re more capable <br className="max-sm:hidden" />
               than you think.
             </h1>
           </Reveal>
@@ -124,7 +123,7 @@ export default function Home() {
 
       {/* The problem */}
       <DialSection dial="problem" id="problem">
-        <Container className="flex flex-col items-center py-24 text-center lg:py-[120px]">
+        <Container className="flex flex-col items-center py-[115px] text-center lg:py-[144px]">
           <Heading
             eyebrow="The problem"
             title={
@@ -148,7 +147,7 @@ export default function Home() {
 
       {/* Deposit what you did — the three prompts as one sentence over three columns (esp-prompts.tsx) */}
       <DialSection dial="prompts" id="how-it-works" className="scroll-mt-6">
-        <Container className="flex flex-col items-center py-24 text-center lg:py-[120px]">
+        <Container className="flex flex-col items-center py-[115px] text-center lg:py-[144px]">
           <Reveal>
             <Eyebrow>Deposit what you did</Eyebrow>
           </Reveal>
@@ -161,7 +160,7 @@ export default function Home() {
       {/* What you get — one bento: all your deposits, fleeting feeling to proof, yours alone (the
           privacy promises), the focus areas, and the balance. */}
       <DialSection dial="bento" id="what-you-get">
-        <Container className="flex flex-col items-center py-24 text-center lg:py-[120px]">
+        <Container className="flex flex-col items-center py-[115px] text-center lg:py-[144px]">
           <Heading
             eyebrow="What you get"
             title="Proof that adds up. And stays yours."
@@ -250,7 +249,7 @@ export default function Home() {
 
       {/* Flip back */}
       <DialSection dial="flipBack">
-        <Container className="flex flex-col items-center py-24 text-center lg:py-[120px]">
+        <Container className="flex flex-col items-center py-[115px] text-center lg:py-[144px]">
           <Heading
             eyebrow="Stack of proof"
             title={
@@ -275,7 +274,7 @@ export default function Home() {
       {/* Why it works */}
       <DialSection dial="why" id="why-it-works" className="scroll-mt-6">
         {/* Twice the usual bottom padding: room on night between the last card and the footer's box. */}
-        <Container className="pb-48 pt-20 lg:pb-[280px] lg:pt-[100px]">
+        <Container className="pb-[230px] pt-24 lg:pb-[336px] lg:pt-[120px]">
           <WhySection />
         </Container>
       </DialSection>

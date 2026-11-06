@@ -203,8 +203,8 @@ export function EspPrompts() {
           id={`${id}-cards`}
           className={
             single
-              ? "relative -mx-6 flex w-[calc(100%+3rem)] snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-[max(10vw,calc((100vw-420px)/2))] [scrollbar-width:none] sm:-mx-10 sm:w-[calc(100%+5rem)] [&::-webkit-scrollbar]:hidden"
-              : "grid w-full gap-10 lg:grid-cols-3 lg:gap-6"
+              ? "relative -mx-6 flex w-[calc(100%+3rem)] snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain px-[max(10vw,calc((100vw-420px)/2))] [scrollbar-width:none] sm:-mx-10 sm:w-[calc(100%+5rem)] [&::-webkit-scrollbar]:hidden"
+              : "grid w-full gap-2 lg:grid-cols-3"
           }
           onMouseLeave={() => setHeld(false)}
         >

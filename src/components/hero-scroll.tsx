@@ -9,8 +9,8 @@ import { SectionContext, useTuningRef } from "./tuning";
 
 // The hero phone, scrubbed by the scroll: 120 frames (the render's 2160² frames cropped to where the
 // phone goes across them all, scaled to 960 × 1501 and encoded as transparent WebP) of the phone
-// rising from lying flat (tilted up a touch: the first 18 are skipped, `firstFrame`) to standing up and
-// facing you. The hero is a scroll track whose stage sticks to the viewport: the copy scrolls away
+// rising from lying flat (tilted up already: the turn starts at frame `startFrame`, tuning.ts ›
+// heroScroll) to standing up and facing you. The hero is a scroll track whose stage sticks to the viewport: the copy scrolls away
 // as usual while the phone lifts from under it to the middle and turns to face you. The track is
 // measured from the copy: the last frame lands at 1.65× the scroll it takes the copy to leave the
 // top of the viewport (so the phone is still turning just after the CTA goes), and then the stage
@@ -18,17 +18,33 @@ import { SectionContext, useTuningRef } from "./tuning";
 // it in reverse — it follows the scroll position, not a clock. Reduce Motion and no JavaScript get the copy
 // above the standing phone as a plain image (globals.css, .hero-scroll).
 
-/** The render's first frames are skipped, so the phone starts already tilted up a little, not edge-on. */
-const firstFrame = 18;
-/** Frames played: the render's 120, less those skipped. Index 0 is the render's `firstFrame`. */
-const frameCount = 120 - firstFrame;
-const frameSrc = (index: number) => `/hero/swivel/${String(index + firstFrame).padStart(3, "0")}.webp`;
+/** The render's frames, numbered from 0 (lying flat, almost edge-on). */
+const total = 120;
+const frameSrc = (n: number) => `/hero/swivel/${String(n).padStart(3, "0")}.webp`;
 /** The standing phone: the last frame, and the still for Reduce Motion and no JavaScript. */
-const still = frameSrc(frameCount - 1);
-/** Where the flat phone of the first frame starts, as a share of the frame's height. */
-const flatTop = 0.365;
+const still = frameSrc(total - 1);
+/** The latest the turn may start (tuning.ts › heroScroll.startFrame): the frames measured below. */
+const latestStart = 60;
+/** Where the phone of frame n starts, top to bottom, as a share of the frame's height: so the flat
+ *  phone can be placed whichever frame the turn starts on (the render's first frames are skipped
+ *  for a phone already tilted up — heroScroll.startFrame). Measured from the frames' alpha. */
+const flatTops = [
+  0.391, 0.391, 0.391, 0.39, 0.39, 0.389, 0.388, 0.387, 0.386, 0.384, 0.383, 0.381,
+  0.379, 0.377, 0.375, 0.372, 0.37, 0.368, 0.365, 0.362, 0.359, 0.356, 0.353, 0.35,
+  0.346, 0.342, 0.339, 0.336, 0.332, 0.328, 0.324, 0.319, 0.315, 0.31, 0.306, 0.302,
+  0.298, 0.293, 0.288, 0.284, 0.279, 0.274, 0.269, 0.264, 0.26, 0.255, 0.25, 0.245,
+  0.24, 0.235, 0.23, 0.225, 0.22, 0.215, 0.21, 0.205, 0.2, 0.195, 0.189, 0.185,
+  0.179,
+];
 /** …and where it ends. */
-const flatBottom = 0.59;
+const flatBottoms = [
+  0.547, 0.547, 0.548, 0.548, 0.55, 0.55, 0.552, 0.554, 0.556, 0.558, 0.561, 0.564,
+  0.567, 0.57, 0.574, 0.578, 0.582, 0.586, 0.59, 0.595, 0.6, 0.605, 0.61, 0.615,
+  0.621, 0.626, 0.632, 0.638, 0.644, 0.65, 0.656, 0.663, 0.669, 0.676, 0.682, 0.69,
+  0.696, 0.703, 0.71, 0.717, 0.724, 0.731, 0.738, 0.744, 0.751, 0.758, 0.765, 0.772,
+  0.779, 0.786, 0.793, 0.799, 0.806, 0.813, 0.819, 0.825, 0.831, 0.838, 0.844, 0.85,
+  0.856,
+];
 /** Where the standing phone of the last frame ends. */
 const standBottom = 0.991;
 // How long the turn runs, the hold after it, the rise and its curve, the pacing of the frames and
@@ -60,6 +76,8 @@ export function HeroScroll({ children, alt }: { children: ReactNode; alt: string
 
     const frames: HTMLImageElement[] = [];
     const loaded: boolean[] = [];
+    /** The frame the turn starts on (the render's earlier ones are skipped). */
+    let first = 0;
     let drawn = -1;
     let startY = 0;
     /** The scroll position at which the last frame lands. */
@@ -69,10 +87,11 @@ export function HeroScroll({ children, alt }: { children: ReactNode; alt: string
     let rise = cubicBezier(...tuning.current.riseEase);
     let turn = cubicBezier(...tuning.current.turnEase);
 
-    /** The closest frame that has arrived, so a fast scroll never shows a blank phone. */
+    /** The closest frame that has arrived (from the turn's first on), so a fast scroll never shows a
+     *  blank phone. */
     const nearest = (index: number) => {
-      for (let step = 0; step < frameCount; step++) {
-        if (loaded[index - step]) return index - step;
+      for (let step = 0; step < total; step++) {
+        if (index - step >= first && loaded[index - step]) return index - step;
         if (loaded[index + step]) return index + step;
       }
       return -1;
@@ -91,7 +110,7 @@ export function HeroScroll({ children, alt }: { children: ReactNode; alt: string
       const progress = clamp(window.scrollY / end);
       const risen = rise(clamp(progress / tuning.current.riseShare));
       phoneEl.style.translate = `0 ${(startY * (1 - risen)).toFixed(1)}px`;
-      draw(Math.round(clamp(turn(progress)) * (frameCount - 1)));
+      draw(first + Math.round(clamp(turn(progress)) * (total - 1 - first)));
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -103,6 +122,8 @@ export function HeroScroll({ children, alt }: { children: ReactNode; alt: string
     // track is the stage plus the scroll from there to the end of the hold.
     const measure = () => {
       const { overrun, hold, fold, gap } = tuning.current;
+      const flatTop = flatTops[first];
+      const flatBottom = flatBottoms[first];
       const density = Math.min(window.devicePixelRatio || 1, 2);
       const width = phoneEl.offsetWidth;
       const height = phoneEl.offsetHeight;
@@ -134,27 +155,41 @@ export function HeroScroll({ children, alt }: { children: ReactNode; alt: string
       update();
     };
 
-    // The first frame first, then the rest in order, a few at a time.
-    let queued = 0;
+    // The turn's first frame first, then the rest in order, a few at a time. If the start moves
+    // earlier (DialKit), the frames now needed go to the front of the line.
+    let pending: number[] = [];
+    let active = 0;
     const loadNext = () => {
-      if (!alive || queued >= frameCount) return;
-      const index = queued++;
+      if (!alive) return;
+      const index = pending.shift();
+      if (index === undefined) return;
+      active++;
       const image = new window.Image();
       image.decoding = "async";
-      image.onload = () => {
-        loaded[index] = true;
-        if (alive) schedule();
+      const done = (ok: boolean) => {
+        active--;
+        if (ok) loaded[index] = true;
+        if (alive && ok) schedule();
         loadNext();
       };
-      image.onerror = loadNext;
+      image.onload = () => done(true);
+      image.onerror = () => done(false);
       image.src = frameSrc(index);
       frames[index] = image;
     };
-    for (let i = 0; i < parallel; i++) loadNext();
+    const startAt = (frameNumber: number) => {
+      first = Math.min(latestStart, Math.max(0, Math.round(frameNumber)));
+      const wanted: number[] = [];
+      for (let n = first; n < total; n++) if (!frames[n]) wanted.push(n);
+      pending = [...wanted, ...pending.filter((n) => !wanted.includes(n))];
+      while (active < parallel && pending.length) loadNext();
+    };
+    startAt(tuning.current.startFrame);
 
     remeasure.current = () => {
       rise = cubicBezier(...tuning.current.riseEase);
       turn = cubicBezier(...tuning.current.turnEase);
+      startAt(tuning.current.startFrame);
       measure();
     };
     const resize = new ResizeObserver(measure);

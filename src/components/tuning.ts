@@ -51,6 +51,9 @@ export const defaults = {
     riseEase: [0.455, 0.03, 0.57, 1.08] as Bezier,
     /** How the frames pace out over the scroll: about linear, as the render was timed. */
     turnEase: [0, 0, 1, 0.99] as Bezier,
+    /** The render's frame the turn starts on: the earlier ones are skipped, so the phone starts tilted
+     *  up rather than nearly edge-on (0 = edge-on; up to 60). */
+    startFrame: 24,
     /** The flat phone first lies `fold` px above the viewport's bottom edge and at least `gap` px
      *  below the copy; where that's too little room it starts lower, partly under the fold. Always at
      *  full size: growing while it turns reads as a second, separate movement. */

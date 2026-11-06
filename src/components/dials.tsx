@@ -140,6 +140,8 @@ export function Dials() {
         riseShare: range(d.heroScroll.riseShare, 0.1, 1, 0.01),
         riseCurve: curve(d.heroScroll.riseEase),
         turnCurve: curve(d.heroScroll.turnEase),
+        /** The render's frame the turn starts on: higher starts the phone more tilted up. */
+        tilt: range(d.heroScroll.startFrame, 0, 60, 1),
         start: {
           _collapsed: true,
           fold: range(d.heroScroll.fold, 0, 200, 1),
@@ -283,6 +285,7 @@ export function Dials() {
       turnEase: toCss(h.phone.turnCurve, d.heroScroll.turnEase).ease,
       fold: h.phone.start.fold,
       gap: h.phone.start.gap,
+      startFrame: h.phone.tilt,
     });
     setTuning("backdrop", {
       from: h.background.from,

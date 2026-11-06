@@ -1,14 +1,16 @@
 "use client";
 
 import { ArrowRight, Bell } from "lucide-react";
-import { useActionState, useId, useState } from "react";
+import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { joinLaunchList, type LaunchListState } from "@/app/actions/launch-list";
 
 /**
  * The hero's call to action until the app is out: an outlined tile, the tile button's size and type
- * ("Get notified"). Pressed, it becomes an email field in the same tile, with an arrow
+ * ("Launching soon", and a bell in a pill that says "Notify me"). Pressed, it becomes an email field in the same tile, with an arrow
  * to send; then a thank-you. The address goes to the launch list (actions/launch-list.ts). It shows
- * twice on the landing page — centred in the hero, and set left in the footer (`align`).
+ * twice on the landing page — centred in the hero, and set left in the footer (`align`). Opened but
+ * left empty, a click or tap outside it (or Escape) closes it back to "Launching soon"; once something
+ * is typed, it stays open.
  */
 export function NotifyMe({ align = "center" }: { align?: "center" | "start" }) {
   const emailId = useId();
@@ -17,6 +19,36 @@ export function NotifyMe({ align = "center" }: { align?: "center" | "start" }) {
   const [email, setEmail] = useState("");
   const [state, action, pending] = useActionState<LaunchListState, FormData>(joinLaunchList, { status: "idle" });
   const tile = "flex h-14 w-full max-w-[360px] items-center rounded-tile border border-ink/35 text-[17px] text-ink";
+  const field = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  /** Escape closed it: give the focus back to the button it came from. */
+  const refocus = useRef(false);
+
+  // Open and still empty: a press outside it, or Escape, closes it again.
+  useEffect(() => {
+    if (!open || email.trim() || pending) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (field.current && event.target instanceof Node && field.current.contains(event.target)) return;
+      setOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      refocus.current = true;
+      setOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open, email, pending]);
+
+  useEffect(() => {
+    if (open || !refocus.current) return;
+    refocus.current = false;
+    button.current?.focus();
+  }, [open]);
 
   if (state.status === "done") {
     return (
@@ -29,18 +61,26 @@ export function NotifyMe({ align = "center" }: { align?: "center" | "start" }) {
   if (!open) {
     return (
       <button
+        ref={button}
         type="button"
         onClick={() => setOpen(true)}
-        className={`${tile} group justify-between gap-6 px-5 transition-[border-color,scale] duration-150 ease-out hover:border-ink/70 active:scale-[0.98] motion-reduce:active:scale-100`}
+        className={`${tile} group justify-between gap-4 pl-5 pr-2.5 transition-[border-color,scale] duration-150 ease-out hover:border-ink/70 active:scale-[0.98] motion-reduce:active:scale-100`}
       >
-        <span>Get notified</span>
-        <Bell aria-hidden className="size-[18px]" strokeWidth={1.75} />
+        <span>Launching soon</span>
+        {/* The bell in a pill, saying what the press does. */}
+        <span className="flex items-center gap-1.5 rounded-full border border-ink/25 px-3 py-1.5 text-[14px] transition-colors duration-150 ease-out group-hover:bg-ink/10">
+          <Bell aria-hidden className="size-[15px]" strokeWidth={1.75} />
+          Notify me
+        </span>
       </button>
     );
   }
 
   return (
-    <div className={`flex w-full max-w-[360px] flex-col gap-3 ${align === "center" ? "items-center" : "items-start"}`}>
+    <div
+      ref={field}
+      className={`flex w-full max-w-[360px] flex-col gap-3 ${align === "center" ? "items-center" : "items-start"}`}
+    >
       <form action={action} className={`${tile} focus-within:border-ink/70`}>
         <label htmlFor={emailId} className="sr-only">
           Email address
