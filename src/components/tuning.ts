@@ -72,6 +72,8 @@ export const defaults = {
    *  hero's copy and phone step in further apart, as the page's opening. */
   revealBySection: {
     hero: { ...reveal, staggerMs: 165 },
+    /** What you get: no travel — the heading fades in, the tiles fade and grow from 95%. */
+    bento: { ...reveal, distance: 0, staggerMs: 200, visualDistance: 0, visualScale: 0.95 },
   } as Partial<Record<SectionId, RevealSettings | null>>,
   /** The hero's E·S·P rings walking through a deposit (esp-rings.tsx). */
   rings: { stepMs: 1500 },
@@ -101,12 +103,12 @@ export const defaults = {
   },
   /** The fleeting-feeling piles (feeling-piles.tsx): a deposit every `stepMs`; each square lands,
    *  sinks or fades over `dropMs`. */
-  piles: { stepMs: 700, dropMs: 700 },
+  piles: { stepMs: 800, dropMs: 525 },
   /** The Split bands (split-bands.tsx): equal strips for `holdMs`, then each rises over `riseMs`,
    *  `staggerMs` after the one below (0: all together). */
-  split: { holdMs: 400, riseMs: 1600, staggerMs: 0 },
+  split: { holdMs: 400, riseMs: 1200, staggerMs: 200 },
   /** The deposits calendar (deposit-calendar.tsx): "today" moves on a day every `dayMs`. */
-  calendar: { dayMs: 220 },
+  calendar: { dayMs: 700 },
   /** The Flip back pile (stack-deck.tsx), which moves on by itself… */
   flipBackStack: { ...stack, autoplayMs: 6000 },
   /** Why it works' stacking cards (why-section.tsx): each card beneath shrinks `scaleStep` for every

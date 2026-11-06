@@ -1,4 +1,6 @@
 "use client";
+// @refresh reset — on any hot update (tuning.ts too) the panels remount: kept state would read new
+// defaults as a switch flipped (useSectionReveal) and save the wrong values under the new fingerprint.
 
 import { DialRoot, useDialKitController } from "dialkit";
 import "dialkit/styles.css";
