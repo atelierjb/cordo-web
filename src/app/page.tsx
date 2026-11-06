@@ -102,7 +102,8 @@ export default function Home() {
           </Reveal>
           <Reveal order={1}>
             <h1 className="mt-7 text-display">
-              You’re more capable <br className="max-sm:hidden" />
+              {/* "capable" catches the light now and then (globals.css › .shiny-word). */}
+              You’re more <span className="shiny-word">capable</span> <br className="max-sm:hidden" />
               than you think.
             </h1>
           </Reveal>
