@@ -116,8 +116,8 @@
   color: var(--color-ink);
 }
 
-/* Type over the ground's turn to night at the bottom of the landing page (Why it works): the ink and
-   muted tokens switch from their light values to the night ones while the ground is mid-grey
+/* Type over the ground's turn to night at the bottom of the landing page (the closing lines): the ink
+   and muted tokens switch from their light values to the night ones while the ground is mid-grey
    (by default --page-dark 0.45 → 0.55: --night-type-at and --night-type-span, hero-backdrop.tsx,
    tuning.ts › night). Mixed at the ground's own pace they'd match it halfway and vanish; switched
    quickly in the middle, either reads on the grey. */
@@ -127,6 +127,7 @@
   );
   --color-ink: color-mix(in oklab, #ecece8 var(--night-type), #161a22);
   --color-muted-strong: color-mix(in oklab, #ecece899 var(--night-type), #161a2294);
+  --color-muted: color-mix(in oklab, #ecece866 var(--night-type), #161a2266);
   color: var(--color-ink);
 }
 
@@ -330,21 +331,26 @@ html.js .reveal[data-resetting] * {
   color: #fff;
 }
 
-/* The reframe (reframe.tsx), tied to the scroll. --p (0–1) is how far through its fill the heading
-   is. Each word sits at --at along a fill --length words long and fills in over --soft words of it:
-   from a faint grey (--fill-from, set per line so both start alike) to its colour. Opacity, not
-   colour, so a word keeps whatever its line (or the mark) gives it. No transition: the scroll is the
-   animation. Once filled, the heading is [data-marked]: "what you did" is marked like the other
-   highlighted words — the box sweeps across from the left (over --mark-ms) and the words turn blue,
-   like a highlighter; scrolling back takes it away. Without motion or script it's all simply in. */
+/* Words that fill in with the scroll (scroll-fill.tsx: the reframe, the closing lines). --p (0–1) is
+   how far through its fill the heading is. Each word sits at --at along a fill --length words long and
+   fills in over --soft words of it: from a faint grey (--fill-from, set per line so all start alike)
+   to its colour. Opacity, not colour, so a word keeps whatever its line (or a mark) gives it. No
+   transition: the scroll is the animation. Without motion or script they're simply in. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js .scroll-fill {
+    --fill: clamp(0, (var(--p, 0) * var(--length) - var(--at)) / var(--soft), 1);
+    opacity: calc(var(--fill-from, 0.12) + (1 - var(--fill-from, 0.12)) * var(--fill));
+  }
+}
+
+/* The reframe's "what you did" (reframe.tsx): once its words are filled, the heading is
+   [data-marked] and it's marked like the other highlighted words — the box sweeps across from the
+   left (over --mark-ms) and the words turn blue, like a highlighter; scrolling back takes it away.
+   Without motion or script it's simply marked. */
 .reframe-word {
   color: var(--color-blue-text);
 }
 @media (prefers-reduced-motion: no-preference) {
-  html.js .reframe-fill {
-    --fill: clamp(0, (var(--p, 0) * var(--length) - var(--at)) / var(--soft), 1);
-    opacity: calc(var(--fill-from, 0.12) + (1 - var(--fill-from, 0.12)) * var(--fill));
-  }
   html.js .reframe-word {
     color: inherit;
     transition: color 400ms ease-out;
@@ -436,13 +442,6 @@ html.js .reveal[data-resetting] * {
     box-shadow: none;
   }
   html.js .deposit-calendar:not([data-ready="true"]) > span > span {
-    opacity: 0;
-  }
-  /* The wide calendar's next month waits, unseen and taking no room, until the first month is done. */
-  html.js .calendar-next:not([data-ready="true"]) {
-    grid-template-rows: 0fr !important;
-  }
-  html.js .deposit-calendar-next:not([data-ready="true"]) {
     opacity: 0;
   }
 }

@@ -18,7 +18,8 @@ export type SectionId =
   | "bento"
   | "flipBack"
   | "privacy"
-  | "why";
+  | "why"
+  | "closing";
 
 /** Headings, tiles and visuals rising into view (reveal.tsx). */
 const reveal = {
@@ -120,11 +121,13 @@ export const defaults = {
   /** Why it works' stacking cards (why-section.tsx): each card beneath shrinks `scaleStep` for every
    *  card that comes over it, and each pins `peek` px lower than the one before. */
   whyCards: { scaleStep: 0.03, peek: 14 },
-  /** The ground turning night over Why it works (hero-backdrop.tsx), counted in cards: 1–4 is the
-   *  moment that card lands (1: the heading and first card pin), fractions in between. It starts at
-   *  `start` and is night at `end`, on `ease`. The heading's type switches from dark to light while
-   *  the fade is `typeAt` of the way through, over `typeSpan` of it. */
-  night: { start: 3.45, end: 4, ease: [0, 0, 1, 1] as Bezier, typeAt: 0.5, typeSpan: 0.1 },
+  /** The ground turning night over the closing lines (hero-backdrop.tsx): it starts as the heading's
+   *  middle is `start` of the way down the viewport (1: its bottom edge) and is night when it's at
+   *  `end`, on `ease`. Its type switches from dark to light while the fade is `typeAt` of the way
+   *  through, over `typeSpan` of it. */
+  night: { start: 0.95, end: 0.55, ease: [0, 0, 1, 1] as Bezier, typeAt: 0.5, typeSpan: 0.1 },
+  /** The closing lines (closing.tsx), filling in with the scroll like the reframe (scroll-fill.tsx). */
+  closing: { faint: 0.12, soft: 2.5, linePause: 1, startAt: 0.75, endAt: 0.35 },
   /** The reframe (reframe.tsx), tied to the scroll: every word starts at `faint` (the grey's
    *  opacity) and they fill in, `soft` words at a time, with a `linePause` (in words) between the lines,
    *  while the heading's middle travels from `startAt` to `endAt` of the viewport's height (1: the

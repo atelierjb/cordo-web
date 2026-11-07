@@ -26,8 +26,9 @@ export function SiteNav() {
 /**
  * The footer, on night (the dark tokens): on the landing page the ground has already turned night
  * over Why it works (hero-backdrop.tsx), so it carries straight on; the other pages end on a night
- * band. The mark in the top-left corner; what Cordo isn't and what it is, with the launch sign-up
- * under it (the right three-fifths from lg, under the mark below that); then a white hairline across the
+ * band. The mark in the top-left corner; the launch sign-up beside it (the right three-fifths from lg,
+ * under the mark below that) — what Cordo isn't and what it is now close the landing page above it
+ * (closing.tsx); then a white hairline across the
  * content's width with the copyright, and Privacy, Terms and Contact, on one row beneath it.
  * (pen.dev › "Footer — blue box on night", without the box.)
  */
@@ -45,18 +46,6 @@ export function SiteFooter() {
             </div>
             <div className="flex flex-col gap-[42px] lg:flex-1 lg:gap-[60px]">
               <Reveal>
-                <p className="text-headline text-white">
-                  Not a pep talk.
-                  <br />
-                  Not a journal.
-                  <br />
-                  Not a quick fix.
-                  <br />
-                  <br />
-                  Just you, and the proof.
-                </p>
-              </Reveal>
-              <Reveal order={1}>
                 <NotifyMe align="start" />
               </Reveal>
             </div>

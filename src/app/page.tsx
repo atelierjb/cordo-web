@@ -18,6 +18,7 @@ import { StackDeck } from "@/components/stack-deck";
 import { Container, Eyebrow } from "@/components/ui";
 import { TickingBalance } from "@/components/ticking-balance";
 import { Reframe } from "@/components/reframe";
+import { Closing } from "@/components/closing";
 import { WhySection } from "@/components/why-section";
 
 // The landing page — pen.dev "Cordo — Website explorations" › "A++ · Sharp · Centred · StoryBrand",
@@ -295,9 +296,16 @@ export default function Home() {
 
       {/* Why it works */}
       <DialSection dial="why" id="why-it-works" className="scroll-mt-6">
-        {/* Twice the usual bottom padding: room on night between the last card and the footer's box. */}
-        <Container className="pb-[230px] pt-24 lg:pb-[336px] lg:pt-[120px]">
+        <Container className="pb-[115px] pt-24 lg:pb-[144px] lg:pt-[120px]">
           <WhySection />
+        </Container>
+      </DialSection>
+
+      {/* The closing lines — text only, like the reframe; the ground turns to night under them, into the
+          footer (closing.tsx). */}
+      <DialSection dial="closing">
+        <Container className="flex flex-col items-center py-[230px] text-center lg:py-[288px]">
+          <Closing />
         </Container>
       </DialSection>
 

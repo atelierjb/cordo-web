@@ -56,10 +56,6 @@ export function WhySection() {
         natural += li.offsetHeight + gap;
       }
       timing.current = { lands, cover: card.offsetHeight };
-      // Where each card lands, for the ground's turn to night (hero-backdrop.tsx, counted in cards):
-      // the first when the heading block pins, the others from above.
-      const pinned = block.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(block).top) || 0);
-      box.dataset.nightLands = [pinned, ...lands.slice(1)].map(Math.round).join(",");
     };
     measure();
     // The page above can change height too (fonts, images), which moves where the stack starts.
@@ -82,7 +78,7 @@ export function WhySection() {
     // keeps the same bottom edge (padding below the higher ones), so the whole pile lets go together.
     <div
       ref={root}
-      className="night-fade relative flex w-full flex-col items-center [--card-h:min(420px,58svh)] sm:[--card-h:min(440px,58svh)]"
+      className="relative flex w-full flex-col items-center [--card-h:min(420px,58svh)] sm:[--card-h:min(440px,58svh)]"
       style={
         {
           "--peek": `${peek}px`,

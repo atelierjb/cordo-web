@@ -280,17 +280,35 @@ export function Dials() {
         scaleStep: range(d.whyCards.scaleStep, 0, 0.1, 0.005),
         peek: range(d.whyCards.peek, 0, 48, 1),
       },
+      replay: action,
+    },
+    section("why"),
+  );
+
+  const closing = useDialKitController(
+    "Closing lines",
+    {
+      words: {
+        _collapsed: true,
+        faint: range(d.closing.faint, 0, 0.6, 0.01),
+        soft: range(d.closing.soft, 0.5, 8, 0.1),
+        linePause: range(d.closing.linePause, 0, 6, 0.1),
+      },
+      scroll: {
+        _collapsed: true,
+        startAt: range(d.closing.startAt, 0.3, 1.5, 0.01),
+        endAt: range(d.closing.endAt, 0, 1, 0.01),
+      },
       night: {
         _collapsed: true,
-        start: range(d.night.start, 1, 4.5, 0.05),
-        end: range(d.night.end, 1, 4.5, 0.05),
+        start: range(d.night.start, 0.3, 1.5, 0.01),
+        end: range(d.night.end, 0, 1, 0.01),
         curve: curve(d.night.ease),
         typeAt: range(d.night.typeAt, 0, 1, 0.01),
         typeSpan: range(d.night.typeSpan, 0.01, 1, 0.01),
       },
-      replay: action,
     },
-    section("why"),
+    section("closing"),
   );
 
 
@@ -391,16 +409,28 @@ export function Dials() {
       setTuning("whyCards", { scaleStep: wy.cards.scaleStep, peek: wy.cards.peek }),
     [wy],
   );
+  const cl = closing.values;
+  useEffect(
+    () =>
+      setTuning("closing", {
+        faint: cl.words.faint,
+        soft: cl.words.soft,
+        linePause: cl.words.linePause,
+        startAt: cl.scroll.startAt,
+        endAt: cl.scroll.endAt,
+      }),
+    [cl],
+  );
   useEffect(
     () =>
       setTuning("night", {
-        start: wy.night.start,
-        end: wy.night.end,
-        ease: toCss(wy.night.curve, d.night.ease).ease,
-        typeAt: wy.night.typeAt,
-        typeSpan: wy.night.typeSpan,
+        start: cl.night.start,
+        end: cl.night.end,
+        ease: toCss(cl.night.curve, d.night.ease).ease,
+        typeAt: cl.night.typeAt,
+        typeSpan: cl.night.typeSpan,
       }),
-    [wy],
+    [cl],
   );
 
   useSectionReveal("hero", hero, pw);

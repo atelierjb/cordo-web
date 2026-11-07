@@ -13,23 +13,17 @@ import { useTuning, useTuningRef } from "./tuning";
 // --page-bg on <html>, which html and body paint (globals.css), and clears it on leaving the page,
 // so other pages keep the plain ground. The fade follows the scroll; it isn't motion to reduce.
 //
-// At the bottom of the page it turns back to night, over Why it works: why-section.tsx marks where
-// each of its cards lands (data-night-lands, page scroll px), and tuning.ts › night says between
-// which of them the fade runs (in cards, fractions in between), so the footer's blue box sits on
-// night like the hero. --page-dark (0 pale … 1 night) goes on <html> too, with where the heading's
-// type switches over (--night-type-at, --night-type-span), for type that has to stay readable as the
-// ground changes under it (globals.css › .night-fade).
+// At the bottom of the page it turns back to night, over the closing lines (closing.tsx, marked
+// data-night): tuning.ts › night says over which stretch of the viewport that heading's middle travels
+// while it fades, so the footer carries straight on in night, like the hero. --page-dark (0 pale … 1
+// night) goes on <html> too, with where the heading's type switches over (--night-type-at,
+// --night-type-span), for type that has to stay readable as the ground changes under it
+// (globals.css › .night-fade).
 
 const from = 0.9;
 const to = 0.4;
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
-
-/** The scroll at card `at` (1-based, fractional) from the cards' landings, carried on past either end. */
-function atCard(lands: number[], at: number) {
-  const i = Math.min(lands.length - 2, Math.max(0, Math.floor(at - 1)));
-  return lands[i] + (lands[i + 1] - lands[i]) * (at - 1 - i);
-}
 
 export function HeroBackdrop({ until }: { until: string }) {
   /** Repaints with new settings. */
@@ -41,6 +35,7 @@ export function HeroBackdrop({ until }: { until: string }) {
   useEffect(() => {
     const target = document.getElementById(until);
     const hero = document.querySelector<HTMLElement>(".hero-scroll");
+    const nightFrom = document.querySelector<HTMLElement>("[data-night]");
     if (!target) return;
     const root = document.documentElement;
     let frame = 0;
@@ -55,15 +50,12 @@ export function HeroBackdrop({ until }: { until: string }) {
       const lit = turnEnd
         ? ease(clamp((window.scrollY / turnEnd - turnFrom) / Math.max(0.001, turnTo - turnFrom)))
         : clamp((height * from - target.getBoundingClientRect().top) / (height * (from - to)));
-      const lands = document
-        .querySelector<HTMLElement>("[data-night-lands]")
-        ?.dataset.nightLands?.split(",")
-        .map(Number);
       let dark = 0;
-      if (lands && lands.length > 1) {
-        const start = atCard(lands, night.current.start);
-        const end = atCard(lands, night.current.end);
-        dark = end > start ? nightEase(clamp((window.scrollY - start) / (end - start))) : window.scrollY >= end ? 1 : 0;
+      const closing = nightFrom?.getBoundingClientRect();
+      if (closing) {
+        const { start, end } = night.current;
+        const middle = (closing.top + closing.height / 2) / height;
+        dark = start > end ? nightEase(clamp((start - middle) / (start - end))) : middle <= end ? 1 : 0;
       }
       const light = clamp(lit) * (1 - clamp(dark));
       root.style.setProperty(
