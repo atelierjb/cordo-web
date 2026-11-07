@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { LeadParagraph, TextPage } from "@/components/legal-page";
 import { TileButton } from "@/components/ui";
-import { brand, contactEmail, freeTrialDays } from "@/content/site";
+import { brand, contactEmail, freeTrialMonths } from "@/content/site";
 
 export const metadata: Metadata = {
   title: "Support",
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 const answers = [
   {
     lead: "Your free trial.",
-    body: `${brand} starts with a ${freeTrialDays}-day free trial of the whole app. It renews as the plan you chose unless you cancel at least 24 hours before it ends. Cancel anytime under Settings › Membership, or in the Settings app › your name › Subscriptions.`,
+    body: `${brand} starts with a ${freeTrialMonths}-month free trial of the whole app. It renews as the plan you chose unless you cancel at least 24 hours before it ends. Cancel anytime under Settings › Membership, or in the Settings app › your name › Subscriptions.`,
   },
   {
     lead: "Restore purchase.",

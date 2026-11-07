@@ -1,7 +1,7 @@
 // The public copy of the app's legal text — App/Features/Onboarding/LegalDocument.swift. App Store
 // Connect links here, so it must say exactly what the app says: change both together. One section is
 // the website's own and isn't in the app: the privacy policy's "This website's launch list".
-import { brand, contactEmail, freeTrialDays, legalUpdated } from "./site";
+import { brand, contactEmail, freeTrialMonths, legalUpdated } from "./site";
 
 export type LegalSection = { lead?: string; body: string };
 export type LegalDocument = { slug: "terms" | "privacy"; title: string; summary: string; sections: LegalSection[] };
@@ -21,7 +21,7 @@ export const terms: LegalDocument = {
     },
     {
       lead: "Membership.",
-      body: `${brand} starts with a ${freeTrialDays}-day free trial, then renews as the annual or monthly plan you chose, at the price shown when you subscribe. Payment is charged to your Apple Account when the trial ends, and the subscription renews automatically unless you cancel at least 24 hours before the end of the current period. Manage or cancel anytime in the Settings app › your name › Subscriptions. A one-time Lifetime purchase is also available. Refunds are handled by Apple.`,
+      body: `${brand} starts with a ${freeTrialMonths}-month free trial, then renews as the annual or monthly plan you chose, at the price shown when you subscribe. Payment is charged to your Apple Account when the trial ends, and the subscription renews automatically unless you cancel at least 24 hours before the end of the current period. Manage or cancel anytime in the Settings app › your name › Subscriptions. A one-time Lifetime purchase is also available. Refunds are handled by Apple.`,
     },
     {
       lead: "If your membership ends.",
