@@ -97,12 +97,13 @@ export const defaults = {
   /** The Total deposits number (ticking-balance.tsx), counting as on the app's Home screen
    *  (CountUpNumber.swift): up from `rampBy` below its number over `rampMs`, faster and faster, then a
    *  pop — up to `popScale` over `popUpMs`, back on a no-bounce spring over `popBackMs`; then up by
-   *  one, popping, every `tickMs`. The count and the pop are the app's own values. */
+   *  one, popping, every `tickMs`. The count and the pop's timing are the app's own; the pop is much
+   *  smaller than the app's 1.42 — at this size, that much read as a bounce. */
   balance: {
     tickMs: 1600,
     rampBy: 10,
     rampMs: 550,
-    popScale: 1.42,
+    popScale: 1.08,
     popUpMs: 130,
     popBackMs: 360,
   },
