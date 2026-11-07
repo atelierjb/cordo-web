@@ -55,7 +55,7 @@ export function SiteFooter() {
   return (
     <footer className="theme-dark bg-night">
       <Container>
-        <div className="grid gap-14 pb-10 pt-10 shadow-[inset_0_0.75px_0_white] lg:grid-cols-5 lg:gap-x-12 lg:gap-y-32 lg:pb-12 lg:pt-14">
+        <div className="grid gap-14 pb-10 pt-8 shadow-[inset_0_0.75px_0_white] lg:grid-cols-5 lg:gap-x-12 lg:gap-y-32 lg:pb-12 lg:pt-10">
           {/* The app's Home screen mark: it assembles as it comes into view, and again on hover. */}
           <div className="lg:col-span-2">
             <AnimatedMark className="w-11 text-white lg:w-16" title={brand} />
@@ -83,7 +83,8 @@ export function SiteFooter() {
         </div>
         <div className="grid gap-3 py-6 text-[13px] shadow-[inset_0_0.75px_0_white] sm:py-7 sm:text-sm lg:grid-cols-5 lg:gap-12">
           <p className="text-white lg:col-span-2">© 2026 inCordo</p>
-          <p className="text-pretty text-[12px] leading-[1.5] text-white/50 lg:col-span-3">
+          <p id="esp-note" className="scroll-mt-24 text-pretty text-[12px] leading-[1.5] text-white/50 lg:col-span-3">
+            <sup className="mr-0.5">1</sup>
             The E-S-P method comes from Dr. Nate Zinsser, director of West Point’s Performance Psychology
             Program, and his book <cite className="not-italic">The Confident Mind</cite>. inCordo is an
             independent app, not affiliated with or endorsed by Dr. Zinsser.

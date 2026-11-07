@@ -189,7 +189,14 @@ export function EspPrompts() {
       </Reveal>
       <Reveal order={2}>
         <p className="mt-5 text-body text-muted-strong">
-          That’s the E-S-P method from sports psychologist Dr. Nate Zinsser. <br className="max-sm:hidden" />
+          That’s the E-S-P method from sports psychologist Dr. Nate Zinsser.
+          {/* Note 1: where the method comes from, in the footer's small print. */}
+          <sup className="ml-px">
+            <a href="#esp-note" aria-label="Note 1" className="transition-opacity hover:opacity-70">
+              1
+            </a>
+          </sup>{" "}
+          <br className="max-sm:hidden" />
           Answer one or all three, in your own words, whenever it suits you. Save it, and that’s a deposit.
         </p>
       </Reveal>

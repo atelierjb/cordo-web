@@ -109,7 +109,9 @@ export default function Home() {
               {/* The mark set in the line: about cap height, on the baseline, in the text's own colour. */}
               <Mark className="mr-[0.25em] inline-block h-[0.78em] w-auto align-[-0.04em]" />
               {/* "effort", "success" and "progress" light up in turn with the E·S·P rings above (esp-rings.tsx). */}
-              inCordo is a daily confidence practice. Write down what you actually did: the{" "}
+              inCordo is a daily confidence practice.
+              <br />
+              Write down what you actually did: the{" "}
               <span data-esp-word="0">effort</span>, a <span data-esp-word="1">success</span>, a bit of{" "}
               <span data-esp-word="2">progress</span>. Then watch the proof add up.
             </p>
@@ -272,7 +274,7 @@ export default function Home() {
             sub="What you write stays between you and your phone. We never see it."
           />
           <Reveal kind="visual" className="mt-8 w-full sm:mt-10">
-            <ul className="grid w-full gap-2 text-left sm:grid-cols-2">
+            <ul className="mx-auto grid w-full max-w-[880px] gap-2 text-left sm:grid-cols-2">
               {promises.map(({ icon: Icon, title, body }) => (
                 <li
                   key={title}
