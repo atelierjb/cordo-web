@@ -330,39 +330,35 @@ html.js .reveal[data-resetting] * {
   color: #fff;
 }
 
-/* The reframe's "what you did" (reframe.tsx): marked like the other highlighted words — blue on
-   the blue tint. Where it animates, the mark waits until its line has come in (--mark-delay), then
-   the box sweeps across from the left (over --mark-ms) and the words turn blue, like a highlighter.
-   Without motion or script it's simply marked. */
+/* The reframe (reframe.tsx), tied to the scroll. --p (0–1) is how far through its fill the heading
+   is. Each word sits at --at along a fill --length words long and fills in over --soft words of it:
+   from a faint grey (--fill-from, set per line so both start alike) to its colour. Opacity, not
+   colour, so a word keeps whatever its line (or the mark) gives it. No transition: the scroll is the
+   animation. Once filled, the heading is [data-marked]: "what you did" is marked like the other
+   highlighted words — the box sweeps across from the left (over --mark-ms) and the words turn blue,
+   like a highlighter; scrolling back takes it away. Without motion or script it's all simply in. */
 .reframe-word {
   color: var(--color-blue-text);
 }
-/* Its words: in at a faint grey (--fill-from, set per line so both start alike), each filling in to
-   its colour at its turn (--fill-delay). Opacity, not colour, so a word keeps whatever colour its
-   line (or the mark) gives it — the mark's blue lands on top of the fill. */
 @media (prefers-reduced-motion: no-preference) {
   html.js .reframe-fill {
-    opacity: var(--fill-from, 0.12);
-    transition: opacity var(--fill-ms, 450ms) ease var(--fill-delay, 0ms);
+    --fill: clamp(0, (var(--p, 0) * var(--length) - var(--at)) / var(--soft), 1);
+    opacity: calc(var(--fill-from, 0.12) + (1 - var(--fill-from, 0.12)) * var(--fill));
   }
-  html.js .reveal[data-revealed] .reframe-fill {
-    opacity: 1;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
   html.js .reframe-word {
     color: inherit;
-    transition: color 500ms ease-out calc(var(--mark-delay, 1400ms) + 100ms);
+    transition: color 400ms ease-out;
   }
   html.js .reframe-box {
     transform-origin: 0 50%;
     scale: 0 1;
-    transition: scale var(--mark-ms, 600ms) cubic-bezier(0.23, 1, 0.32, 1) var(--mark-delay, 1400ms);
+    transition: scale var(--mark-ms, 600ms) cubic-bezier(0.23, 1, 0.32, 1);
   }
-  html.js .reveal[data-revealed] .reframe-word {
+  html.js .reframe[data-marked] .reframe-word {
     color: var(--color-blue-text);
+    transition-delay: 100ms;
   }
-  html.js .reveal[data-revealed] .reframe-box {
+  html.js .reframe[data-marked] .reframe-box {
     scale: 1 1;
   }
 }

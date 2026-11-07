@@ -188,17 +188,15 @@ export function Dials() {
       words: {
         _collapsed: true,
         faint: range(d.reframe.faint, 0, 0.6, 0.01),
-        start: range(d.reframe.startMs, 0, 2000, 25),
-        step: range(d.reframe.wordMs, 20, 600, 5),
-        fill: range(d.reframe.fillMs, 50, 2000, 25),
-        linePause: range(d.reframe.pauseMs, 0, 2000, 25),
+        soft: range(d.reframe.soft, 0.5, 8, 0.1),
+        linePause: range(d.reframe.linePause, 0, 6, 0.1),
       },
-      mark: {
+      scroll: {
         _collapsed: true,
-        delay: range(d.reframe.markDelayMs, 0, 3000, 25),
-        sweep: range(d.reframe.markMs, 100, 2000, 25),
+        startAt: range(d.reframe.startAt, 0.3, 1.5, 0.01),
+        endAt: range(d.reframe.endAt, 0, 1, 0.01),
       },
-      replay: action,
+      mark: { _collapsed: true, sweep: range(d.reframe.markMs, 100, 2000, 25) },
     },
     section("reframe"),
   );
@@ -338,12 +336,11 @@ export function Dials() {
   useEffect(
     () =>
       setTuning("reframe", {
-        startMs: rf.words.start,
-        wordMs: rf.words.step,
-        pauseMs: rf.words.linePause,
-        fillMs: rf.words.fill,
         faint: rf.words.faint,
-        markDelayMs: rf.mark.delay,
+        soft: rf.words.soft,
+        linePause: rf.words.linePause,
+        startAt: rf.scroll.startAt,
+        endAt: rf.scroll.endAt,
         markMs: rf.mark.sweep,
       }),
     [rf],
