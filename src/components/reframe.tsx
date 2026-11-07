@@ -23,7 +23,8 @@ export function Reframe() {
       <Reveal>
         <span className="block text-muted-strong">Other apps ask how your day was.</span>
       </Reveal>
-      <Reveal delay={pauseMs}>
+      {/* A little air between the two questions. */}
+      <Reveal delay={pauseMs} className="mt-[0.35em]">
         <span className="block">
           This one asks{" "}
           <span className="reframe-mark relative isolate inline-block" style={mark}>

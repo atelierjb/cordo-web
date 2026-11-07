@@ -231,13 +231,18 @@ export function Dials() {
       },
       balance: {
         _collapsed: true,
-        spin: {
+        count: {
           _collapsed: true,
-          count: range(d.balance.spinCount, 0, 200, 1),
-          motion: easing(d.balance.spinMs, d.balance.spinEase),
+          from: range(d.balance.rampBy, 0, 60, 1),
+          time: range(d.balance.rampMs, 100, 3000, 10),
+        },
+        pop: {
+          _collapsed: true,
+          scale: range(d.balance.popScale, 1, 2, 0.01),
+          up: range(d.balance.popUpMs, 0, 600, 5),
+          back: range(d.balance.popBackMs, 50, 1200, 10),
         },
         tick: range(d.balance.tickMs, 300, 4000, 50),
-        roll: easing(d.balance.rollMs, d.balance.rollEase),
       },
       replay: action,
     },
@@ -336,15 +341,13 @@ export function Dials() {
     setTuning("piles", { stepMs: bt.piles.step, dropMs: bt.piles.drop });
     setTuning("split", { holdMs: bt.split.hold, riseMs: bt.split.rise, staggerMs: bt.split.stagger });
     setTuning("calendar", { dayMs: bt.calendar.day });
-    const roll = toCss(bt.balance.roll, d.balance.rollEase);
-    const spin = toCss(bt.balance.spin.motion, d.balance.spinEase);
     setTuning("balance", {
       tickMs: bt.balance.tick,
-      rollMs: roll.ms,
-      rollEase: roll.ease,
-      spinCount: bt.balance.spin.count,
-      spinMs: spin.ms,
-      spinEase: spin.ease,
+      rampBy: bt.balance.count.from,
+      rampMs: bt.balance.count.time,
+      popScale: bt.balance.pop.scale,
+      popUpMs: bt.balance.pop.up,
+      popBackMs: bt.balance.pop.back,
     });
   }, [bt]);
 

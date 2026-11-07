@@ -312,6 +312,18 @@ html.js:not(.loader-seen) {
   }
 }
 
+/* The hero paragraph's "effort", "success" and "progress" (page.tsx): each lights up in white while
+   its ring above is the current one (esp-rings.tsx sets data-esp-current on the hero), fading as the
+   rings do. */
+[data-esp-word] {
+  transition: color 500ms ease-out;
+}
+[data-esp-current="0"] [data-esp-word="0"],
+[data-esp-current="1"] [data-esp-word="1"],
+[data-esp-current="2"] [data-esp-word="2"] {
+  color: #fff;
+}
+
 /* The reframe's "what you did" (reframe.tsx): marked like the other highlighted words — blue on
    the blue tint. Where it animates, the mark waits until its line has come in (--mark-delay), then
    the box sweeps across from the left (over --mark-ms) and the words turn blue, like a highlighter.

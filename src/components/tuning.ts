@@ -94,17 +94,17 @@ export const defaults = {
   },
   /** Three short prompts (esp-prompts.tsx). */
   prompts: { stepMs: 4200, typeMs: 16 },
-  /** The Total deposits odometer (ticking-balance.tsx): it spins up `spinCount` to its number over
-   *  `spinMs` on `spinEase` (fast, then slower and slower), then ticks up by one every `tickMs`. */
+  /** The Total deposits number (ticking-balance.tsx), counting as on the app's Home screen
+   *  (CountUpNumber.swift): up from `rampBy` below its number over `rampMs`, faster and faster, then a
+   *  pop — up to `popScale` over `popUpMs`, back on a no-bounce spring over `popBackMs`; then up by
+   *  one, popping, every `tickMs`. The count and the pop are the app's own values. */
   balance: {
     tickMs: 1600,
-    rollMs: 450,
-    rollEase: [0.23, 1, 0.32, 1] as Bezier,
-    spinCount: 20,
-    spinMs: 2200,
-    /** A sharp ease-out that runs a touch past the end — the count is held at the number, so it lands
-     *  early (about 1.4s in) rather than overshooting. Tuned in DialKit. */
-    spinEase: [0.15, 1.02, 0.59, 1.05] as Bezier,
+    rampBy: 10,
+    rampMs: 550,
+    popScale: 1.42,
+    popUpMs: 130,
+    popBackMs: 360,
   },
   /** The fleeting-feeling piles (feeling-piles.tsx): a deposit every `stepMs`; each square lands,
    *  sinks or fades over `dropMs`. */
