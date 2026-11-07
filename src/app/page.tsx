@@ -17,11 +17,12 @@ import { SplitBands } from "@/components/split-bands";
 import { StackDeck } from "@/components/stack-deck";
 import { Container, Eyebrow } from "@/components/ui";
 import { TickingBalance } from "@/components/ticking-balance";
+import { Reframe } from "@/components/reframe";
 import { WhySection } from "@/components/why-section";
 
 // The landing page — pen.dev "Cordo — Website explorations" › "A++ · Sharp · Centred · StoryBrand",
 // section by section: every section centred, its heading above its visual. Copy follows the app's
-// glossary (deposit / bank / balance; no streaks, nothing that says the balance "only goes up").
+// glossary (deposit / bank / balance; no streaks, no scores).
 
 const promises = [
   { icon: Smartphone, title: "On your device." },
@@ -30,7 +31,7 @@ const promises = [
   { icon: FileDown, title: "Export everything, anytime." },
 ];
 
-/** A bento tile's title: the card size, a step smaller on desktop (from lg), where five sit together. */
+/** A bento tile's title: the card size, a step smaller on desktop (from lg), where three sit together. */
 const bentoTitle = "text-card lg:text-[1.75rem]";
 
 /** Where a bento title breaks as designed: on a phone (one wide column) and from xl (three tiles of
@@ -39,25 +40,13 @@ function TitleBreak() {
   return <br className="sm:max-xl:hidden" />;
 }
 
-/** A light bento tile: its title at the top, its picture or list at the bottom, padded evenly. The
- *  tiles are portrait (4:5), growing if their content needs more, so both rows are the same height
- *  (the balance, beside Yours alone, stretches to its row). */
-function Tile({
-  id,
-  title,
-  portrait = false,
-  children,
-}: {
-  id?: string;
-  title: ReactNode;
-  portrait?: boolean;
-  children: ReactNode;
-}) {
+/** A light bento tile: its title at the top, its picture at the bottom, padded evenly. Portrait
+ *  (4:5), growing if their content needs more. */
+function Tile({ title, portrait = false, children }: { title: ReactNode; portrait?: boolean; children: ReactNode }) {
   return (
     <div
-      id={id}
       data-replay-on-hover={portrait || undefined}
-      className={`flex scroll-mt-24 flex-col justify-between gap-10 rounded-tile bg-tile p-7 sm:p-8 ${
+      className={`flex flex-col justify-between gap-10 rounded-tile bg-tile p-7 sm:p-8 ${
         portrait ? "aspect-[4/5] min-h-full" : "h-full"
       }`}
     >
@@ -98,16 +87,16 @@ export default function Home() {
           </Reveal>
           <Reveal order={1}>
             <h1 className="mt-7 text-display">
-              You’re more capable <br className="max-sm:hidden" />
+              Proof you’re more capable <br className="max-sm:hidden" />
               than you think.
             </h1>
           </Reveal>
           <Reveal order={2}>
-            <p className="mt-6 max-w-[720px] text-lead text-muted-strong">
+            <p className="mt-6 max-w-[576px] text-lead text-muted-strong">
               {/* The mark set in the line: about cap height, on the baseline, in the text's own colour. */}
               <Mark className="mr-[0.25em] inline-block h-[0.78em] w-auto align-[-0.04em]" />
-              inCordo is an app that helps build confidence from your own stack of deposits. Each deposit utilizes the
-              E-S-P framework, turning your focus away from what went wrong to what you actually did.
+              inCordo is a daily confidence practice. Write down what you actually did: the effort, a success, a
+              step forward. Then watch the proof add up.
             </p>
           </Reveal>
           <Reveal order={3} className="mt-8 flex w-full justify-center">
@@ -124,20 +113,28 @@ export default function Home() {
             eyebrow="The problem"
             title={
               <>
-                <BlurredLine scale={1.4}>You tend to forget your wins,</BlurredLine> <br />
-                while focusing too much on your misses.
+                <BlurredLine scale={1.4}>Your daily wins fade fast.</BlurredLine> <br />
+                Your misses stick around.
               </>
             }
             sub={
               <>
-                That’s how memory is wired. But how capable you feel shouldn’t depend on what you happen to
-                remember.
+                That’s how memory is wired, not a flaw in you. But how capable you feel shouldn’t depend on what
+                you happen to remember.
               </>
             }
           />
           <Reveal kind="visual" className="mt-8 w-full text-left sm:mt-14">
             <FadingWeek />
           </Reveal>
+        </Container>
+      </DialSection>
+
+      {/* Reframe — text only: the question other apps ask, then the one this one asks (reframe.tsx). */}
+      <DialSection dial="reframe">
+        {/* Twice the other sections' room: the statement stands on its own. */}
+        <Container className="flex flex-col items-center py-[230px] text-center lg:py-[288px]">
+          <Reframe />
         </Container>
       </DialSection>
 
@@ -153,28 +150,26 @@ export default function Home() {
         </Container>
       </DialSection>
 
-      {/* What you get — one bento: all your deposits, fleeting feeling to proof, yours alone (the
-          privacy promises), the focus areas, and the balance. */}
+      {/* It adds up (the nav's "What you get") — four tiles: the calendar, the fleeting feeling and the
+          focus areas on a row, the balance across the row below. */}
       <DialSection dial="bento" id="what-you-get">
         <Container className="flex flex-col items-center py-[115px] text-center lg:py-[144px]">
           <Heading
-            eyebrow="What you get"
-            title="Proof that adds up. And stays yours."
-            sub={
+            eyebrow="It adds up"
+            title={
               <>
-                Each deposit turns your focus to what you did, not just what went wrong.{" "}
-                <br className="max-sm:hidden" />
-                Every deposit adds to it, and nothing takes from it.
+                One deposit is small. <br />
+                Hundreds are hard to argue with.
               </>
             }
+            sub="Every deposit is kept, numbered and dated. Over weeks and months, it becomes a record your doubts can’t talk you out of."
           />
-          {/* All your deposits, fleeting feeling and the privacy promises; then the focus areas and the
-              balance. Three columns from lg, two from sm (the balance across both),
-              one on a phone, in the same order. Every tile's title is the same size (text-card). */}
+          {/* Three portrait tiles on a row from lg, the balance across the row below; from sm two by two
+              (the focus areas beside the balance), one column on a phone — no empty cells at any width. */}
           <div className="mt-8 grid w-full gap-2 text-left sm:mt-12 sm:grid-cols-2 lg:grid-cols-3">
-            {/* All your deposits: a month of the app's calendar. */}
+            {/* The calendar: a month of deposits. */}
             <Reveal kind="visual">
-              <Tile portrait title={<>All your deposits, <TitleBreak />safe in one place.</>}>
+              <Tile portrait title={<>Day by day, <TitleBreak />the proof piles up.</>}>
                 <DepositCalendar />
               </Tile>
             </Reveal>
@@ -195,39 +190,24 @@ export default function Home() {
               </Tile>
             </Reveal>
 
-            {/* Yours alone: the privacy promises, listed. Where the nav's Privacy link lands. */}
+            {/* Focus areas: the app's Split overview, each area's deposits counting up. */}
             <Reveal kind="visual" order={2}>
-              <Tile portrait id="privacy" title={<>This is your practice. <TitleBreak />Yours alone.</>}>
-                <ul className="flex flex-col divide-y divide-hairline">
-                  {promises.map(({ icon: Icon, title }) => (
-                    <li key={title} className="flex items-center gap-3 py-4 first:pt-0 last:pb-0">
-                      <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-blue-tint">
-                        <Icon aria-hidden className="size-3.5 text-blue" strokeWidth={1.75} />
-                      </span>
-                      <p className="text-[15px] leading-[1.3] tracking-[-0.01em]">{title}</p>
-                    </li>
-                  ))}
-                </ul>
-              </Tile>
-            </Reveal>
-
-            {/* Focus areas: the app's Split overview, rising into its shares. */}
-            <Reveal kind="visual">
-              <Tile portrait title={<>See your progress, <TitleBreak />area by area.</>}>
+              <Tile portrait title={<>See what you’re building, <TitleBreak />area by area.</>}>
                 {/* As tall as the tile leaves it under the title. */}
                 <SplitBands className="min-h-[220px] flex-1" />
               </Tile>
             </Reveal>
 
-            {/* The balance: the app's Total deposits, always ticking up. */}
-            <Reveal kind="visual" order={1} className="sm:col-span-2">
+            {/* The balance: the app's Total deposits, always ticking up — across the row from lg. */}
+            <Reveal kind="visual" className="lg:col-span-3">
               <div className="@container relative flex h-full min-h-[300px] flex-col justify-between gap-10 overflow-hidden rounded-tile bg-blue p-7 text-white sm:p-8">
-                <Mark className="pointer-events-none absolute -top-[6cqw] left-0 w-[41cqw] text-white opacity-[0.06]" />
-                <h3 className={`relative text-trim ${bentoTitle}`}>
-                  A balance that keeps growing.
-                  <br />
-                  Nothing takes from it.
-                </h3>
+                <Mark className="pointer-events-none absolute -top-[6cqw] left-0 w-[41cqw] text-white opacity-[0.06] lg:w-[26cqw]" />
+                <div className="relative flex flex-col gap-4">
+                  <h3 className={`text-trim ${bentoTitle}`}>A balance that only goes up.</h3>
+                  <p className="max-w-[440px] text-body text-white/75">
+                    No streaks to break. No score to lose. Miss a week and it’s all still here.
+                  </p>
+                </div>
                 {/* Its ink on the padding, not its line box: digits sit on the baseline, 0.113em above the
                     box's bottom, and overhang their columns about 0.03em on the right. */}
                 <TickingBalance
@@ -260,6 +240,30 @@ export default function Home() {
           />
           <Reveal kind="visual" className="mt-8 w-full text-left sm:mt-10">
             <StackDeck />
+          </Reveal>
+        </Container>
+      </DialSection>
+
+      {/* Private by design — a quieter strip: the promises in a row (2×2 on a tablet, a column on a
+          phone). Where the nav's privacy link lands. */}
+      <DialSection dial="privacy" id="privacy" className="scroll-mt-6">
+        <Container className="flex flex-col items-center py-[72px] text-center lg:py-[96px]">
+          <Heading
+            eyebrow="Private by design"
+            title="This is your practice. Yours alone."
+            sub="What you write stays between you and your phone. We never see it."
+          />
+          <Reveal kind="visual" className="mt-8 w-full sm:mt-10">
+            <ul className="grid w-full gap-2 text-left sm:grid-cols-2 lg:grid-cols-4">
+              {promises.map(({ icon: Icon, title }) => (
+                <li key={title} className="flex items-center gap-3 rounded-tile bg-tile px-5 py-4">
+                  <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-blue-tint">
+                    <Icon aria-hidden className="size-3.5 text-blue" strokeWidth={1.75} />
+                  </span>
+                  <p className="text-[15px] leading-[1.3] tracking-[-0.01em]">{title}</p>
+                </li>
+              ))}
+            </ul>
           </Reveal>
         </Container>
       </DialSection>

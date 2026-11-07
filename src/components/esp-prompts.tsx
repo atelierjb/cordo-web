@@ -40,7 +40,7 @@ const prompts = [
     word: "progress",
     after: " you made.",
     name: "Progress",
-    line: "How you moved forward, however small — measured against before, not against anyone else.",
+    line: "Where you moved forward — measured against where you were, not against anyone else.",
   },
 ] as const;
 
@@ -149,7 +149,7 @@ export function EspPrompts() {
     <div ref={root} className="esp-prompts flex w-full flex-col items-center" data-cycling={cycling}>
       <Reveal order={1}>
         <h2 className="max-w-[980px] text-headline">
-          Before it fades, jot down:{" "}
+          Before it fades, jot down{" "}
           {prompts.map(({ before, word, after }, i) => (
             <Fragment key={word}>
               {/* On a wide screen each phrase stays on one line, so a highlight never breaks mid-phrase.
@@ -189,8 +189,8 @@ export function EspPrompts() {
       </Reveal>
       <Reveal order={2}>
         <p className="mt-5 text-body text-muted-strong">
-          That’s the E-S-P framework. Answer one or all of them, <br className="max-sm:hidden" />
-          in your own words, whenever it suits you. That’s a deposit.
+          That’s the E-S-P method from sports psychologist Dr. Nate Zinsser. <br className="max-sm:hidden" />
+          Answer one or all three, in your own words, whenever it suits you. Save it, and that’s a deposit.
         </p>
       </Reveal>
 

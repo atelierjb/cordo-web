@@ -106,8 +106,8 @@ export function WhySection() {
         </Reveal>
         <Reveal order={2}>
           <p className="mt-5 text-body text-muted-strong">
-            inCordo is a daily practice for building confidence. <br className="max-sm:hidden" />
-            It’s shaped around research and proven concepts.
+            Each part of inCordo is grounded in well-documented research <br className="max-sm:hidden" />
+            on memory, belief and performance.
           </p>
         </Reveal>
         <div ref={first} className="mt-8 w-full max-w-[1000px] text-left sm:mt-12">

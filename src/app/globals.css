@@ -312,6 +312,31 @@ html.js:not(.loader-seen) {
   }
 }
 
+/* The reframe's "what you did" (reframe.tsx): marked like the other highlighted words — blue on
+   the blue tint. Where it animates, the mark waits until its line has come in (--mark-delay), then
+   the box sweeps across from the left (over --mark-ms) and the words turn blue, like a highlighter.
+   Without motion or script it's simply marked. */
+.reframe-word {
+  color: var(--color-blue-text);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.js .reframe-word {
+    color: inherit;
+    transition: color 500ms ease-out calc(var(--mark-delay, 1400ms) + 100ms);
+  }
+  html.js .reframe-box {
+    transform-origin: 0 50%;
+    scale: 0 1;
+    transition: scale var(--mark-ms, 600ms) cubic-bezier(0.23, 1, 0.32, 1) var(--mark-delay, 1400ms);
+  }
+  html.js .reveal[data-revealed] .reframe-word {
+    color: var(--color-blue-text);
+  }
+  html.js .reveal[data-revealed] .reframe-box {
+    scale: 1 1;
+  }
+}
+
 /* The floating nav (pill-nav.tsx): night glass for the logo button and the bar, with a hairline rim
    and a soft drop; the gliding pill in the tile's light. Where it comes in at the intro moment, it
    waits unseen until then — only with JavaScript and motion; otherwise it simply shows. */
@@ -376,7 +401,7 @@ html.js:not(.loader-seen) {
     height: 28px !important;
     flex-grow: 0 !important;
   }
-  html.js .split-bands:not([data-ready="true"]) .split-percent {
+  html.js .split-bands:not([data-ready="true"]) .split-count {
     visibility: hidden;
   }
   html.js .deposit-calendar:not([data-ready="true"]) > span {

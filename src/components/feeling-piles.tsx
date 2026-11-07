@@ -133,7 +133,7 @@ export function FeelingPiles({ className = "" }: { className?: string }) {
     <div
       ref={ref}
       role="img"
-      aria-label="Two piles. Fleeting feelings: each new one buries the last, and only the latest few are left. Proof: one square for every deposit, kept, so the pile keeps growing."
+      aria-label="Two piles. Fleeting feelings: each new one buries the last, and only the latest few are left. Proof: one square for every deposit, kept, so the pile only grows."
       className={`feeling-piles flex items-end justify-between ${className}`}
       data-live={live}
       data-ready={moving}

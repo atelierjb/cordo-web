@@ -4,21 +4,24 @@ import { useEffect, useState } from "react";
 import { useTuning } from "./tuning";
 import { usePlayback } from "./use-moving";
 
-// Your progress, area by area: the app's Split overview (ESP › OverviewView, "Split") in the site's colours —
+// See what you’re building, area by area: the app's Split overview (ESP › OverviewView, "Split") in the site's colours —
 // every focus area as a band, the tile's own colour with a blue outline, stacked smallest to biggest, each as tall as
 // its share of what's banked. The first time it's in view, and again when its tile is hovered
 // (use-moving.ts › usePlayback), the bands rise from equal strips to their shares, all together, and
-// the percentages count up with them: the strips hold a moment, so the equal start is seen, then
+// each area's count of deposits counts up with them (counts, not shares: nothing here reads as a
+// score): the strips hold a moment, so the equal start is seen, then
 // every band grows on one ease-in-out (a stagger can start the lower ones first, as the app does).
 // Timings: tuning.ts › split. Reduce Motion and no JavaScript see the finished split.
 
 /** Top to bottom: the smallest share first. */
 const shares = [
-  { name: "Craft", percent: 16 },
-  { name: "Patience", percent: 21 },
-  { name: "Courage", percent: 27 },
-  { name: "Composure", percent: 36 },
+  { name: "Leading", count: 37 },
+  { name: "Patience", count: 41 },
+  { name: "Craft", count: 58 },
+  { name: "Courage", count: 64 },
 ];
+/** All the tagged deposits: each band's height is its count's share of these. */
+const tagged = shares.reduce((sum, { count }) => sum + count, 0);
 /** A band before it rises (and the least any band is): room for its line of type, which is the
  *  calendar's day-number size (deposit-calendar.tsx). */
 const strip = 28;
@@ -68,27 +71,27 @@ export function SplitBands({ className = "" }: { className?: string }) {
     <div
       ref={ref}
       role="img"
-      aria-label={`Your progress split by focus area: ${shares.map((s) => `${s.name} ${s.percent}%`).join(", ")}.`}
+      aria-label={`Deposits by focus area: ${shares.map((s) => `${s.name} ${s.count}`).join(", ")}.`}
       className={`split-bands flex flex-col justify-end gap-1 ${className}`}
       data-ready={moving}
     >
-      {shares.map(({ name, percent }, index) => {
+      {shares.map(({ name, count }, index) => {
         // The bottom band rises first; each one above starts a stagger later.
         const fromBottom = shares.length - 1 - index;
         const rise = easeInOutCubic(Math.min(1, Math.max(0, (clock * total - staggerMs * fromBottom) / riseMs)));
-        const target = Math.max(strip, (usable * percent) / 100);
+        const target = Math.max(strip, (usable * count) / tagged);
         return (
           <div
             key={name}
             aria-hidden
             className="flex shrink-0 items-start justify-between overflow-hidden rounded-tile border border-blue bg-tile px-3 py-2 text-[10px] leading-[12px] sm:text-[11px]"
-            style={{ height: height ? strip + (target - strip) * rise : undefined, flexGrow: height ? 0 : percent }}
+            style={{ height: height ? strip + (target - strip) * rise : undefined, flexGrow: height ? 0 : count }}
           >
             <span className="flex items-center gap-1.5">
               <span className="size-1.5 rounded-full bg-blue" />
               {name}
             </span>
-            <span className="split-percent tabular-nums">{Math.round(percent * rise)}%</span>
+            <span className="split-count tabular-nums">{Math.round(count * rise)}</span>
           </div>
         );
       })}

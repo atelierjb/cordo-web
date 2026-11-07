@@ -23,7 +23,7 @@ export const whyCards: WhyCard[] = [
     tag: "Retrieval practice",
     title: "Recall is a rep",
     detail:
-      "Memory research finds that bringing something back to mind makes it easier to reach for next time. Most of those studies are about learning facts, but the mechanism is the same: revisiting your evidence is practice at finding it when you need it.",
+      "Memory research finds that bringing something back to mind makes it easier to reach for next time. Most of those studies are about learning facts, but the same principle applies: revisiting your evidence is practice at finding it when you need it.",
   },
   {
     tag: "Deliberate review",

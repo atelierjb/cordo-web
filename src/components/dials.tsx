@@ -182,6 +182,20 @@ export function Dials() {
     section("problem"),
   );
 
+  const reframe = useDialKitController(
+    "Reframe",
+    {
+      lines: { _collapsed: true, pause: range(d.reframe.pauseMs, 0, 3000, 25) },
+      mark: {
+        _collapsed: true,
+        delay: range(d.reframe.markDelayMs, 0, 3000, 25),
+        sweep: range(d.reframe.markMs, 100, 2000, 25),
+      },
+      replay: action,
+    },
+    section("reframe"),
+  );
+
   const prompts = useDialKitController(
     "Three short prompts",
     {
@@ -307,6 +321,12 @@ export function Dials() {
       closeUp: pr.fadingWeek.closeUp,
     });
   }, [pr]);
+
+  const rf = reframe.values;
+  useEffect(
+    () => setTuning("reframe", { pauseMs: rf.lines.pause, markDelayMs: rf.mark.delay, markMs: rf.mark.sweep }),
+    [rf],
+  );
 
   const pm = prompts.values;
   useEffect(() => setTuning("prompts", { stepMs: pm.prompts.step, typeMs: pm.prompts.typePerChar }), [pm]);

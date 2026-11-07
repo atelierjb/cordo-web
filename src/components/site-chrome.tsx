@@ -53,7 +53,7 @@ export function SiteFooter() {
                   Not a quick fix.
                   <br />
                   <br />
-                  Just you and your progress.
+                  Just you, and the proof.
                 </p>
               </Reveal>
               <Reveal order={1}>

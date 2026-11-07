@@ -13,9 +13,11 @@ type Bezier = [number, number, number, number];
 export type SectionId =
   | "hero"
   | "problem"
+  | "reframe"
   | "prompts"
   | "bento"
   | "flipBack"
+  | "privacy"
   | "why";
 
 /** Headings, tiles and visuals rising into view (reveal.tsx). */
@@ -122,6 +124,9 @@ export const defaults = {
    *  `start` and is night at `end`, on `ease`. The heading's type switches from dark to light while
    *  the fade is `typeAt` of the way through, over `typeSpan` of it. */
   night: { start: 3.45, end: 4, ease: [0, 0, 1, 1] as Bezier, typeAt: 0.5, typeSpan: 0.1 },
+  /** The reframe (reframe.tsx): the second line comes in `pauseMs` after the first; "what you did"
+   *  is marked `markDelayMs` after that, sweeping in over `markMs`. */
+  reframe: { pauseMs: 700, markDelayMs: 700, markMs: 600 },
   /** The progressive blur fading in over the problem's headline (progressive-blur.tsx), starting
    *  `headlineDelayMs` after it's in view. */
   blur: {
