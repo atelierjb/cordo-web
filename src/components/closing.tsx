@@ -17,9 +17,9 @@ export function Closing() {
 
   const { nodes, style } = fillLines(
     [
-      { words: ["Not", "a", "pep", "talk."], muted: true },
-      { words: ["Not", "a", "journal."], muted: true },
-      { words: ["Not", "a", "quick", "fix."], muted: true },
+      { words: "This is not pep talk.".split(" "), muted: true },
+      { words: "This is not a journal.".split(" "), muted: true },
+      { words: "This is not a quick fix.".split(" "), muted: true },
       { words: ["Just", "you,", "and", "the", "proof."], className: "mt-[0.35em]" },
     ],
     tuning,

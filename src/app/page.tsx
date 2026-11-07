@@ -185,7 +185,7 @@ export default function Home() {
           <div className="mt-8 grid w-full gap-2 text-left sm:mt-12 sm:grid-cols-2 lg:grid-cols-3">
             {/* The calendar: a month of deposits — across two columns from lg. */}
             <Reveal kind="visual" className="lg:col-span-2">
-              <Tile portrait wide title={<>Day by day, <br />the proof piles up.</>}>
+              <Tile portrait wide title={<>Show up day by day, <br />the proof piles up.</>}>
                 <DepositCalendar wide />
               </Tile>
             </Reveal>
