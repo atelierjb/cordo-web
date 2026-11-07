@@ -147,7 +147,7 @@ export const defaults = {
    *  opacity) and they fill in, `soft` words at a time, with a `linePause` (in words) between the lines,
    *  while the heading's middle travels from `startAt` to `endAt` of the viewport's height (1: the
    *  bottom). Then "what you did" is marked, sweeping in over `markMs`. */
-  reframe: { faint: 0.12, soft: 2.5, linePause: 1, startAt: 0.75, endAt: 0.35, markMs: 600 },
+  reframe: { faint: 0.12, soft: 2.5, linePause: 0.6, startAt: 0.75, endAt: 0.5, markMs: 600 },
   /** The progressive blur fading in over the problem's headline (progressive-blur.tsx), starting
    *  `headlineDelayMs` after it's in view. */
   blur: {
