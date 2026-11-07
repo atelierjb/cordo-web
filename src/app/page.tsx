@@ -24,11 +24,12 @@ import { WhySection } from "@/components/why-section";
 // section by section: every section centred, its heading above its visual. Copy follows the app's
 // glossary (deposit / bank / balance; no streaks, no scores).
 
+/** The privacy promises — the App Store's privacy screenshot's titles and lines. */
 const promises = [
-  { icon: Smartphone, title: "On your device." },
-  { icon: Cloud, title: "Syncs through your own iCloud." },
-  { icon: Ban, title: "No ads. No tracking." },
-  { icon: FileDown, title: "Export everything, anytime." },
+  { icon: Smartphone, title: "On your device.", body: "Stored privately on your iPhone. Works offline." },
+  { icon: Cloud, title: "Syncs through your own iCloud.", body: "End-to-end encrypted. Only you hold the keys." },
+  { icon: Ban, title: "No ads. No tracking.", body: "No analytics, no ad trackers. Nothing is collected." },
+  { icon: FileDown, title: "Export everything, anytime.", body: "Your whole history as Markdown, member or not." },
 ];
 
 /** A bento tile's title: the card size, a step smaller on desktop (from lg), where three sit together. */
@@ -41,14 +42,25 @@ function TitleBreak() {
 }
 
 /** A light bento tile: its title at the top, its picture at the bottom, padded evenly. Portrait
- *  (4:5), growing if their content needs more. */
-function Tile({ title, portrait = false, children }: { title: ReactNode; portrait?: boolean; children: ReactNode }) {
+ *  (4:5), growing if their content needs more; `wide` spans two columns from lg, where it takes the
+ *  row's height (its portrait neighbour's) instead. */
+function Tile({
+  title,
+  portrait = false,
+  wide = false,
+  children,
+}: {
+  title: ReactNode;
+  portrait?: boolean;
+  wide?: boolean;
+  children: ReactNode;
+}) {
   return (
     <div
       data-replay-on-hover={portrait || undefined}
       className={`flex flex-col justify-between gap-10 rounded-tile bg-tile p-7 sm:p-8 ${
         portrait ? "aspect-[4/5] min-h-full" : "h-full"
-      }`}
+      } ${wide ? "lg:aspect-auto lg:h-full" : ""}`}
     >
       <h3 className={`text-trim text-balance ${bentoTitle}`}>{title}</h3>
       {children}
@@ -152,8 +164,8 @@ export default function Home() {
         </Container>
       </DialSection>
 
-      {/* It adds up (the nav's "What you get") — four tiles: the calendar, the fleeting feeling and the
-          focus areas on a row, the balance across the row below. */}
+      {/* It adds up (the nav's "What you get") — four tiles: the calendar (double width) and the fleeting
+          feeling on a row, the focus areas and the balance (double width) on the next. */}
       <DialSection dial="bento" id="what-you-get">
         <Container className="flex flex-col items-center py-[115px] text-center lg:py-[144px]">
           <Heading
@@ -166,13 +178,14 @@ export default function Home() {
             }
             sub="Every deposit is kept, numbered and dated. Over weeks and months, it becomes a record your doubts can’t talk you out of."
           />
-          {/* Three portrait tiles on a row from lg, the balance across the row below; from sm two by two
-              (the focus areas beside the balance), one column on a phone — no empty cells at any width. */}
+          {/* From lg, two rows of three columns, a wide tile and a portrait one in each, the wide ones
+              crossing over (calendar | feeling, focus areas | balance); from sm two by two; one column on
+              a phone — no empty cells at any width. */}
           <div className="mt-8 grid w-full gap-2 text-left sm:mt-12 sm:grid-cols-2 lg:grid-cols-3">
-            {/* The calendar: a month of deposits. */}
-            <Reveal kind="visual">
-              <Tile portrait title={<>Day by day, <TitleBreak />the proof piles up.</>}>
-                <DepositCalendar />
+            {/* The calendar: a month of deposits — across two columns from lg. */}
+            <Reveal kind="visual" className="lg:col-span-2">
+              <Tile portrait wide title={<>Day by day, <br />the proof piles up.</>}>
+                <DepositCalendar wide />
               </Tile>
             </Reveal>
 
@@ -192,18 +205,19 @@ export default function Home() {
               </Tile>
             </Reveal>
 
-            {/* Focus areas: the app's Split overview, each area's deposits counting up. */}
-            <Reveal kind="visual" order={2}>
+            {/* Focus areas: the app's Split overview, each area's deposits counting up — starting the
+                second row from lg. */}
+            <Reveal kind="visual">
               <Tile portrait title={<>See what you’re building, <TitleBreak />area by area.</>}>
                 {/* As tall as the tile leaves it under the title. */}
                 <SplitBands className="min-h-[220px] flex-1" />
               </Tile>
             </Reveal>
 
-            {/* The balance: the app's Total deposits, always ticking up — across the row from lg. */}
-            <Reveal kind="visual" className="lg:col-span-3">
+            {/* The balance: the app's Total deposits, always ticking up — across two columns from lg. */}
+            <Reveal kind="visual" order={1} className="lg:col-span-2">
               <div className="@container relative flex h-full min-h-[300px] flex-col justify-between gap-10 overflow-hidden rounded-tile bg-blue p-7 text-white sm:p-8">
-                <Mark className="pointer-events-none absolute -top-[6cqw] left-0 w-[41cqw] text-white opacity-[0.06] lg:w-[26cqw]" />
+                <Mark className="pointer-events-none absolute -top-[6cqw] left-0 w-[41cqw] text-white opacity-[0.06]" />
                 <div className="relative flex flex-col gap-4">
                   <h3 className={`text-trim ${bentoTitle}`}>A balance that only goes up.</h3>
                   <p className="max-w-[440px] text-body text-white/75">
@@ -246,8 +260,9 @@ export default function Home() {
         </Container>
       </DialSection>
 
-      {/* Private by design — a quieter strip: the promises in a row (2×2 on a tablet, a column on a
-          phone). Where the nav's privacy link lands. */}
+      {/* Private by design — the promises two by two (a column on a phone), each a tile
+          laid out as on the App Store's privacy screenshot: its icon at the top, its title at the
+          bottom. Where the nav's privacy link lands. */}
       <DialSection dial="privacy" id="privacy" className="scroll-mt-6">
         <Container className="flex flex-col items-center py-[72px] text-center lg:py-[96px]">
           <Heading
@@ -256,13 +271,21 @@ export default function Home() {
             sub="What you write stays between you and your phone. We never see it."
           />
           <Reveal kind="visual" className="mt-8 w-full sm:mt-10">
-            <ul className="grid w-full gap-2 text-left sm:grid-cols-2 lg:grid-cols-4">
-              {promises.map(({ icon: Icon, title }) => (
-                <li key={title} className="flex items-center gap-3 rounded-tile bg-tile px-5 py-4">
-                  <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-blue-tint">
-                    <Icon aria-hidden className="size-3.5 text-blue" strokeWidth={1.75} />
+            <ul className="grid w-full gap-2 text-left sm:grid-cols-2">
+              {promises.map(({ icon: Icon, title, body }) => (
+                <li
+                  key={title}
+                  className="flex min-h-[150px] flex-col justify-between gap-8 rounded-tile bg-tile p-5 sm:min-h-[190px] sm:p-6 lg:min-h-[220px]"
+                >
+                  <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-blue-tint sm:size-9">
+                    <Icon aria-hidden className="size-4 text-blue" strokeWidth={1.75} />
                   </span>
-                  <p className="text-[15px] leading-[1.3] tracking-[-0.01em]">{title}</p>
+                  {/* The title at the card size (as the bento's titles: a step smaller from lg), its line
+                      under it in the quieter body type. */}
+                  <div className="flex flex-col gap-2.5">
+                    <p className={`text-trim text-balance ${bentoTitle}`}>{title}</p>
+                    <p className="text-pretty text-[15px] leading-[1.35] tracking-[-0.005em] text-muted-strong">{body}</p>
+                  </div>
                 </li>
               ))}
             </ul>

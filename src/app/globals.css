@@ -424,6 +424,13 @@ html.js:not(.loader-seen) {
   html.js .deposit-calendar:not([data-ready="true"]) > span > span {
     opacity: 0;
   }
+  /* The wide calendar's next month waits, unseen and taking no room, until the first month is done. */
+  html.js .calendar-next:not([data-ready="true"]) {
+    grid-template-rows: 0fr !important;
+  }
+  html.js .deposit-calendar-next:not([data-ready="true"]) {
+    opacity: 0;
+  }
 }
 
 /* The fleeting-feeling piles (feeling-piles.tsx): each square moves to its place and fades on a
