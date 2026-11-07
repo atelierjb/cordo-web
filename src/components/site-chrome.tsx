@@ -23,47 +23,71 @@ export function SiteNav() {
   );
 }
 
+/** The footer's links: the landing page's sections, and the pages beside it. */
+const footerLinks = [
+  {
+    title: "Explore",
+    links: [
+      { href: "/#how-it-works", label: "How it works" },
+      { href: "/#what-you-get", label: "What you get" },
+      { href: "/#why-it-works", label: "Why it works" },
+    ],
+  },
+  {
+    title: "Info",
+    links: [
+      { href: "/privacy", label: "Privacy" },
+      { href: "/terms", label: "Terms" },
+      { href: "/support", label: "Contact" },
+    ],
+  },
+];
+
 /**
  * The footer, on night (the dark tokens): on the landing page the ground has already turned night
- * over Why it works (hero-backdrop.tsx), so it carries straight on; the other pages end on a night
- * band. The mark in the top-left corner; the launch sign-up beside it (the right three-fifths from lg,
- * under the mark below that) — what Cordo isn't and what it is now close the landing page above it
- * (closing.tsx); then a white hairline across the
- * content's width with the copyright, and Privacy, Terms and Contact, on one row beneath it.
- * (pen.dev › "Footer — blue box on night", without the box.)
+ * under the closing lines (hero-backdrop.tsx), so it carries straight on; the other pages end on a
+ * night band. Under a white hairline, on five columns from lg: the mark (two), and the links in two
+ * short lists (three), with the launch sign-up at the bottom under them. Then another hairline, with
+ * the copyright and, lined up with the links, the small print: where the E-S-P method comes from, and
+ * that inCordo isn't affiliated with its author.
  */
 export function SiteFooter() {
   return (
     <footer className="theme-dark bg-night">
       <Container>
-        {/* A white hairline across the top, to match the one above the copyright. */}
-        <div className="flex flex-col pt-10 shadow-[inset_0_0.75px_0_white] lg:min-h-[560px] lg:pt-14">
-          <div className="flex flex-1 flex-col gap-14 pb-40 lg:flex-row lg:gap-12 lg:pb-56">
-            {/* Two-fifths for the mark, so the lines beside it keep to one row each. */}
-            <div className="lg:basis-2/5">
-              {/* The app's Home screen mark: it assembles as it comes into view, and again on hover. */}
-              <AnimatedMark className="w-11 text-white lg:w-16" title={brand} />
-            </div>
-            <div className="flex flex-col gap-[42px] lg:flex-1 lg:gap-[60px]">
-              <Reveal>
-                <NotifyMe align="start" />
-              </Reveal>
-            </div>
+        <div className="grid gap-14 pb-10 pt-10 shadow-[inset_0_0.75px_0_white] lg:grid-cols-5 lg:gap-x-12 lg:gap-y-32 lg:pb-12 lg:pt-14">
+          {/* The app's Home screen mark: it assembles as it comes into view, and again on hover. */}
+          <div className="lg:col-span-2">
+            <AnimatedMark className="w-11 text-white lg:w-16" title={brand} />
           </div>
-          <div className="flex h-16 items-center justify-between gap-4 text-[13px] text-white shadow-[inset_0_0.75px_0_white] sm:h-[72px] sm:text-sm">
-            <p>© 2026 inCordo</p>
-            <nav className="flex gap-[18px] sm:gap-7" aria-label="Footer">
-              {[
-                { href: "/privacy", label: "Privacy" },
-                { href: "/terms", label: "Terms" },
-                { href: "/support", label: "Contact" },
-              ].map(({ href, label }) => (
-                <Link key={href} href={href} className="transition-opacity hover:opacity-70">
-                  {label}
-                </Link>
-              ))}
-            </nav>
-          </div>
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:max-w-[440px] lg:col-span-3">
+            {footerLinks.map(({ title, links }) => (
+              <div key={title} className="flex flex-col gap-4">
+                <h2 className="text-[13px] text-white/50 sm:text-sm">{title}</h2>
+                <ul className="flex flex-col gap-2.5 text-[17px] text-white">
+                  {links.map(({ href, label }) => (
+                    <li key={href}>
+                      <Link href={href} className="transition-opacity hover:opacity-70">
+                        {label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
+          {/* At the bottom, under the links. */}
+          <Reveal className="lg:col-span-3 lg:col-start-3">
+            <NotifyMe align="start" />
+          </Reveal>
+        </div>
+        <div className="grid gap-3 py-6 text-[13px] shadow-[inset_0_0.75px_0_white] sm:py-7 sm:text-sm lg:grid-cols-5 lg:gap-12">
+          <p className="text-white lg:col-span-2">© 2026 inCordo</p>
+          <p className="text-pretty text-[12px] leading-[1.5] text-white/50 lg:col-span-3">
+            The E-S-P method comes from Dr. Nate Zinsser, director of West Point’s Performance Psychology
+            Program, and his book <cite className="not-italic">The Confident Mind</cite>. inCordo is an
+            independent app, not affiliated with or endorsed by Dr. Zinsser.
+          </p>
         </div>
       </Container>
     </footer>
