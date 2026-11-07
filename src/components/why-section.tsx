@@ -106,7 +106,7 @@ export function WhySection() {
         </Reveal>
         <Reveal order={2}>
           <p className="mt-5 text-body text-muted-strong">
-            Cordo is a daily practice for building confidence. <br className="max-sm:hidden" />
+            inCordo is a daily practice for building confidence. <br className="max-sm:hidden" />
             It’s shaped around research and proven concepts.
           </p>
         </Reveal>

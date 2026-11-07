@@ -62,7 +62,7 @@ export function SiteFooter() {
             </div>
           </div>
           <div className="flex h-16 items-center justify-between gap-4 text-[13px] text-white shadow-[inset_0_0.75px_0_white] sm:h-[72px] sm:text-sm">
-            <p>© 2026 Cordo</p>
+            <p>© 2026 inCordo</p>
             <nav className="flex gap-[18px] sm:gap-7" aria-label="Footer">
               {[
                 { href: "/privacy", label: "Privacy" },

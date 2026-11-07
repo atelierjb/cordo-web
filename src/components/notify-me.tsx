@@ -110,7 +110,7 @@ export function NotifyMe({ align = "center" }: { align?: "center" | "start" }) {
         </button>
       </form>
       <p aria-live="polite" className="text-sm text-muted-strong">
-        {state.status === "error" ? state.message : "Just a note when Cordo is out. Unsubscribe anytime."}
+        {state.status === "error" ? state.message : "Just a note when inCordo is out. Unsubscribe anytime."}
       </p>
     </div>
   );

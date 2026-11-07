@@ -1,7 +1,8 @@
 // One place for the facts the site states. Keep them in step with the app:
 // ESPCore/ESPConstants.swift (IDs, trial length, legal version, feedback address) and Brand.swift.
 
-export const brand = "Cordo";
+/** The app's name as the copy (and the site's title) says it: its App Store name. */
+export const brand = "inCordo";
 /** The App Store listing's name (Cordo was taken), used for the wordmark. */
 export const storeName = "inCordo";
 

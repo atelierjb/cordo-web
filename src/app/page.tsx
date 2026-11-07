@@ -94,7 +94,7 @@ export default function Home() {
       {/* Hero — on night; the copy scrolls away while the phone rises and turns (hero-scroll.tsx), and
           the ground fades to the pale grey over the end of the turn (hero-backdrop.tsx) */}
       <HeroBackdrop until="problem" />
-      <HeroScroll alt="Cordo's Home screen on an iPhone: Total deposits 248, with 208 Effort, 88 Success and 83 Progress lines.">
+      <HeroScroll alt="inCordo's Home screen on an iPhone: Total deposits 248, with 208 Effort, 88 Success and 83 Progress lines.">
         <Container className="flex flex-col items-center pt-24 text-center lg:pt-32">
           {/* In view from the start, so it comes in as the loader leaves (the intro moment). */}
           <Reveal>
@@ -110,7 +110,7 @@ export default function Home() {
             <p className="mt-6 max-w-[720px] text-lead text-muted-strong">
               {/* The mark set in the line: about cap height, on the baseline, in the text's own colour. */}
               <Mark className="mr-[0.25em] inline-block h-[0.78em] w-auto align-[-0.04em]" />
-              Cordo is an iPhone app that helps build confidence from your own evidence. Deposit what you did. Each
+              inCordo is an iPhone app that helps build confidence from your own evidence. Deposit what you did. Each
               deposit turns your focus to what you did, not what went wrong. Over time it all adds up.
             </p>
           </Reveal>
