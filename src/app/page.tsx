@@ -106,8 +106,8 @@ export default function Home() {
             <p className="mt-6 max-w-[720px] text-lead text-muted-strong">
               {/* The mark set in the line: about cap height, on the baseline, in the text's own colour. */}
               <Mark className="mr-[0.25em] inline-block h-[0.78em] w-auto align-[-0.04em]" />
-              inCordo is an iPhone app that helps build confidence from your own evidence. Deposit what you did using
-              the E-S-P framework. Over time it all adds up.
+              inCordo is an app that helps build confidence from your own stack of deposits. Each deposit utilizes the
+              E-S-P framework, turning your focus away from what went wrong to what you actually did.
             </p>
           </Reveal>
           <Reveal order={3} className="mt-8 flex w-full justify-center">
