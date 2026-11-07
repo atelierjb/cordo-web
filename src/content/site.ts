@@ -18,7 +18,7 @@ export const legalUpdated = "2026-10-13";
  * Mirrors ESPConstants.feedbackEmail: the Support page's mail button and the legal pages' contact.
  * If it's ever emptied, they point to the in-app Feedback page instead, as the app's LegalDocument does.
  */
-export const contactEmail = "info@getcordo.app";
+export const contactEmail = "info@incordo.app";
 
 /** sessionStorage key: the loading screen has played this session (read before paint in layout.tsx). */
 export const loaderSeenKey = "cordo-loader";
