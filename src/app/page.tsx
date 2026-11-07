@@ -295,7 +295,8 @@ export default function Home() {
       </DialSection>
 
       {/* Why it works */}
-      <DialSection dial="why" id="why-it-works" className="scroll-mt-6">
+      {/* Clipped across: cards pushed aside on hover can reach past the page's edge. */}
+      <DialSection dial="why" id="why-it-works" className="scroll-mt-6 overflow-x-clip">
         <Container className="pb-[115px] pt-24 lg:pb-[144px] lg:pt-[120px]">
           <WhySection />
         </Container>

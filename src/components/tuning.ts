@@ -118,9 +118,24 @@ export const defaults = {
   calendar: { dayMs: 700 },
   /** The Flip back pile (stack-deck.tsx), which moves on by itself… */
   flipBackStack: { ...stack, autoplayMs: 6000 },
-  /** Why it works' stacking cards (why-section.tsx): each card beneath shrinks `scaleStep` for every
-   *  card that comes over it, and each pins `peek` px lower than the one before. */
-  whyCards: { scaleStep: 0.03, peek: 14 },
+  /** Why it works' fan of cards (bounce-cards.tsx): each at most `cardMax` px wide (on a phone,
+   *  `cardShare` of the width), `aspect` times as tall — the cards' original 22:27 — leaning up to
+   *  `rotation`°, the outer ones dropped by `arc` px. They pop in `delayMs` after the fan is in view,
+   *  `staggerMs` apart, overshooting by `bounciness`; the one you point at grows to `hoverScale` and
+   *  lifts `hoverLift` of its height, the others clearing it by `gap` px. */
+  whyFan: {
+    cardMax: 340,
+    aspect: 27 / 22,
+    cardShare: 0.8,
+    rotation: 8,
+    arc: 24,
+    hoverScale: 1.06,
+    hoverLift: 0.04,
+    gap: 16,
+    bounciness: 0.6,
+    delayMs: 150,
+    staggerMs: 70,
+  },
   /** The ground turning night over the closing lines (hero-backdrop.tsx): it starts as the heading's
    *  middle is `start` of the way down the viewport (1: its bottom edge) and is night when it's at
    *  `end`, on `ease`. Its type switches from dark to light while the fade is `typeAt` of the way

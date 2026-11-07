@@ -275,10 +275,24 @@ export function Dials() {
     "Why it works",
     {
       ...sectionReveal("why"),
-      cards: {
+      fan: {
         _collapsed: true,
-        scaleStep: range(d.whyCards.scaleStep, 0, 0.1, 0.005),
-        peek: range(d.whyCards.peek, 0, 48, 1),
+        cardMax: range(d.whyFan.cardMax, 200, 480, 5),
+        cardShare: range(d.whyFan.cardShare, 0.5, 1, 0.01),
+        rotation: range(d.whyFan.rotation, 0, 25, 0.5),
+        arc: range(d.whyFan.arc, -80, 80, 1),
+      },
+      hover: {
+        _collapsed: true,
+        scale: range(d.whyFan.hoverScale, 1, 1.3, 0.01),
+        lift: range(d.whyFan.hoverLift, 0, 0.2, 0.005),
+        gap: range(d.whyFan.gap, -60, 80, 1),
+      },
+      pop: {
+        _collapsed: true,
+        bounciness: range(d.whyFan.bounciness, 0, 1, 0.05),
+        delay: range(d.whyFan.delayMs, 0, 1500, 25),
+        stagger: range(d.whyFan.staggerMs, 0, 300, 5),
       },
       replay: action,
     },
@@ -406,7 +420,19 @@ export function Dials() {
   const wy = why.values;
   useEffect(
     () =>
-      setTuning("whyCards", { scaleStep: wy.cards.scaleStep, peek: wy.cards.peek }),
+      setTuning("whyFan", {
+        ...d.whyFan,
+        cardMax: wy.fan.cardMax,
+        cardShare: wy.fan.cardShare,
+        rotation: wy.fan.rotation,
+        arc: wy.fan.arc,
+        hoverScale: wy.hover.scale,
+        hoverLift: wy.hover.lift,
+        gap: wy.hover.gap,
+        bounciness: wy.pop.bounciness,
+        delayMs: wy.pop.delay,
+        staggerMs: wy.pop.stagger,
+      }),
     [wy],
   );
   const cl = closing.values;

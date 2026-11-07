@@ -497,3 +497,48 @@ html.js .reveal[data-resetting] * {
     transition: none;
   }
 }
+
+/* The fan of cards (bounce-cards.tsx). Until it's measured — and without JavaScript — the cards sit in
+   a plain grid, whole and readable. Then each is placed absolutely from the middle and moved by the
+   script (transform, opacity, z-index), with a soft drop that deepens on the card in front. */
+.bounce-cards {
+  display: grid;
+  gap: 8px;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (min-width: 40rem) {
+  .bounce-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.bounce-cards[data-ready] {
+  display: block;
+  position: relative;
+}
+.bounce-cards__card {
+  border-radius: var(--radius-tile);
+  outline-offset: 4px;
+}
+.bounce-cards[data-ready] .bounce-cards__card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--bounce-card-w);
+  opacity: 0;
+  box-shadow:
+    0 1px 2px rgba(22, 26, 34, 0.1),
+    0 12px 28px -10px rgba(22, 26, 34, 0.35);
+  transition: box-shadow 300ms ease;
+  will-change: transform;
+}
+/* The narrow pile: a tap anywhere brings the next card. */
+.bounce-cards[data-pile] {
+  cursor: pointer;
+}
+.bounce-cards[data-ready] .bounce-cards__card[data-active] {
+  box-shadow:
+    0 2px 4px rgba(22, 26, 34, 0.12),
+    0 26px 48px -14px rgba(22, 26, 34, 0.45);
+}
+
