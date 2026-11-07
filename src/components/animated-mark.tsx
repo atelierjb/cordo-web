@@ -76,8 +76,11 @@ const box = (() => {
 /** Room around the mark's box on the canvas, as a share of the box, for the shapes coming in. */
 const bleed = 0.5;
 
-export function AnimatedMark({ className = "", title }: { className?: string; title?: string }) {
+export function AnimatedMark({ className = "", title, ink }: { className?: string; title?: string; ink?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  /** Its colour, when it's given one rather than taking the text colour: a canvas only takes up a new
+   *  colour when it draws, so a change of `ink` draws it again. */
+  const inkRef = useRef(ink);
   /** Seconds into the assemble; null is the mark at rest. */
   const time = useRef<number | null>(0);
 
@@ -107,7 +110,7 @@ export function AnimatedMark({ className = "", title }: { className?: string; ti
     const scale = Math.min(width / box.width, height / box.height);
     const offsetX = width * bleed + (width - box.width * scale) / 2 - box.left * scale;
     const offsetY = height * bleed + (height - box.height * scale) / 2 - box.top * scale;
-    const ink = getComputedStyle(el).color;
+    const fill = inkRef.current ?? getComputedStyle(el).color;
     const shapes = time.current === null ? rest : assemble(time.current);
     const visible = shapes.filter((s) => s.a > 0.3 && s.b > 0.3);
     const ellipse = (s: Ellipse, grow: number, factor: number) => {
@@ -123,7 +126,7 @@ export function AnimatedMark({ className = "", title }: { className?: string; ti
       scratch.clearRect(0, 0, layer.width, layer.height);
       scratch.setTransform(scale * density, 0, 0, scale * density, offsetX * density, offsetY * density);
       scratch.globalCompositeOperation = "source-over";
-      scratch.fillStyle = ink;
+      scratch.fillStyle = fill;
       ellipse(shape, 0, 1);
       scratch.globalCompositeOperation = "destination-out";
       for (const other of visible) {
@@ -149,6 +152,11 @@ export function AnimatedMark({ className = "", title }: { className?: string; ti
     },
     { threshold: 0.6, durationMs: duration * 1000 },
   );
+
+  useEffect(() => {
+    inkRef.current = ink;
+    draw();
+  }, [ink, draw]);
 
   // Before it plays the shapes haven't come in yet; redraw whatever's showing when the size changes.
   useEffect(() => {

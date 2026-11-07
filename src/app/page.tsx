@@ -24,14 +24,10 @@ import { WhySection } from "@/components/why-section";
 // glossary (deposit / bank / balance; no streaks, nothing that says the balance "only goes up").
 
 const promises = [
-  { icon: Smartphone, title: "On your device.", line: "Stored privately on your iPhone. Works offline." },
-  { icon: Cloud, title: "Syncs through your own iCloud.", line: "End-to-end encrypted. Only you hold the keys." },
-  { icon: Ban, title: "No ads. No tracking.", line: "No analytics, no ad trackers. Nothing is collected." },
-  {
-    icon: FileDown,
-    title: "Export everything, anytime.",
-    line: "All your deposits can be exported as Markdown, member or not.",
-  },
+  { icon: Smartphone, title: "On your device." },
+  { icon: Cloud, title: "Syncs through your own iCloud." },
+  { icon: Ban, title: "No ads. No tracking." },
+  { icon: FileDown, title: "Export everything, anytime." },
 ];
 
 /** A bento tile's title: the card size, a step smaller on desktop (from lg), where five sit together. */
@@ -110,8 +106,8 @@ export default function Home() {
             <p className="mt-6 max-w-[720px] text-lead text-muted-strong">
               {/* The mark set in the line: about cap height, on the baseline, in the text's own colour. */}
               <Mark className="mr-[0.25em] inline-block h-[0.78em] w-auto align-[-0.04em]" />
-              inCordo is an iPhone app that helps build confidence from your own evidence. Deposit what you did. Each
-              deposit turns your focus to what you did, not what went wrong. Over time it all adds up.
+              inCordo is an iPhone app that helps build confidence from your own evidence. Deposit what you did using
+              the E-S-P framework. Over time it all adds up.
             </p>
           </Reveal>
           <Reveal order={3} className="mt-8 flex w-full justify-center">
@@ -203,15 +199,12 @@ export default function Home() {
             <Reveal kind="visual" order={2}>
               <Tile portrait id="privacy" title={<>This is your practice. <TitleBreak />Yours alone.</>}>
                 <ul className="flex flex-col divide-y divide-hairline">
-                  {promises.map(({ icon: Icon, title, line }) => (
-                    <li key={title} className="flex items-start gap-3 py-4 first:pt-0 last:pb-0">
+                  {promises.map(({ icon: Icon, title }) => (
+                    <li key={title} className="flex items-center gap-3 py-4 first:pt-0 last:pb-0">
                       <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-blue-tint">
                         <Icon aria-hidden className="size-3.5 text-blue" strokeWidth={1.75} />
                       </span>
-                      <div className="flex flex-col gap-2">
-                        <p className="text-trim text-[15px] leading-[1.3] tracking-[-0.01em]">{title}</p>
-                        <p className="text-trim text-[13px] leading-[1.45] text-muted-strong">{line}</p>
-                      </div>
+                      <p className="text-[15px] leading-[1.3] tracking-[-0.01em]">{title}</p>
                     </li>
                   ))}
                 </ul>

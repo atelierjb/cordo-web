@@ -36,6 +36,26 @@ export function PillNav({ home }: { home: boolean }) {
   const slots = useRef<(HTMLLIElement | null)[]>([]);
   /** The section in view (landing page only); -1 for none. */
   const [inView, setInView] = useState(-1);
+  /** The ground under the nav: night on the landing page's hero (and its end), pale elsewhere. */
+  const [tone, setTone] = useState<"dark" | "light">(home ? "dark" : "light");
+
+  // Light mode where the ground is pale: hero-backdrop.tsx announces how dark it is (0 pale … 1
+  // night) each time it repaints it; past halfway, the nav's dark. Read once too, after the page has
+  // settled, in case it repainted before this was listening (a reload part way down).
+  useEffect(() => {
+    if (!home) return;
+    const follow = (dark: number) => setTone(dark >= 0.5 ? "dark" : "light");
+    const onGround = (event: Event) => follow((event as CustomEvent<number>).detail);
+    window.addEventListener("cordo:ground", onGround);
+    const frame = requestAnimationFrame(() => {
+      const value = getComputedStyle(document.documentElement).getPropertyValue("--page-dark");
+      if (value) follow(parseFloat(value));
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("cordo:ground", onGround);
+    };
+  }, [home]);
   const active = home ? inView : -1;
   /** What the pill goes to: the hovered (or keyboard-focused) link, else the current section. */
   const target = useRef({ hover: -1, active: -1 });
@@ -210,6 +230,7 @@ export function PillNav({ home }: { home: boolean }) {
     <nav
       ref={nav}
       aria-label="Main"
+      data-tone={tone}
       className="pill-nav fixed left-1/2 top-4 z-50 flex -translate-x-1/2 items-center gap-1.5 text-[13px] leading-none max-[380px]:text-[12px]"
     >
       {/* The logo: home, and the assembling mark on hover. */}
@@ -218,12 +239,15 @@ export function PillNav({ home }: { home: boolean }) {
         href="/"
         aria-label={`${brand}, home`}
         data-replay-on-hover
-        className="pill-nav-glass grid size-9 shrink-0 place-items-center rounded-full text-[#ecece8]"
+        className="pill-nav-glass grid size-9 shrink-0 place-items-center rounded-full text-[var(--pn-strong)] transition-colors duration-300"
       >
         {/* Optically centred: its box is centred, but its weight sits low and right in a circle (the
             big shape fills the top right), so it's nudged up and left — between where its smallest
             enclosing circle and its centre of mass would put it. */}
-        <AnimatedMark className="w-[18px] -translate-x-[2%] -translate-y-[7%]" />
+        <AnimatedMark
+          className="w-[18px] -translate-x-[2%] -translate-y-[7%]"
+          ink={tone === "dark" ? "#ecece8" : "#161a22"}
+        />
       </Link>
 
       <div ref={bar} className="pill-nav-glass h-9 rounded-full p-[3px]">
@@ -243,7 +267,7 @@ export function PillNav({ home }: { home: boolean }) {
                 <Link
                   href={`/#${id}`}
                   aria-current={i === active ? "location" : undefined}
-                  className="flex h-full items-center rounded-full px-3 tracking-[-0.005em] max-[420px]:px-2.5 whitespace-nowrap text-[#ecece8a3] outline-none transition-colors duration-200 hover:text-[#ecece8] focus-visible:ring-2 focus-visible:ring-[#ecece88c]"
+                  className="flex h-full items-center rounded-full px-3 tracking-[-0.005em] max-[420px]:px-2.5 whitespace-nowrap text-[var(--pn-text)] outline-none transition-colors duration-200 hover:text-[var(--pn-strong)] focus-visible:ring-2 focus-visible:ring-[var(--pn-ring)]"
                 >
                   {label}
                 </Link>
@@ -255,7 +279,7 @@ export function PillNav({ home }: { home: boolean }) {
           <div
             ref={ink}
             aria-hidden
-            className="pointer-events-none absolute inset-0 flex gap-0.5 text-ink opacity-0"
+            className="pointer-events-none absolute inset-0 flex gap-0.5 text-[var(--pn-ink)] opacity-0"
             style={{ clipPath: "inset(0 100% 0 0)" }}
           >
             {sections.map(({ id, label }) => (

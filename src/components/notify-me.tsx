@@ -66,7 +66,7 @@ export function NotifyMe({ align = "center" }: { align?: "center" | "start" }) {
         onClick={() => setOpen(true)}
         className={`${tile} group justify-between gap-4 pl-5 pr-2.5 transition-[border-color,scale] duration-150 ease-out hover:border-ink/70 active:scale-[0.98] motion-reduce:active:scale-100`}
       >
-        <span>Launching soon</span>
+        <span className="text-[15px]">Launching soon</span>
         {/* The bell in a pill, saying what the press does. */}
         <span className="flex items-center gap-1.5 rounded-tile bg-ink/10 px-2.5 py-1.5 text-[13px] transition-colors duration-150 ease-out group-hover:bg-ink/16">
           <Bell aria-hidden className="size-[14px]" strokeWidth={1.75} />

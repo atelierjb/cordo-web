@@ -315,9 +315,28 @@ html.js:not(.loader-seen) {
 /* The floating nav (pill-nav.tsx): night glass for the logo button and the bar, with a hairline rim
    and a soft drop; the gliding pill in the tile's light. Where it comes in at the intro moment, it
    waits unseen until then — only with JavaScript and motion; otherwise it simply shows. */
+/* Its colours by the ground under it (data-tone, pill-nav.tsx): night glass with light type over
+   night, pale glass with ink type over the pale grey. The pill is a quiet grey on either — a little
+   of the type's colour — and the label on it is the type at full strength. */
+.pill-nav {
+  --pn-text: #ecece8a3;
+  --pn-strong: #ecece8;
+  --pn-ink: var(--pn-strong);
+  --pn-ring: #ecece88c;
+  --pn-pill: rgb(255 255 255 / 0.14);
+}
+.pill-nav[data-tone="light"] {
+  --pn-text: #161a22a3;
+  --pn-strong: #161a22;
+  --pn-ring: #161a228c;
+  --pn-pill: rgb(22 26 34 / 0.07);
+}
 .pill-nav-glass {
   /* Solid enough to hold its contrast over the pale sections, still glass over the hero. */
   background: rgb(15 17 21 / 0.85);
+  transition:
+    background-color 300ms ease,
+    box-shadow 300ms ease;
   -webkit-backdrop-filter: blur(20px) saturate(1.6);
   backdrop-filter: blur(20px) saturate(1.6);
   box-shadow:
@@ -326,11 +345,16 @@ html.js:not(.loader-seen) {
     0 18px 36px -18px rgb(15 17 21 / 0.55),
     0 4px 12px -6px rgb(15 17 21 / 0.35);
 }
-.pill-nav-pill {
-  background: linear-gradient(180deg, #ffffff 0%, var(--color-tile) 100%);
+.pill-nav[data-tone="light"] .pill-nav-glass {
+  background: rgb(249 249 247 / 0.85);
   box-shadow:
+    inset 0 0 0 1px rgb(22 26 34 / 0.08),
     inset 0 1px 0 rgb(255 255 255 / 0.9),
-    0 6px 16px -6px rgb(0 0 0 / 0.6);
+    0 18px 36px -18px rgb(15 17 21 / 0.22),
+    0 4px 12px -6px rgb(15 17 21 / 0.12);
+}
+.pill-nav-pill {
+  background: var(--pn-pill);
   will-change: transform, width, opacity;
 }
 @media (prefers-reduced-motion: no-preference) {

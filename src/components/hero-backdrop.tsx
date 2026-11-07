@@ -71,6 +71,8 @@ export function HeroBackdrop({ until }: { until: string }) {
         `color-mix(in ${space}, var(--color-bg) ${(light * 100).toFixed(1)}%, var(--color-night))`,
       );
       root.style.setProperty("--page-dark", (1 - light).toFixed(3));
+      // For whatever takes its tone from the ground (the nav, pill-nav.tsx).
+      window.dispatchEvent(new CustomEvent("cordo:ground", { detail: 1 - light }));
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);

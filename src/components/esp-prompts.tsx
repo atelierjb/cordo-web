@@ -189,8 +189,8 @@ export function EspPrompts() {
       </Reveal>
       <Reveal order={2}>
         <p className="mt-5 text-body text-muted-strong">
-          Answer one or all of them, in your own words, whenever it suits you. <br className="max-sm:hidden" />
-          That’s a deposit. Each deposit is a practice in noticing your accomplishments.
+          That’s the E-S-P framework. Answer one or all of them, <br className="max-sm:hidden" />
+          in your own words, whenever it suits you. That’s a deposit.
         </p>
       </Reveal>
 

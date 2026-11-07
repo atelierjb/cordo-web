@@ -18,7 +18,7 @@ export function SiteNav() {
   const home = usePathname() === "/";
   return (
     <header className={`h-[72px] ${home ? "max-md:h-0" : ""}`}>
-      <PillNav home={home} />
+      <PillNav key={home ? "home" : "page"} home={home} />
     </header>
   );
 }
