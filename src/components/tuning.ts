@@ -125,9 +125,10 @@ export const defaults = {
    *  `start` and is night at `end`, on `ease`. The heading's type switches from dark to light while
    *  the fade is `typeAt` of the way through, over `typeSpan` of it. */
   night: { start: 3.45, end: 4, ease: [0, 0, 1, 1] as Bezier, typeAt: 0.5, typeSpan: 0.1 },
-  /** The reframe (reframe.tsx): the second line comes in `pauseMs` after the first; "what you did"
-   *  is marked `markDelayMs` after that, sweeping in over `markMs`. */
-  reframe: { pauseMs: 700, markDelayMs: 700, markMs: 600 },
+  /** The reframe (reframe.tsx): it comes in with every word at `faint` (the grey's opacity); from
+   *  `startMs`, a word fills in to its colour every `wordMs`, each over `fillMs`, with `pauseMs` more
+   *  between the lines; `markDelayMs` after the last word, "what you did" is marked, over `markMs`. */
+  reframe: { startMs: 350, wordMs: 110, pauseMs: 300, fillMs: 450, faint: 0.12, markDelayMs: 250, markMs: 600 },
   /** The progressive blur fading in over the problem's headline (progressive-blur.tsx), starting
    *  `headlineDelayMs` after it's in view. */
   blur: {

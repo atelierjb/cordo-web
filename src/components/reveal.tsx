@@ -71,12 +71,13 @@ export function Reveal({
       );
       observer.observe(el);
     };
-    // Replay: back to the offset at once (no transition out), then wait to come into view again.
+    // Replay: back to the offset at once (no transition out, here or inside), then wait to come
+    // into view again.
     restart.current = () => {
-      el.style.transition = "none";
+      el.dataset.resetting = "";
       delete el.dataset.revealed;
       void el.offsetHeight;
-      el.style.transition = "";
+      delete el.dataset.resetting;
       observe();
     };
     const cancelIntro = onIntro(() => {

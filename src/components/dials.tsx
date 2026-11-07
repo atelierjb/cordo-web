@@ -185,7 +185,14 @@ export function Dials() {
   const reframe = useDialKitController(
     "Reframe",
     {
-      lines: { _collapsed: true, pause: range(d.reframe.pauseMs, 0, 3000, 25) },
+      words: {
+        _collapsed: true,
+        faint: range(d.reframe.faint, 0, 0.6, 0.01),
+        start: range(d.reframe.startMs, 0, 2000, 25),
+        step: range(d.reframe.wordMs, 20, 600, 5),
+        fill: range(d.reframe.fillMs, 50, 2000, 25),
+        linePause: range(d.reframe.pauseMs, 0, 2000, 25),
+      },
       mark: {
         _collapsed: true,
         delay: range(d.reframe.markDelayMs, 0, 3000, 25),
@@ -329,7 +336,16 @@ export function Dials() {
 
   const rf = reframe.values;
   useEffect(
-    () => setTuning("reframe", { pauseMs: rf.lines.pause, markDelayMs: rf.mark.delay, markMs: rf.mark.sweep }),
+    () =>
+      setTuning("reframe", {
+        startMs: rf.words.start,
+        wordMs: rf.words.step,
+        pauseMs: rf.words.linePause,
+        fillMs: rf.words.fill,
+        faint: rf.words.faint,
+        markDelayMs: rf.mark.delay,
+        markMs: rf.mark.sweep,
+      }),
     [rf],
   );
 

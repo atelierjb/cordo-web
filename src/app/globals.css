@@ -244,6 +244,12 @@ html.js:not(.loader-seen) {
     opacity: var(--reveal-opacity);
   }
 }
+/* Replay (reveal.tsx): back to the start at once — it and whatever transitions inside it on
+   data-revealed (the reframe's words and mark), rather than easing back on their delays. */
+html.js .reveal[data-resetting],
+html.js .reveal[data-resetting] * {
+  transition: none !important;
+}
 
 /* The progressive blur (progressive-blur.tsx): four backdrop blurs over the type, each blurring
    what's beneath it (the type and the layers before it) and masked to start a band further right,
@@ -330,6 +336,18 @@ html.js:not(.loader-seen) {
    Without motion or script it's simply marked. */
 .reframe-word {
   color: var(--color-blue-text);
+}
+/* Its words: in at a faint grey (--fill-from, set per line so both start alike), each filling in to
+   its colour at its turn (--fill-delay). Opacity, not colour, so a word keeps whatever colour its
+   line (or the mark) gives it — the mark's blue lands on top of the fill. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js .reframe-fill {
+    opacity: var(--fill-from, 0.12);
+    transition: opacity var(--fill-ms, 450ms) ease var(--fill-delay, 0ms);
+  }
+  html.js .reveal[data-revealed] .reframe-fill {
+    opacity: 1;
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   html.js .reframe-word {
