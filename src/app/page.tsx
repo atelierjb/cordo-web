@@ -278,15 +278,19 @@ export default function Home() {
               {promises.map(({ icon: Icon, title, body }) => (
                 <li
                   key={title}
-                  className="flex min-h-[150px] flex-col justify-between gap-8 rounded-tile bg-tile p-5 sm:min-h-[190px] sm:p-6 lg:min-h-[220px]"
+                  className="@container flex min-h-[150px] flex-col justify-between gap-8 rounded-tile bg-tile p-5 sm:min-h-[190px] sm:p-6 lg:min-h-[220px]"
                 >
                   <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-blue-tint sm:size-9">
                     <Icon aria-hidden className="size-4 text-blue" strokeWidth={1.75} />
                   </span>
-                  {/* The title at the card size (as the bento's titles: a step smaller from lg), its line
-                      under it in the quieter body type. */}
+                  {/* The title at the card size (as the bento's titles: a step smaller from lg), on one
+                      line: where the card is too narrow for the longest ("Syncs through your own
+                      iCloud.", about 13.9em), every title steps down with the card's width (cqw, the
+                      card's content box) so that one just fits. Its line under it in the quieter body type. */}
                   <div className="flex flex-col gap-2.5">
-                    <p className={`text-trim text-balance ${bentoTitle}`}>{title}</p>
+                    <p className={`text-trim whitespace-nowrap ${bentoTitle}`}>
+                      <span style={{ fontSize: "min(1em, 100cqw / 14.2)" }}>{title}</span>
+                    </p>
                     <p className="text-pretty text-[15px] leading-[1.35] tracking-[-0.005em] text-muted-strong">{body}</p>
                   </div>
                 </li>

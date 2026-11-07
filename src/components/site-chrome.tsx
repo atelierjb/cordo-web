@@ -64,7 +64,7 @@ export function SiteFooter() {
             {footerLinks.map(({ title, links }) => (
               <div key={title} className="flex flex-col gap-4">
                 <h2 className="text-[13px] text-white/50 sm:text-sm">{title}</h2>
-                <ul className="flex flex-col gap-2.5 text-[17px] text-white">
+                <ul className="flex flex-col gap-2.5 text-[13px] text-white sm:text-sm">
                   {links.map(({ href, label }) => (
                     <li key={href}>
                       <Link href={href} className="transition-opacity hover:opacity-70">
