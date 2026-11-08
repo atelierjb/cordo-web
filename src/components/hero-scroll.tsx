@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { cubicBezier } from "motion";
 import { useEffect, useRef, type ReactNode } from "react";
+import { HeroApp, type HeroAppHandle } from "./hero-app/hero-app";
 import { prefersReducedMotion } from "./intro";
 import { Reveal } from "./reveal";
 import { SectionContext, useTuningRef } from "./tuning";
@@ -16,7 +17,9 @@ import { SectionContext, useTuningRef } from "./tuning";
 // top of the viewport (so the phone is still turning just after the CTA goes), and then the stage
 // lets go and the page carries on. Scrolling back up plays
 // it in reverse — it follows the scroll position, not a clock. Reduce Motion and no JavaScript get the copy
-// above the standing phone as a plain image (globals.css, .hero-scroll).
+// above the standing phone as a plain image (globals.css, .hero-scroll). Once the phone faces you (the
+// last frame, or the still under Reduce Motion), its screen goes live: hero-app/hero-app.tsx takes
+// over from the render's, and hands back the moment it turns away.
 
 /** The render's frames, numbered from 0 (lying flat, almost edge-on). */
 const total = 120;
@@ -62,6 +65,7 @@ export function HeroScroll({ children, alt }: { children: ReactNode; alt: string
   const copy = useRef<HTMLDivElement>(null);
   const phone = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const app = useRef<HeroAppHandle>(null);
   /** Re-measures with new settings, without reloading the frames. */
   const remeasure = useRef(() => {});
   const tuning = useTuningRef("heroScroll", () => remeasure.current());
@@ -72,7 +76,12 @@ export function HeroScroll({ children, alt }: { children: ReactNode; alt: string
     const phoneEl = phone.current;
     const canvasEl = canvas.current;
     const context = canvasEl?.getContext("2d");
-    if (!trackEl || !copyEl || !phoneEl || !canvasEl || !context || prefersReducedMotion()) return;
+    // Reduce Motion sees the standing phone as a still, which is the last frame: its screen is live.
+    if (prefersReducedMotion()) {
+      app.current?.setLive(true);
+      return;
+    }
+    if (!trackEl || !copyEl || !phoneEl || !canvasEl || !context) return;
 
     const frames: HTMLImageElement[] = [];
     const loaded: boolean[] = [];
@@ -84,6 +93,8 @@ export function HeroScroll({ children, alt }: { children: ReactNode; alt: string
     let end = 1;
     let frame = 0;
     let alive = true;
+    /** Whether the live screen is up (hero-app.tsx). */
+    let live = false;
     let rise = cubicBezier(...tuning.current.riseEase);
     let turn = cubicBezier(...tuning.current.turnEase);
 
@@ -110,7 +121,15 @@ export function HeroScroll({ children, alt }: { children: ReactNode; alt: string
       const progress = clamp(window.scrollY / end);
       const risen = rise(clamp(progress / tuning.current.riseShare));
       phoneEl.style.translate = `0 ${(startY * (1 - risen)).toFixed(1)}px`;
-      draw(first + Math.round(clamp(turn(progress)) * (total - 1 - first)));
+      const index = first + Math.round(clamp(turn(progress)) * (total - 1 - first));
+      draw(index);
+      // On the last frame (asked for and on the canvas), the screen goes live; any other frame puts
+      // the render's screen back at once, as the phone turns with it baked in.
+      const landed = index === total - 1 && drawn === total - 1;
+      if (landed !== live) {
+        live = landed;
+        app.current?.setLive(landed);
+      }
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -229,6 +248,7 @@ export function HeroScroll({ children, alt }: { children: ReactNode; alt: string
                 className="hero-scroll-still absolute inset-0 size-full"
               />
               <canvas ref={canvas} role="img" aria-label={alt} className="hero-scroll-canvas absolute inset-0 size-full" />
+              <HeroApp ref={app} />
             </Reveal>
           </div>
         </div>

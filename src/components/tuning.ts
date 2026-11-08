@@ -47,7 +47,7 @@ export const defaults = {
     /** The last frame lands at this multiple of the scroll it takes the copy to leave the viewport. */
     overrun: 1.65,
     /** After the last frame, the stage holds for this share of the turn's scroll before letting go. */
-    hold: 0,
+    hold: 0.3,
     /** The phone reaches the middle at this share of the turn… */
     riseShare: 0.85,
     /** …on this curve: an ease-in-out that runs a touch past the middle and settles back. */

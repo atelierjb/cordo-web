@@ -12,7 +12,7 @@ import { useDeckPause } from "./use-deck-pause";
 // bottom-right, on a plain white tile — the focus colour is only the dot. Sizes are shares of the 620-wide deck (cqw).
 
 // Dot colours from the app's DSFocusPalette (Green, Pink, Indigo, Blue).
-const deposits = [
+export const stackDeposits = [
   { area: "Courage", dot: "#34c759", field: "Effort", line: "Sat with the awkward silence instead of filling it.", seq: 247, date: "Sep 26" },
   { area: "Craft", dot: "#ff2d55", field: "Success", line: "The client signed off on the first draft.", seq: 241, date: "Sep 22" },
   { area: "Patience", dot: "#5856d6", field: "Progress", line: "Explained the plan twice without rushing it.", seq: 233, date: "Sep 17" },
@@ -34,7 +34,7 @@ export function StackDeck() {
       {/* The pile's box: nearly the full width on a phone. */}
       <div className="absolute left-[14.5%] top-[7.8%] h-[84.4%] w-[71%] max-sm:left-[6%] max-sm:top-[5%] max-sm:h-[90%] max-sm:w-[88%]">
         <CardStack
-          cards={deposits.map((deposit) => (
+          cards={stackDeposits.map((deposit) => (
             <StackCard key={deposit.seq} {...deposit} />
           ))}
           visible={3}
@@ -58,7 +58,7 @@ export function StackDeck() {
   );
 }
 
-function StackCard({ area, dot, field, line, seq, date }: (typeof deposits)[number]) {
+function StackCard({ area, dot, field, line, seq, date }: (typeof stackDeposits)[number]) {
   return (
     <div className="absolute inset-0 flex flex-col justify-between rounded-tile border border-hairline bg-tile p-[4.5cqw]">
       <div className="flex items-center justify-between text-[max(11px,1.95cqw)] text-muted-strong">

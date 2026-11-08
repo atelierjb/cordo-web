@@ -31,7 +31,7 @@ function acceleratingIntervals(count: number, total: number) {
 
 /** The landing pop: up on SwiftUI's .easeOut (the same curve as Motion's easeOut), then back to size
  *  on a spring with no bounce. A pop still running is cut short by the next. */
-function popOnce(
+export function popOnce(
   el: HTMLElement | null,
   running: { current: AnimationPlaybackControls | null },
   { popScale, popUpMs, popBackMs }: { popScale: number; popUpMs: number; popBackMs: number },
