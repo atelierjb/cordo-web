@@ -4,7 +4,7 @@ import Image from "next/image";
 import { cubicBezier } from "motion";
 import { useEffect, useRef, type ReactNode } from "react";
 import { HeroApp, type HeroAppHandle } from "./hero-app/hero-app";
-import { prefersReducedMotion } from "./intro";
+import { onIntro, prefersReducedMotion } from "./intro";
 import { Reveal } from "./reveal";
 import { SectionContext, useTuningRef } from "./tuning";
 
@@ -23,7 +23,9 @@ import { SectionContext, useTuningRef } from "./tuning";
 
 /** The render's frames, numbered from 0 (lying flat, almost edge-on). */
 const total = 120;
-const frameSrc = (n: number) => `/hero/swivel/${String(n).padStart(3, "0")}.webp`;
+/** The frames' version folder: a new render goes in a new one, as browsers keep these for good
+ *  (next.config.ts). */
+const frameSrc = (n: number) => `/hero/swivel/v1/${String(n).padStart(3, "0")}.webp`;
 /** The standing phone: the last frame, and the still for Reduce Motion and no JavaScript. */
 const still = frameSrc(total - 1);
 /** The latest the turn may start (tuning.ts › heroScroll.startFrame): the frames measured below. */
@@ -57,6 +59,9 @@ const standBottom = 0.991;
 // as it turns. It's always full size: scaling up while it turned read as a separate, jarring step.
 /** Frames loading at once. */
 const parallel = 6;
+/** The rest of the frames wait this long after the intro (the loading screen leaving): until the
+ *  hero's copy and phone have come in (reveal: the phone, fourth, 660 ms in, over 800 ms). */
+const framesAfterIntroMs = 1500;
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
@@ -172,12 +177,22 @@ export function HeroScroll({ children, alt }: { children: ReactNode; alt: string
       update();
     };
 
-    // The turn's first frame first, then the rest in order, a few at a time. If the start moves
-    // earlier (DialKit), the frames now needed go to the front of the line.
+    // The turn's first frame (the one on show) at once; the rest only once the hero has come in (a
+    // moment after the intro) or the page is first scrolled, whichever is sooner. They're 4 MB: loaded
+    // with the page, they held up its load event, and the loading screen and the hero's copy wait for
+    // that (loading-screen.tsx). Then the last frame (where the phone lands), then coarse to fine —
+    // every 8th frame, every 4th, … — so a quick scroll already turns the phone (on the nearest frame
+    // in) while the rest fill in, a few at a time. If the start moves earlier (DialKit), the frames
+    // now needed go to the front of the line.
     let pending: number[] = [];
     let active = 0;
+    let framesGo = false;
+    /** May this frame load yet? Until the hero is in, only the first. */
+    const ready = (index: number | undefined) => index !== undefined && (framesGo || index === first);
+    const pump = () => {
+      while (alive && active < parallel && ready(pending[0])) loadNext();
+    };
     const loadNext = () => {
-      if (!alive) return;
       const index = pending.shift();
       if (index === undefined) return;
       active++;
@@ -187,7 +202,7 @@ export function HeroScroll({ children, alt }: { children: ReactNode; alt: string
         active--;
         if (ok) loaded[index] = true;
         if (alive && ok) schedule();
-        loadNext();
+        pump();
       };
       image.onload = () => done(true);
       image.onerror = () => done(false);
@@ -196,12 +211,25 @@ export function HeroScroll({ children, alt }: { children: ReactNode; alt: string
     };
     const startAt = (frameNumber: number) => {
       first = Math.min(latestStart, Math.max(0, Math.round(frameNumber)));
-      const wanted: number[] = [];
-      for (let n = first; n < total; n++) if (!frames[n]) wanted.push(n);
+      const order = [first, total - 1];
+      for (const step of [8, 4, 2, 1]) {
+        for (let n = first; n < total; n += step) if (!order.includes(n)) order.push(n);
+      }
+      const wanted = order.filter((n) => !frames[n]);
       pending = [...wanted, ...pending.filter((n) => !wanted.includes(n))];
-      while (active < parallel && pending.length) loadNext();
+      pump();
     };
     startAt(tuning.current.startFrame);
+    let goTimer = 0;
+    const go = () => {
+      if (framesGo) return;
+      framesGo = true;
+      window.clearTimeout(goTimer);
+      window.removeEventListener("scroll", go);
+      pump();
+    };
+    const cancelIntro = onIntro(() => (goTimer = window.setTimeout(go, framesAfterIntroMs)));
+    window.addEventListener("scroll", go, { passive: true });
 
     remeasure.current = () => {
       rise = cubicBezier(...tuning.current.riseEase);
@@ -220,6 +248,9 @@ export function HeroScroll({ children, alt }: { children: ReactNode; alt: string
       cancelAnimationFrame(frame);
       resize.disconnect();
       window.removeEventListener("scroll", schedule);
+      window.removeEventListener("scroll", go);
+      window.clearTimeout(goTimer);
+      cancelIntro();
     };
   }, [tuning]);
 

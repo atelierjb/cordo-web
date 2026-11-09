@@ -243,8 +243,11 @@ export function EspPrompts() {
                   </span>
                   <h3 className="text-[14px] tracking-[-0.02em] sm:text-[16px]">{p.name}</h3>
                 </span>
-                <p aria-label={p.line} className="esp-type text-[17px] leading-[1.35] tracking-[-0.02em] sm:text-[20px]">
-                  {/* Keyed by the cycle, so the typing starts over each time this one comes round. */}
+                <p className="esp-type text-[17px] leading-[1.35] tracking-[-0.02em] sm:text-[20px]">
+                  {/* The line once, whole, for screen readers (a label isn't read on a <p>)… */}
+                  <span className="sr-only">{p.line}</span>
+                  {/* …and typed out letter by letter for the eye. Keyed by the cycle, so the typing
+                      starts over each time this one comes round. */}
                   <span aria-hidden key={cycling && i === active ? `on-${active}` : "off"}>
                     {[...p.line].map((char, c) => (
                       <span key={c} style={{ animationDelay: `${c * typeMs}ms` }}>
