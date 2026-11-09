@@ -9,7 +9,7 @@ export function Container({ children, className = "" }: { children: ReactNode; c
 
 /** The small blue label above a section headline ("The problem", "01 · Bank"). */
 export function Eyebrow({ children }: { children: ReactNode }) {
-  return <p className="text-sm text-blue">{children}</p>;
+  return <p className="text-sm text-blue-text">{children}</p>;
 }
 
 /**

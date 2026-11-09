@@ -9,14 +9,16 @@
   --color-ink: #161a22;
   --color-on-ink: #ffffff;
   --color-muted: #161a2266;
-  --color-muted-strong: #161a2294;
+  /* Secondary text: as light as it goes and still reads at body sizes (4.5:1 on the ground). */
+  --color-muted-strong: #161a229d;
   --color-hairline: #161a221f;
   --color-blue: #2f5bff;
   --color-blue-tint: #e0e7ff;
   --color-blue-tint-strong: #c9d5ff;
-  /* Blue words set as text (a highlighted word); lighter on the night ground, like the app's
+  /* Blue words set as text (a highlighted word, a section's label): a hair deeper than the brand blue,
+     so small type still reads (4.5:1 on the ground); lighter on the night ground, like the app's
      dsBlueText. */
-  --color-blue-text: #2f5bff;
+  --color-blue-text: #2e59fa;
   /* The dark ground (the app's dark mode): the hero and the "Yours alone." band. */
   --color-night: #0f1115;
 
@@ -126,7 +128,7 @@
     clamp(0, (var(--page-dark, 0) - var(--night-type-at, 0.45)) / var(--night-type-span, 0.1), 1) * 100%
   );
   --color-ink: color-mix(in oklab, #ecece8 var(--night-type), #161a22);
-  --color-muted-strong: color-mix(in oklab, #ecece899 var(--night-type), #161a2294);
+  --color-muted-strong: color-mix(in oklab, #ecece899 var(--night-type), #161a229d);
   --color-muted: color-mix(in oklab, #ecece866 var(--night-type), #161a2266);
   color: var(--color-ink);
 }

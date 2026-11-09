@@ -141,8 +141,10 @@ export const defaults = {
    *  `end`, on `ease`. Its type switches from dark to light while the fade is `typeAt` of the way
    *  through, over `typeSpan` of it. */
   night: { start: 0.95, end: 0.55, ease: [0, 0, 1, 1] as Bezier, typeAt: 0.5, typeSpan: 0.1 },
-  /** The closing lines (closing.tsx), filling in with the scroll like the reframe (scroll-fill.tsx). */
-  closing: { faint: 0.12, soft: 2.5, linePause: 1, startAt: 0.75, endAt: 0.35 },
+  /** The closing lines (closing.tsx), filling in with the scroll like the reframe (scroll-fill.tsx).
+   *  `faint` is as faint as the night's light type gets and still reads (3:1, for type this large,
+   *  against the night: 0.37 at least). */
+  closing: { faint: 0.38, soft: 2.5, linePause: 1, startAt: 0.75, endAt: 0.35 },
   /** The reframe (reframe.tsx), tied to the scroll: every word starts at `faint` (the grey's
    *  opacity) and they fill in, `soft` words at a time, with a `linePause` (in words) between the lines,
    *  while the heading's middle travels from `startAt` to `endAt` of the viewport's height (1: the
