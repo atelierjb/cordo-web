@@ -184,8 +184,9 @@ export function HeroApp({ ref }: { ref: Ref<HeroAppHandle> }) {
         {/* The ground, under the status bar the render keeps. */}
         <div aria-hidden className="absolute inset-x-0 bottom-0" style={{ top: statusBar, background: color.ground }} />
 
-        {/* Behind an open sheet, the screen sits still. */}
-        <div className="absolute inset-0" inert={sheetOpen}>
+        {/* Behind an open sheet, the screen sits still. It's its own stacking context, so nothing in
+            it (the Stack's cards stack by z-index) can come up over a sheet. */}
+        <div className="absolute inset-0 isolate" inert={sheetOpen}>
           <div key={tab} id="hero-app-panel" role="tabpanel" aria-label={tabName} className="absolute inset-0">
             {tab === "home" && <Home ref={homeView} counts={added.length ? counts : { ...counts, total: turnTotal }} />}
             {tab === "deposits" && (
