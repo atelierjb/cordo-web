@@ -194,5 +194,12 @@ export function screenFit(boxWidth: number, index: number) {
   // Column-major: x' = (a·X/w + b·Y/h + c) / (g·X/w + h·Y/h + 1), and the same for y'; the Y column
   // is stretched back by the squash the content already has.
   const m = [a / w, d / w, 0, g / w, b / hh / squash, e / hh / squash, 0, h / hh / squash, 0, 0, 1, 0, c, f, 0, 1];
-  return { transform: `matrix3d(${m.map((v) => +v.toFixed(6)).join(",")})`, squash };
+
+  // Firefox (159) stops drawing text under a perspective this slight (as the phone stands, its terms
+  // are a few ten-thousandths): it takes it for flat, and its text goes missing. A homography is the
+  // same map at any scale (x and y are divided by w), so the whole matrix is scaled up until its
+  // perspective reads as such: nothing on screen moves, and Firefox draws the text.
+  const perspective = Math.max(Math.abs(m[3]), Math.abs(m[7]));
+  const k = perspective > 0 ? Math.max(1, 0.005 / perspective) : 1;
+  return { transform: `matrix3d(${m.map((v) => +(v * k).toFixed(6)).join(",")})`, squash };
 }
