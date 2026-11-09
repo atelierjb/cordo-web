@@ -174,21 +174,20 @@ html.js:not(.loader-seen) {
 .hero-scroll-canvas {
   display: none;
 }
-/* The live screen (hero-app/hero-app.tsx), mapped onto the render's by a matrix3d. Hidden until the
-   phone lands on its last frame (and without JavaScript, always); then it wakes in a moment. Hiding
-   is instant: the next frame turns away with the render's own screen. The corners follow the screen's
-   (the top is see-through but for the sheet's scrim). */
+/* The live screen (hero-app/hero-app.tsx), mapped onto the render's screen frame by frame by a
+   matrix3d. Shown from the first frame drawn (without JavaScript, never: the still keeps its own), so
+   the phone turns with it on; it takes taps only once the phone has landed. The corners follow the
+   screen's (the top is see-through but for the sheet's scrim). */
 .hero-app {
   visibility: hidden;
-  opacity: 0;
+}
+.hero-app[data-shown="true"] {
+  visibility: visible;
+}
+.hero-app-screen {
   border-radius: 36px 36px 54px 54px;
   -webkit-tap-highlight-color: transparent;
   touch-action: pan-y;
-}
-.hero-app[data-live="true"] {
-  visibility: visible;
-  opacity: 1;
-  transition: opacity 240ms ease-out;
 }
 .hero-app-press {
   transition-property: transform, opacity, box-shadow;

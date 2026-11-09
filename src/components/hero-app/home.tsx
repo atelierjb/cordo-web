@@ -7,11 +7,12 @@ import { popOnce } from "../ticking-balance";
 import { useTuning } from "../tuning";
 import { BookIcon, SlidersIcon } from "./icons";
 import { box, color, fieldNames, Indicator, onBaseline, type Field } from "./parts";
+import { veilAt } from "./turn";
 
 // Home, drawn to match the render exactly: every position and colour here is measured from frame
-// 119, un-warped to points, so the swap from the render's screen to this one only shows as the
-// screen waking up. The balance on brand blue, the three E·S·P tiles beneath it, low on the screen
-// as in the app (HomeView.swift).
+// 119, un-warped to points, so the phone turns with it just as it did with the render's own. The
+// balance on brand blue, the three E·S·P tiles beneath it, low on the screen as in the app
+// (HomeView.swift); while the phone turns, the render's count-up (turn.ts).
 
 type Popping = { current: AnimationPlaybackControls | null };
 
@@ -20,6 +21,8 @@ export type HomeHandle = {
   pop: (fields: Field[]) => void;
   /** Stops any pop and puts the numbers back to size. */
   reset: () => void;
+  /** The render's turn, at this frame (turn.ts): the card's paleness. */
+  turn: (frame: number) => void;
 };
 
 const tiles: { id: Field; left: number }[] = [
@@ -33,6 +36,8 @@ export function Home({ counts, ref }: { counts: Record<"total" | Field, number>;
   const tileNumbers = useRef<Record<Field, HTMLSpanElement | null>>({ E: null, S: null, P: null });
   /** The pops running, each handing over from its ease-up to its spring (ticking-balance.tsx). */
   const pops = useRef<Popping[]>([]);
+  /** Washes the card's blue toward the ground, as the render's early frames have it. */
+  const veil = useRef<HTMLDivElement>(null);
   const pop = useTuning("balance");
 
   useImperativeHandle(
@@ -48,6 +53,9 @@ export function Home({ counts, ref }: { counts: Record<"total" | Field, number>;
       reset: () => {
         pops.current.forEach((p) => p.current?.stop());
         for (const el of [totalNumber.current, ...Object.values(tileNumbers.current)]) if (el) el.style.transform = "";
+      },
+      turn: (frame) => {
+        if (veil.current) veil.current.style.opacity = String(veilAt(frame));
       },
     }),
     [pop],
@@ -69,6 +77,7 @@ export function Home({ counts, ref }: { counts: Record<"total" | Field, number>;
         <div aria-hidden className="absolute inset-0 overflow-hidden rounded-[3.5px]" style={{ background: color.blue }}>
           {/* The app's BrandMark watermark, placed where the render has it (fitted to its pixels). */}
           <Mark className="absolute top-[-16px] left-[6px] w-[133px] text-white opacity-[0.06]" />
+          <div ref={veil} className="absolute inset-0 opacity-0" style={{ background: color.ground }} />
         </div>
         <span style={{ ...onBaseline(10.7, 20.8), left: 11.4 }}>Total deposits</span>
         <p style={{ ...onBaseline(63, 62.2), right: 13.9, letterSpacing: -2 }} aria-live="polite">

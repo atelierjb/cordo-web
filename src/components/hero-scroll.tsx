@@ -17,9 +17,9 @@ import { SectionContext, useTuningRef } from "./tuning";
 // top of the viewport (so the phone is still turning just after the CTA goes), and then the stage
 // lets go and the page carries on. Scrolling back up plays
 // it in reverse — it follows the scroll position, not a clock. Reduce Motion and no JavaScript get the copy
-// above the standing phone as a plain image (globals.css, .hero-scroll). Once the phone faces you (the
-// last frame, or the still under Reduce Motion), its screen goes live: hero-app/hero-app.tsx takes
-// over from the render's, and hands back the moment it turns away.
+// above the standing phone as a plain image (globals.css, .hero-scroll). The phone's screen is
+// hero-app/hero-app.tsx, mapped over the render's on whichever frame is drawn, so it turns with the
+// phone; once the phone faces you (the last frame, or the still under Reduce Motion), it takes taps.
 
 /** The render's frames, numbered from 0 (lying flat, almost edge-on). */
 const total = 120;
@@ -78,7 +78,7 @@ export function HeroScroll({ children, alt }: { children: ReactNode; alt: string
     const context = canvasEl?.getContext("2d");
     // Reduce Motion sees the standing phone as a still, which is the last frame: its screen is live.
     if (prefersReducedMotion()) {
-      app.current?.setLive(true);
+      app.current?.show(total - 1);
       return;
     }
     if (!trackEl || !copyEl || !phoneEl || !canvasEl || !context) return;
@@ -93,8 +93,8 @@ export function HeroScroll({ children, alt }: { children: ReactNode; alt: string
     let end = 1;
     let frame = 0;
     let alive = true;
-    /** Whether the live screen is up (hero-app.tsx). */
-    let live = false;
+    /** The frame the live screen is on (hero-app.tsx). */
+    let shownFrame = -1;
     let rise = cubicBezier(...tuning.current.riseEase);
     let turn = cubicBezier(...tuning.current.turnEase);
 
@@ -123,12 +123,10 @@ export function HeroScroll({ children, alt }: { children: ReactNode; alt: string
       phoneEl.style.translate = `0 ${(startY * (1 - risen)).toFixed(1)}px`;
       const index = first + Math.round(clamp(turn(progress)) * (total - 1 - first));
       draw(index);
-      // On the last frame (asked for and on the canvas), the screen goes live; any other frame puts
-      // the render's screen back at once, as the phone turns with it baked in.
-      const landed = index === total - 1 && drawn === total - 1;
-      if (landed !== live) {
-        live = landed;
-        app.current?.setLive(landed);
+      // The live screen follows the frame on the canvas (and takes taps once it's the last).
+      if (drawn !== shownFrame) {
+        shownFrame = drawn;
+        app.current?.show(drawn < 0 ? null : drawn);
       }
     };
     const schedule = () => {
