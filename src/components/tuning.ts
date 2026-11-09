@@ -46,8 +46,13 @@ export const defaults = {
   heroScroll: {
     /** The last frame lands at this multiple of the scroll it takes the copy to leave the viewport. */
     overrun: 1.65,
-    /** After the last frame, the stage holds for this share of the turn's scroll before letting go. */
-    hold: 0.3,
+    /** After the last frame, the stage holds for this share of the turn's scroll before letting go.
+     *  None: scroll that moves nothing on screen reads as the page being taken over. */
+    hold: 0,
+    /** The turn follows the scroll a moment behind (s: how long it takes to make up most of the
+     *  distance; 0 locks it to the scroll), so a scroll glides into the frames rather than stepping
+     *  them. Only the turn: the rise stays with the scroll, as it sits under the scrolling copy. */
+    follow: 0.14,
     /** The phone reaches the middle at this share of the turn… */
     riseShare: 0.85,
     /** …on this curve: an ease-in-out that runs a touch past the middle and settles back. */

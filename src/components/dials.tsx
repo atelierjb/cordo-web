@@ -137,6 +137,7 @@ export function Dials() {
         _collapsed: true,
         length: range(d.heroScroll.overrun, 0.5, 4, 0.05),
         hold: range(d.heroScroll.hold, 0, 1, 0.01),
+        follow: range(d.heroScroll.follow, 0, 0.5, 0.01),
         riseShare: range(d.heroScroll.riseShare, 0.1, 1, 0.01),
         riseCurve: curve(d.heroScroll.riseEase),
         turnCurve: curve(d.heroScroll.turnEase),
@@ -336,6 +337,7 @@ export function Dials() {
     setTuning("heroScroll", {
       overrun: h.phone.length,
       hold: h.phone.hold,
+      follow: h.phone.follow,
       riseShare: h.phone.riseShare,
       riseEase: toCss(h.phone.riseCurve, d.heroScroll.riseEase).ease,
       turnEase: toCss(h.phone.turnCurve, d.heroScroll.turnEase).ease,

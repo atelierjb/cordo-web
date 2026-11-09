@@ -16,7 +16,7 @@ import { SectionContext, useTuningRef } from "./tuning";
 // measured from the copy: the last frame lands at 1.65× the scroll it takes the copy to leave the
 // top of the viewport (so the phone is still turning just after the CTA goes), and then the stage
 // lets go and the page carries on. Scrolling back up plays
-// it in reverse — it follows the scroll position, not a clock. Reduce Motion and no JavaScript get the copy
+// it in reverse — it follows the scroll position, not a clock (the turn a moment behind, so it glides). Reduce Motion and no JavaScript get the copy
 // above the standing phone as a plain image (globals.css, .hero-scroll). The phone's screen is
 // hero-app/hero-app.tsx, mapped over the render's on whichever frame is drawn, so it turns with the
 // phone; once the phone faces you (the last frame, or the still under Reduce Motion), it takes taps.
@@ -98,6 +98,11 @@ export function HeroScroll({ children, alt }: { children: ReactNode; alt: string
     let end = 1;
     let frame = 0;
     let alive = true;
+    /** How far the turn has got (0–1 of the scroll to the last frame): it follows the scroll a moment
+     *  behind (tuning.ts › heroScroll.follow); null jumps it to the scroll, as on a new measure. */
+    let turned: number | null = null;
+    /** When the turn last moved, while it's still catching up (or 0 once it has). */
+    let moving = 0;
     /** The frame the live screen is on (hero-app.tsx). */
     let shownFrame = -1;
     let rise = cubicBezier(...tuning.current.riseEase);
@@ -121,12 +126,23 @@ export function HeroScroll({ children, alt }: { children: ReactNode; alt: string
       drawn = shown;
     };
 
-    const update = () => {
+    const update = (now = performance.now()) => {
       frame = 0;
       const progress = clamp(window.scrollY / end);
       const risen = rise(clamp(progress / tuning.current.riseShare));
       phoneEl.style.translate = `0 ${(startY * (1 - risen)).toFixed(1)}px`;
-      const index = first + Math.round(clamp(turn(progress)) * (total - 1 - first));
+      // The turn eases toward the scroll (frame-rate independent): a wheel's notches and a flick's
+      // stop become a glide. It never runs ahead, and it settles exactly on the scroll's frame.
+      const { follow } = tuning.current;
+      if (turned === null || follow <= 0) turned = progress;
+      else {
+        const dt = moving ? Math.min(0.05, (now - moving) / 1000) : 1 / 60;
+        turned += (progress - turned) * (1 - Math.exp(-dt / follow));
+        if (Math.abs(progress - turned) < 0.0005) turned = progress;
+      }
+      moving = turned === progress ? 0 : now;
+      if (moving) schedule();
+      const index = first + Math.round(clamp(turn(turned)) * (total - 1 - first));
       draw(index);
       // The live screen follows the frame on the canvas (and takes taps once it's the last).
       if (drawn !== shownFrame) {
@@ -174,6 +190,7 @@ export function HeroScroll({ children, alt }: { children: ReactNode; alt: string
       trackEl.style.marginBottom = `${Math.round(tail - under)}px`;
       // hero-backdrop.tsx fades the page's ground over the end of the turn.
       trackEl.dataset.turnEnd = String(Math.round(end));
+      turned = null;
       update();
     };
 
