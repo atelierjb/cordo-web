@@ -8,7 +8,8 @@ import { loaderSeenKey } from "@/content/site";
 // The first-visit loading screen: the app's compound loop centred on the viewport. It is in the
 // server HTML, so it covers the page from the first paint; it runs until the fonts and images are in,
 // then — like the app's loader — finishes the current step so it lands on the logo at rest, and fades.
-// Once per session (the head script in layout.tsx hides it on later loads); never without JavaScript.
+// Once per session (the head script in layout.tsx hides it on later loads), and not on a phone-sized
+// screen, where the hero comes straight in instead (layout.tsx); never without JavaScript.
 
 /** The icon frame on screen, in CSS px; the canvas is `bleed` times that so the leaving shape has room. */
 const markFrame = 96;

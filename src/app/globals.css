@@ -268,6 +268,42 @@ html.js:not(.loader-seen) {
     opacity: var(--reveal-opacity);
   }
 }
+/* Opened without the loader (a phone, or a repeat visit: layout.tsx), the hero comes in by itself on
+   its first frames: its reveals as CSS animations, on their own timing, instead of waiting for the
+   script to load and run (which on a phone over a slow connection held its copy back for seconds).
+   They end where the revealed state is, so the script taking over later changes nothing. They start
+   from 2% rather than nothing: invisible, but painted from the first frame, so the browser counts the
+   copy as shown then (Largest Contentful Paint) rather than once its stagger and fade are through. */
+@media (prefers-reduced-motion: no-preference) {
+  html.loader-skipped .hero-scroll .reveal {
+    animation: reveal-in var(--reveal-duration) var(--reveal-ease) var(--reveal-delay) both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.loader-skipped .hero-scroll .reveal {
+    animation: reveal-fade 400ms ease-out var(--reveal-delay) both;
+  }
+}
+@keyframes reveal-in {
+  from {
+    opacity: max(var(--reveal-opacity), 0.02);
+    translate: var(--reveal-translate);
+    scale: var(--reveal-scale);
+  }
+  to {
+    opacity: 1;
+    translate: none;
+    scale: 1;
+  }
+}
+@keyframes reveal-fade {
+  from {
+    opacity: max(var(--reveal-opacity), 0.02);
+  }
+  to {
+    opacity: 1;
+  }
+}
 /* Replay (reveal.tsx): back to the start at once — it and whatever transitions inside it on
    data-revealed (the reframe's words and mark), rather than easing back on their delays. */
 html.js .reveal[data-resetting],
