@@ -29,11 +29,11 @@ const answers = [
   },
   {
     lead: "Export your evidence.",
-    body: "Settings › Export your evidence saves every deposit as a Markdown file, on every plan. It's the backup — keep a copy now and then.",
+    body: "Settings › Your evidence saves every deposit as a Markdown file, on every plan. It's the backup — keep a copy now and then.",
   },
   {
     lead: "Deleting everything.",
-    body: `Delete the app, then remove ${brand}'s data in the Settings app › your name › iCloud › Manage Storage.`,
+    body: `Settings › Your evidence › Delete all your evidence removes every deposit and focus area from your iPhone, your iCloud and every device you sync with. It can't be undone, so export a copy first if you might want it.`,
   },
 ];
 

@@ -60,19 +60,15 @@ export const privacy: LegalDocument = {
     },
     {
       lead: "Nothing collected.",
-      body: "No accounts on our side, no ads, no trackers, no analytics, and no server of ours. We collect nothing about you, because there's nowhere for it to go.",
+      body: "No accounts, no sign-in, no ads, no trackers, no analytics, and no server of ours. We collect nothing about you, because there's nowhere for it to go.",
     },
     { lead: "No AI.", body: "Nothing you write is sent to or processed by any AI system." },
-    {
-      lead: "Sign in with Apple is optional.",
-      body: "If you use it, we receive an anonymous identifier from Apple and, if you choose to share it, your name — used only to greet you in Settings › Profile. Both stay on your device: never synced, never sent to us, and removed when you sign out. We never ask for your email.",
-    },
     {
       body: "Face ID and reminders run entirely on your iPhone. Purchases are handled by Apple; we never see your payment details.",
     },
     {
       lead: "Your control.",
-      body: `Export everything as a Markdown file anytime in Settings › Export your evidence. To delete it all, delete the app and remove ${brand}'s data in the Settings app › your name › iCloud › Manage Storage.`,
+      body: `Export everything as a Markdown file anytime in Settings › Your evidence. To delete it all — on this iPhone, in your iCloud and on every device you sync with — use Delete all your evidence on the same page. You can also remove ${brand}'s iCloud data in the Settings app › your name › iCloud › Manage Storage.`,
     },
     // The website's own (not in the app's LegalDocument): the hero's "Get notified" (actions/launch-list.ts).
     {
@@ -83,7 +79,7 @@ export const privacy: LegalDocument = {
   ],
 };
 
-/** The privacy policy changed on its own (the website's launch list), after the shared date. */
-export const privacyUpdated = "2026-11-05";
+/** The privacy policy changed on its own (the website's launch list; Sign in with Apple removed), after the shared date. */
+export const privacyUpdated = "2026-11-21";
 
 export { legalUpdated };
