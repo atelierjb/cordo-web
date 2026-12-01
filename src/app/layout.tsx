@@ -6,7 +6,7 @@ import { SiteFooter, SiteNav } from "@/components/site-chrome";
 import { appStoreId, brand, loaderSeenKey, storeName } from "@/content/site";
 import "./globals.css";
 
-// Untitled Sans Regular from Klim (web licence, order [removed]) — the app's only face. One weight,
+// Untitled Sans Regular from Klim (web licence) — the app's only face. One weight,
 // so nothing is ever synthesised bold.
 const untitled = localFont({
   src: "./fonts/untitled-sans-regular.woff2",
