@@ -11,11 +11,16 @@ npm run build    # every route prerenders as static HTML
 
 ## Where things come from
 
+Several files mirror the iOS app, whose source (`ESP/`) is in a separate, private repository.
+
 - **Design:** pen.dev, `ESP/Marketing/cordo-app-design-sketches.pen` › "Cordo — Website explorations" ›
   **"A++ · Sharp · Centred · StoryBrand"**. Tokens in `src/app/globals.css` mirror the board and the app's
   `Shared/DesignSystem/DSColor.swift`; the dark band re-scopes them with `.theme-dark`.
-- **Type:** Untitled Sans Regular (Klim, web licence, order [removed]) in `src/app/fonts/`. Regular
-  weight only — never add bold.
+- **Type:** Untitled Sans Regular (Klim, web licence) in `src/app/fonts/`. Regular weight only — never
+  add bold. The font file isn't in the repository (its licence doesn't allow redistributing it):
+  `npm run dev` and `npm run build` first run `scripts/fetch-fonts.mjs`, which downloads it from
+  `FONTS_BASE_URL`, a private address set on Vercel. Without that variable, put
+  `untitled-sans-regular.woff2` in `src/app/fonts/` yourself.
 - **Copy:** follows the app's glossary (ESP/CLAUDE.md): deposit / bank / balance, no streaks, never
   "only goes up".
 - **Legal text** (`src/content/legal.ts`) is the public copy of the app's
@@ -46,3 +51,7 @@ npm run build    # every route prerenders as static HTML
   `ESP/Packages/CordoMark` into `src/components/cordo-motion.ts` (geometry, easing, `handOff`, the
   carve-out renderer). Change both together. It plays once per session (`sessionStorage`), only with
   JavaScript, always finishes on the logo at rest, and pulses instead under Reduce Motion.
+
+## Licence
+
+This repository is public so the code can be read and learned from, but it isn't licensed for reuse: all rights reserved. The copy, legal texts, design and images belong to Atelier Jonas Baun, the font to Klim Type Foundry, and the adapted Stack component keeps its original licence (see `src/components/card-stack.tsx`).
