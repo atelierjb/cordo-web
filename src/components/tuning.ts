@@ -68,6 +68,21 @@ export const defaults = {
     fold: 20,
     gap: 48,
   },
+  /** Where a scroll by wheel, trackpad or finger comes to rest close to a resting place — the hero
+   *  phone landed (live), or a section that fits the viewport centred in it — the page drifts the
+   *  rest of the way (scroll-settle.tsx). `idleMs` after the last scroll; only within `ahead` of the
+   *  viewport's height in the direction it was going, or `behind` back the way it came (the phone's
+   *  landing reaches further: `phoneAhead`, `phoneBehind`, as a step short of it leaves the screen
+   *  dead); taking up to `maxMs` on `ease`. Any wheel, touch or key stops it at once. */
+  settle: {
+    idleMs: 220,
+    ahead: 0.16,
+    behind: 0.08,
+    phoneAhead: 0.3,
+    phoneBehind: 0.16,
+    maxMs: 700,
+    ease: [0.45, 0, 0.2, 1] as Bezier,
+  },
   /** The ground fading from night to the pale grey over the end of the turn (hero-backdrop.tsx). */
   backdrop: {
     /** The fade's start and end, as shares of the turn's scroll (1 = the last frame). */

@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import { MousePointerClick } from "lucide-react";
 import { cubicBezier } from "motion";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { HeroExamples } from "./hero-app/data";
 import { HeroApp, type HeroAppHandle } from "./hero-app/hero-app";
 import { HeroDataProvider } from "./hero-app/hero-data";
@@ -22,6 +23,12 @@ import { SectionContext, useTuningRef } from "./tuning";
 // above the standing phone as a plain image (globals.css, .hero-scroll). The phone's screen is
 // hero-app/hero-app.tsx, mapped over the render's on whichever frame is drawn, so it turns with the
 // phone; once the phone faces you (the last frame, or the still under Reduce Motion), it takes taps.
+// Then a hint under it says so, until the screen is first used (and the (+) on it beckons:
+// hero-app.tsx); the nav's "Try it" (#demo, an anchor at the scroll where the phone lands) comes to
+// rest on it meanwhile, and leads there from anywhere.
+
+/** The hint under the landed phone. */
+const hint = "Try it, it’s live";
 
 /** The render's frames, numbered from 0 (lying flat, almost edge-on). */
 const total = 120;
@@ -82,6 +89,11 @@ export function HeroScroll({
   const phone = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const app = useRef<HeroAppHandle>(null);
+  const demo = useRef<HTMLSpanElement>(null);
+  /** The phone has landed and its screen takes taps… */
+  const [live, setLive] = useState(false);
+  /** …and has been used. */
+  const [tried, setTried] = useState(false);
   /** Re-measures with new settings, without reloading the frames. */
   const remeasure = useRef(() => {});
   const tuning = useTuningRef("heroScroll", () => remeasure.current());
@@ -91,13 +103,14 @@ export function HeroScroll({
     const copyEl = copy.current;
     const phoneEl = phone.current;
     const canvasEl = canvas.current;
+    const demoEl = demo.current;
     const context = canvasEl?.getContext("2d");
     // Reduce Motion sees the standing phone as a still, which is the last frame: its screen is live.
     if (prefersReducedMotion()) {
       app.current?.show(total - 1);
       return;
     }
-    if (!trackEl || !copyEl || !phoneEl || !canvasEl || !context) return;
+    if (!trackEl || !copyEl || !phoneEl || !canvasEl || !demoEl || !context) return;
 
     const frames: HTMLImageElement[] = [];
     const loaded: boolean[] = [];
@@ -199,11 +212,18 @@ export function HeroScroll({
       const tail = parseFloat(getComputedStyle(trackEl).getPropertyValue("--hero-tail")) || 0;
       const under = (stage - inset - height) / 2 + (1 - standBottom) * height;
       trackEl.style.marginBottom = `${Math.round(tail - under)}px`;
-      // hero-backdrop.tsx fades the page's ground over the end of the turn.
-      trackEl.dataset.turnEnd = String(Math.round(end));
+      // hero-backdrop.tsx fades the page's ground over the end of the turn, and scroll-settle.tsx
+      // comes to rest here; "Try it" (#demo) scrolls the anchor to the top, which puts the scroll here.
+      const landed = Math.ceil(end);
+      trackEl.dataset.turnEnd = String(landed);
+      demoEl.style.top = `${landed - top}px`;
       turned = null;
       update();
+      // Arriving from another page at /#demo: the browser looked for the anchor before it was placed.
+      if (firstMeasure && window.location.hash === "#demo") window.scrollTo({ top: landed, behavior: "instant" });
+      firstMeasure = false;
     };
+    let firstMeasure = true;
 
     // The turn's first frame (the one on show) at once; the rest only once the hero has come in (a
     // moment after the intro) or the page is first scrolled, whichever is sooner. They're 4 MB: loaded
@@ -282,6 +302,12 @@ export function HeroScroll({
     };
   }, [tuning]);
 
+  /** The screen takes taps, or doesn't: the nav follows it (pill-nav.tsx). */
+  const onLive = (now: boolean) => {
+    setLive(now);
+    window.dispatchEvent(new CustomEvent("cordo:demo", { detail: now }));
+  };
+
   return (
     // The hero is the panel's "hero" section: its copy takes that section's reveal (tuning.ts).
     <SectionContext value="hero">
@@ -289,8 +315,16 @@ export function HeroScroll({
         <div ref={copy} className="hero-scroll-copy">
           {children}
         </div>
+        {/* Where the nav's "Try it" leads: above the standing phone, or (scrolled) where it lands. */}
+        <span ref={demo} id="demo" className="hero-scroll-demo" />
         <div className="hero-scroll-stage flex items-center justify-center">
-          <div ref={phone} className="hero-scroll-phone relative aspect-[960/1501]">
+          <div
+            ref={phone}
+            className="hero-scroll-phone relative aspect-[960/1501]"
+            // A tap or a click on the live screen (not a finger scrolling past: that's cancelled).
+            onPointerUp={() => live && setTried(true)}
+            onKeyDown={() => live && setTried(true)}
+          >
             {/* The phone comes in after the copy, as a visual. Inside the phone's box, so the scroll
                 (which moves the box) and the reveal (which moves this) don't touch; it plays as soon
                 as any of it is on screen, as the flat phone may only just show at the bottom. */}
@@ -306,9 +340,18 @@ export function HeroScroll({
               />
               <canvas ref={canvas} role="img" aria-label={alt} className="hero-scroll-canvas absolute inset-0 size-full" />
               <HeroDataProvider examples={examples}>
-                <HeroApp ref={app} />
+                <HeroApp ref={app} onLive={onLive} beckon={live && !tried} />
               </HeroDataProvider>
             </Reveal>
+            {/* Under the landed phone, until its screen is used. */}
+            <p
+              aria-hidden
+              data-shown={live && !tried}
+              className="hero-scroll-hint pointer-events-none absolute inset-x-0 top-full mx-auto mt-3 flex w-fit items-center gap-1.5 whitespace-nowrap rounded-full bg-tile py-2 pl-2.5 pr-3.5 text-[13px] leading-none tracking-[-0.005em] text-ink shadow-[0_6px_20px_-8px_rgb(22_26_34/0.25)]"
+            >
+              <MousePointerClick aria-hidden className="size-3.5 text-blue" strokeWidth={2} />
+              {hint}
+            </p>
           </div>
         </div>
       </section>
