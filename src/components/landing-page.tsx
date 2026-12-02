@@ -153,7 +153,8 @@ export function LandingPage({ content: c }: { content: LandingContent }) {
       </DialSection>
 
       {/* Reframe — text only: the question other apps ask, then the one this one asks (reframe.tsx). */}
-      <DialSection dial="reframe">
+      {/* No settling on it (scroll-settle.tsx): it fills in with the scroll, so stopping anywhere is fine. */}
+      <DialSection dial="reframe" data-settle="none">
         {/* Twice the other sections' room: the statement stands on its own. */}
         <Container className="flex flex-col items-center py-[230px] text-center lg:py-[288px]">
           <Reframe {...c.reframe} />
@@ -247,9 +248,10 @@ export function LandingPage({ content: c }: { content: LandingContent }) {
             title={<Lines lines={c.flipBack.title} />}
             sub={<Lines lines={c.flipBack.sub} breakClassName="max-sm:hidden" />}
           />
-          <Reveal kind="visual" className="mt-8 w-full text-left sm:mt-10">
+          {/* It pops in itself, as Why it works' fan does (stack-deck.tsx). */}
+          <div className="mt-8 w-full text-left sm:mt-10">
             <StackDeck areas={c.areas} deposits={c.flipBack.stack} />
-          </Reveal>
+          </div>
         </Container>
       </DialSection>
 
@@ -336,7 +338,7 @@ export function LandingPage({ content: c }: { content: LandingContent }) {
 
       {/* The closing lines — text only, like the reframe; the ground turns to night under them, into the
           footer (closing.tsx). */}
-      <DialSection dial="closing">
+      <DialSection dial="closing" data-settle="none">
         <Container className="flex flex-col items-center py-[230px] text-center lg:py-[288px]">
           <Closing {...c.closing} />
         </Container>

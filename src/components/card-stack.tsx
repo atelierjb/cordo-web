@@ -13,7 +13,9 @@
 //   there's room instead of a random angle;
 // - a `ref` handle — `next()` and `goTo(index)` — so the index beside the deck can drive it, and a
 //   `paused` prop for autoplay (off screen, focus, a hidden tab), on top of pause-on-hover;
-// - an optional `shadow`, and no demo images.
+// - an optional `shadow`, and no demo images;
+// - an entrance (`hide`, `popIn`: the Why it works fan's pop) and a `nudge`, a hint that the top card
+//   can be thrown.
 
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode, Ref } from "react";
@@ -29,7 +31,18 @@ export type CardStackHandle = {
   next: () => void;
   /** Brings card `index` to the top: a throw when it's the next one, otherwise the pile reshuffles. */
   goTo: (index: number) => void;
+  /** Shrinks the cards to `from` and hides them, ready for `popIn`. */
+  hide: (from: number) => void;
+  /** Pops the cards in, the back one first and the top one last, each growing to full size on a
+   *  spring that overshoots more the higher `bounciness` (0–1) is. */
+  popIn: (options: PopIn) => void;
+  /** A tug at the top card, as if someone had started to throw it: it lifts, leans and slides `reach`
+   *  (a share of the pile's width) the way a throw goes, the cards behind easing forward; then it all
+   *  springs back. A hint that the cards can be thrown. */
+  nudge: (reach: number) => void;
 };
+
+export type PopIn = { bounciness: number; delayMs: number; staggerMs: number };
 
 interface PlaceOptions {
   delay?: number;
@@ -95,6 +108,9 @@ interface CardValues {
   z: MotionValue<number>;
   opacity: MotionValue<number>;
   shade: MotionValue<number>;
+  /** The entrance (`hide`, `popIn`): its own scale and opacity, on top of the pile's. */
+  pop: MotionValue<number>;
+  popOpacity: MotionValue<number>;
 }
 
 interface Settings {
@@ -133,6 +149,9 @@ interface Actions {
   placeAll: (options?: PlaceAllOptions) => void;
   sendToBack: (direction: Vector | null, velocity?: Vector | null) => void;
   goTo: (index: number) => void;
+  hide: (from: number) => void;
+  popIn: (options: PopIn) => void;
+  nudge: (reach: number) => void;
   onMove: (event: PointerEvent) => void;
   onUp: (event: PointerEvent) => void;
 }
@@ -268,6 +287,8 @@ export function CardStack({
         z: motionValue(s.count - position),
         opacity: motionValue(position < s.visible ? 1 : 0),
         shade: motionValue(0),
+        pop: motionValue(1),
+        popOpacity: motionValue(1),
       };
       valuesRef.current.set(index, values);
     }
@@ -564,7 +585,67 @@ export function CardStack({
     }
   };
 
-  actionsRef.current = { placeAll, sendToBack, goTo, onMove, onUp };
+  const hide = (from: number) => {
+    if (settingsRef.current!.reduceMotion) return;
+    for (const index of orderRef.current) {
+      const values = valuesFor(index);
+      values.pop.stop();
+      values.popOpacity.stop();
+      values.pop.set(from);
+      values.popOpacity.set(0);
+    }
+  };
+
+  const popIn = ({ bounciness, delayMs, staggerMs }: PopIn) => {
+    const s = settingsRef.current!;
+    // The same spring as the Why it works fan (bounce-cards.tsx): damped less the bouncier it is.
+    const stiffness = 170;
+    const damping = 2 * (1 - 0.85 * clamp(bounciness, 0, 1)) * Math.sqrt(stiffness);
+    orderRef.current.forEach((index, position) => {
+      const values = valuesFor(index);
+      if (s.reduceMotion) {
+        values.pop.set(1);
+        values.popOpacity.set(1);
+        return;
+      }
+      // Dealt onto the pile: the back of the visible cards first, the top one last.
+      const delay = (delayMs + (s.visible - 1 - Math.min(position, s.visible - 1)) * staggerMs) / 1000;
+      animate(values.pop, 1, { type: "spring", stiffness, damping, delay, restDelta: 0.001 });
+      // Unseen until it pops, fading in over the first stretch of its growth.
+      animate(values.popOpacity, 1, { duration: 0.2, ease: "easeOut", delay });
+    });
+  };
+
+  const nudge = (reach: number) => {
+    const s = settingsRef.current!;
+    const top = orderRef.current[0];
+    if (s.reduceMotion || s.count < 2 || dragRef.current || top === undefined || flyingRef.current.has(top)) return;
+    let [dx, dy] = s.exit ?? [-1, -0.35];
+    const length = Math.hypot(dx, dy) || 1;
+    dx /= length;
+    dy /= length;
+    const distance = reach * (rootRef.current?.offsetWidth || 300);
+    const values = valuesFor(top);
+    const home = placement(0, top, s.spread, s.depth);
+    // Out, as a drag would take it: lifted, leaning the way it goes, the cards behind coming forward.
+    const pull = springFor(s, "lean");
+    animate(values.lift, PRESS_SCALE, springFor(s, "press"));
+    animate(values.x, home.x + dx * distance, pull);
+    animate(values.y, home.y + dy * distance, pull);
+    animate(values.tiltY, dx * s.tilt * 0.35, pull);
+    animate(values.tiltX, -dy * s.tilt * 0.35, pull);
+    animate(values.spin, clamp((dx * distance) / LEAN_REACH, -1, 1) * 6, pull);
+    orderRef.current.forEach((index, position) => {
+      if (position > 0) placeCard(index, position, { lift: 0.25, kind: "settle" });
+    });
+    // …and back, unless someone has taken hold of it meanwhile.
+    setTimeout(() => {
+      if (!aliveRef.current || dragRef.current || orderRef.current[0] !== top || flyingRef.current.has(top)) return;
+      placeAll({ kind: "settle" });
+    }, 240 / s.speed);
+  };
+
+  actionsRef.current = { placeAll, sendToBack, goTo, onMove, onUp, hide, popIn, nudge };
   if (!listenersRef.current) {
     listenersRef.current = {
       move: (event: PointerEvent) => actionsRef.current!.onMove(event),
@@ -577,6 +658,9 @@ export function CardStack({
     () => ({
       next: () => actionsRef.current!.sendToBack(null),
       goTo: (index: number) => actionsRef.current!.goTo(index),
+      hide: (from: number) => actionsRef.current!.hide(from),
+      popIn: (options: PopIn) => actionsRef.current!.popIn(options),
+      nudge: (reach: number) => actionsRef.current!.nudge(reach),
     }),
     [],
   );
@@ -658,31 +742,34 @@ export function CardStack({
             }}
             onPointerDown={(event) => onDown(event, index)}
           >
-            <motion.div
-              className={`absolute inset-0 overflow-hidden will-change-transform ${
-                isTop
-                  ? "group-focus-visible:outline-2 group-focus-visible:outline-offset-4 group-focus-visible:outline-blue group-focus-visible:outline"
-                  : ""
-              }`}
-              style={{
-                rotateX: values.tiltX,
-                rotateY: values.tiltY,
-                rotate: values.spin,
-                scale: values.lift,
-                originX: values.grabX,
-                originY: values.grabY,
-                transformPerspective: 800,
-                borderRadius: radius,
-                boxShadow: shadow ?? "none",
-              }}
-            >
-              <div className="relative h-full w-full overflow-hidden" style={{ borderRadius: radius }}>
-                {card}
-              </div>
+            {/* The entrance (hide, popIn): its own scale and fade, around the card's lean. */}
+            <motion.div className="absolute inset-0" style={{ scale: values.pop, opacity: values.popOpacity }}>
               <motion.div
-                className="pointer-events-none absolute inset-0"
-                style={{ opacity: values.shade, borderRadius: radius, backgroundColor: veilColor }}
-              />
+                className={`absolute inset-0 overflow-hidden will-change-transform ${
+                  isTop
+                    ? "group-focus-visible:outline-2 group-focus-visible:outline-offset-4 group-focus-visible:outline-blue group-focus-visible:outline"
+                    : ""
+                }`}
+                style={{
+                  rotateX: values.tiltX,
+                  rotateY: values.tiltY,
+                  rotate: values.spin,
+                  scale: values.lift,
+                  originX: values.grabX,
+                  originY: values.grabY,
+                  transformPerspective: 800,
+                  borderRadius: radius,
+                  boxShadow: shadow ?? "none",
+                }}
+              >
+                <div className="relative h-full w-full overflow-hidden" style={{ borderRadius: radius }}>
+                  {card}
+                </div>
+                <motion.div
+                  className="pointer-events-none absolute inset-0"
+                  style={{ opacity: values.shade, borderRadius: radius, backgroundColor: veilColor }}
+                />
+              </motion.div>
             </motion.div>
           </motion.div>
         );

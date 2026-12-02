@@ -1,11 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { Fragment, useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { PageDots } from "./page-dots";
 import { Reveal } from "./reveal";
 import { useTuning } from "./tuning";
 import { Highlight } from "./ui";
 import type { LandingContent } from "@/content/landing";
+import { espPath } from "@/content/landings/links";
 
 // Three short prompts, as one sentence that answers the problem above it ("Before it fades, jot
 // down: the effort you gave, a success you had, a bit of progress you made."), each prompt's key word
@@ -172,7 +174,7 @@ export function EspPrompts({ content }: { content: LandingContent["prompts"] }) 
       </Reveal>
       <Reveal order={2}>
         <p className="mt-5 text-body text-muted-strong">
-          {content.credit}
+          <MethodLink text={content.credit} />
 
           {/* Note 1: where the method comes from, in the footer's small print. */}
           <sup className="ml-px">
@@ -259,5 +261,22 @@ export function EspPrompts({ content }: { content: LandingContent["prompts"] }) 
         ) : null}
       </Reveal>
     </div>
+  );
+}
+
+const methodName = "E-S-P method";
+
+/** The credit, its "E-S-P method" a link to the method's own page (where the credit names it). */
+function MethodLink({ text }: { text: string }) {
+  const at = text.indexOf(methodName);
+  if (at < 0) return text;
+  return (
+    <>
+      {text.slice(0, at)}
+      <Link href={espPath} className="text-blue-text transition-opacity hover:opacity-70">
+        {methodName}
+      </Link>
+      {text.slice(at + methodName.length)}
+    </>
   );
 }

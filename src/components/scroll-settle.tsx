@@ -9,7 +9,8 @@ import { useTuningRef } from "./tuning";
 // short of (or a little past) a resting place, the page drifts the rest of the way. The resting
 // places are the hero phone landed — the scroll at which its last frame is drawn and its screen takes
 // taps (hero-scroll.tsx writes it on the track as data-turn-end) — and every landing section whose
-// content fits the viewport, centred in the room under the nav. It only ever moves once the scroll
+// content fits the viewport, centred in the room under the nav (but not one marked
+// data-settle="none": the reframe and the closing lines, which fill in with the scroll). It only ever moves once the scroll
 // has stopped, only over a short distance (further in the direction the scroll was going than back),
 // and it starts slowly, so the next notch of a wheel or touch of a finger takes over at once: any
 // wheel, touch, key or click stops it where it is. It doesn't act on keyboard scrolling, a dragged
@@ -69,7 +70,8 @@ export function ScrollSettle() {
       if (landed > 0) places.push({ y: landed, ahead: s.phoneAhead, behind: s.phoneBehind });
 
       for (const section of document.querySelectorAll<HTMLElement>("section[data-dial-section]")) {
-        if (section.dataset.dialSection === "hero") continue;
+        // The hero has its own resting place (above); a section can opt out with data-settle="none".
+        if (section.dataset.dialSection === "hero" || section.dataset.settle === "none") continue;
         const { top: from, bottom: to } = contentOf(section, y);
         if (to - from > room - 2 * margin) continue;
         places.push({ y: (from + to) / 2 - top - room / 2, ahead: s.ahead, behind: s.behind });

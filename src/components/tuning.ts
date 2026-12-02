@@ -136,8 +136,21 @@ export const defaults = {
   split: { holdMs: 400, riseMs: 1200, staggerMs: 200 },
   /** The deposits calendar (deposit-calendar.tsx): "today" moves on a day every `dayMs`. */
   calendar: { dayMs: 700 },
-  /** The Flip back pile (stack-deck.tsx), which moves on by itself… */
-  flipBackStack: { ...stack, autoplayMs: 6000 },
+  /** The Flip back pile (stack-deck.tsx), which moves on by itself every `autoplayMs`. It pops in as
+   *  it comes into view, like Why it works' fan: from `popFrom` of its size, the back card first,
+   *  `popStaggerMs` apart, `popDelayMs` after it's in view, overshooting by `bounciness`. `nudgeAfterMs`
+   *  after the top card has landed it gives a little tug, `nudge` of the pile's width the way a throw
+   *  goes, and springs back: a hint that it can be thrown. */
+  flipBackStack: {
+    ...stack,
+    autoplayMs: 6000,
+    popFrom: 0.5,
+    bounciness: 0.6,
+    popDelayMs: 150,
+    popStaggerMs: 90,
+    nudgeAfterMs: 500,
+    nudge: 0.07,
+  },
   /** Why it works' fan of cards (bounce-cards.tsx): each at most `cardMax` px wide (on a phone,
    *  `cardShare` of the width), `aspect` times as tall — the cards' original 22:27 — leaning up to
    *  `rotation`°, the outer ones dropped by `arc` px. They pop in `delayMs` after the fan is in view,
