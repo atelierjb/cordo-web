@@ -35,6 +35,11 @@ Several files mirror the iOS app, whose source (`ESP/`) is in a separate, privat
   (`src/content/markdown.ts`). `/llms.txt` is written from the same facts and lists
   (`src/content/llms.ts`). Keep them few and different: a page that only swaps keywords is
   what search engines treat as a doorway page.
+- **The E-S-P method page** (`/esp-method`): `src/content/esp.ts` is its copy and
+  `src/components/esp-page.tsx` its layout, the landing page's, with a card that tips up with the
+  scroll in place of the phone (`src/components/hero-tilt.tsx`). It credits Dr. Zinsser and says
+  inCordo is independent of him; keep both. It's in the sitemap, the footer and `/llms.txt`, and its
+  words are at `/esp-method/index.md`.
 - **Legal text** (`src/content/legal.ts`) is the public copy of the app's
   `App/Features/Onboarding/LegalDocument.swift`. App Store Connect links to `/privacy`; change both together.
 - **Why it works cards** (`src/content/why.ts`) mirror `App/Features/Science/ScienceView.swift`.

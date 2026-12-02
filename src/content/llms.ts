@@ -1,5 +1,5 @@
 import { home } from "./landings/home";
-import { variantLinks, variantPath } from "./landings/links";
+import { espPath, variantLinks, variantPath } from "./landings/links";
 import { brand, contactEmail, freeTrialMonths, siteUrl } from "./site";
 import { whyCards } from "./why";
 
@@ -63,7 +63,10 @@ export function llmsTxt(): string {
 
     `## Pages`,
     `Each of these is plain Markdown.`,
-    `- [Home](${url("/index.md")}): what ${brand} is, how the practice works, why it works, and privacy.`,
+    [
+      `- [Home](${url("/index.md")}): what ${brand} is, how the practice works, why it works, and privacy.`,
+      `- [The E-S-P method](${url(`${espPath}/index.md`)}): the three questions, where they come from, and how to do them with or without the app.`,
+    ].join("\n"),
 
     `## ${brand} for`,
     `The same practice, with examples and questions for one audience or one problem.`,

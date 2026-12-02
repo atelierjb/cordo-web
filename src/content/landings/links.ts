@@ -16,4 +16,8 @@ export type VariantSlug = (typeof variantLinks)[number]["slug"];
 export const variantPath = (slug: string) => `/for/${slug}`;
 
 /** Whether a path is a page on the landing layout: the nav follows its sections, and it starts on night. */
-export const isLandingPath = (pathname: string) => pathname === "/" || pathname.startsWith("/for/");
+/** The E-S-P method page (content/esp.ts): on the landing layout too. */
+export const espPath = "/esp-method";
+
+export const isLandingPath = (pathname: string) =>
+  pathname === "/" || pathname.startsWith("/for/") || pathname === espPath;

@@ -7,7 +7,7 @@ import { PillNav } from "./pill-nav";
 import { NotifyMe } from "./notify-me";
 import { Reveal } from "./reveal";
 import { Container } from "./ui";
-import { isLandingPath, variantLinks, variantPath } from "@/content/landings/links";
+import { espPath, isLandingPath, variantLinks, variantPath } from "@/content/landings/links";
 import { brand } from "@/content/site";
 
 /**
@@ -40,6 +40,7 @@ const footerLinks = [
   {
     title: "Info",
     links: [
+      { href: espPath, label: "The E-S-P method" },
       { href: "/privacy", label: "Privacy" },
       { href: "/terms", label: "Terms" },
             { href: "/support", label: "Contact" },

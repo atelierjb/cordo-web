@@ -312,10 +312,10 @@ export function LandingPage({ content: c }: { content: LandingContent }) {
             </Reveal>
             <Reveal kind="visual" className="mt-8 w-full sm:mt-10">
               <div className="mx-auto flex w-full max-w-[880px] flex-col gap-2 text-left">
-                {c.faq.items.map(({ q, a }, i) => (
+                {c.faq.items.map(({ q, a }) => (
                   // A native <details>: it opens without script, and a closed answer is still in the page
-                  // for search engines and find-in-page. The first starts open. (globals.css › .faq-item)
-                  <details key={q} open={i === 0} className="faq-item group rounded-tile bg-tile">
+                  // for search engines and find-in-page. All start closed. (globals.css › .faq-item)
+                  <details key={q} className="faq-item group rounded-tile bg-tile">
                     <summary className="flex cursor-pointer list-none items-center justify-between gap-6 rounded-tile p-5 outline-offset-4 sm:p-6 [&::-webkit-details-marker]:hidden">
                       <h3 className={`text-balance ${bentoTitle}`}>{q}</h3>
                       {/* A plus that turns to a cross while its answer is open. */}

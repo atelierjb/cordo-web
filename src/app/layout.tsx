@@ -43,7 +43,7 @@ export const viewport: Viewport = {
 // start (`loader-skipped`), the hero comes in on its own first frames, in CSS (globals.css), rather
 // than after the script: on a phone over a slow connection the loader and the wait for the script held
 // the hero's copy back for seconds.
-const loaderGate = `(function(){var d=document.documentElement;d.classList.add("js");if(location.pathname==="/"||location.pathname.indexOf("/for/")===0)d.style.setProperty("--page-bg","var(--color-night)");try{if(sessionStorage.getItem("${loaderSeenKey}")||matchMedia("(max-width: 639px)").matches)d.classList.add("loader-seen","loader-skipped")}catch(e){}})()`;
+const loaderGate = `(function(){var d=document.documentElement;d.classList.add("js");if(location.pathname==="/"||location.pathname.indexOf("/for/")===0||location.pathname==="/esp-method")d.style.setProperty("--page-bg","var(--color-night)");try{if(sessionStorage.getItem("${loaderSeenKey}")||matchMedia("(max-width: 639px)").matches)d.classList.add("loader-seen","loader-skipped")}catch(e){}})()`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
