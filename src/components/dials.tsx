@@ -494,7 +494,8 @@ export function Dials() {
   useSectionReveal("flipBack", flipBack, pw);
   useSectionReveal("why", why, pw);
 
-  return <DialRoot position="bottom-right" />;
+  // Folded down to its icon at first; open it when it's wanted.
+  return <DialRoot position="bottom-right" defaultOpen={false} />;
 }
 
 type SectionPanel = {

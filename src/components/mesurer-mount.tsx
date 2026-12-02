@@ -10,5 +10,14 @@ import dynamic from "next/dynamic";
  */
 export const MesurerMount =
   process.env.NODE_ENV === "development"
-    ? dynamic(() => import("mesurer").then((m) => m.Mesurer), { ssr: false })
+    ? dynamic(
+        () =>
+          import("mesurer").then(({ Mesurer }) =>
+            // It starts folded down to its icon; open it when it's wanted.
+            function MesurerMinimized() {
+              return <Mesurer initialState={{ minimized: true }} />;
+            },
+          ),
+        { ssr: false },
+      )
     : () => null;
