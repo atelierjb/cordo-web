@@ -4,7 +4,7 @@ import { AppJsonLd, FaqJsonLd } from "@/components/json-ld";
 import { LandingPage } from "@/components/landing-page";
 import { findVariant, variants } from "@/content/landings";
 import { variantPath } from "@/content/landings/links";
-import { brand } from "@/content/site";
+import { brand, shareImage } from "@/content/site";
 
 // inCordo for an audience or a problem (/for/athletes, /for/impostor-syndrome…): the landing layout
 // with that page's copy (content/landings). Every one is prerendered; any other slug is a 404.
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: PageProps<"/for/[slug]">): Pr
     description,
     // Its own address is the canonical one; the same words as Markdown beside it (index.md/route.ts).
     alternates: { canonical: path, types: { "text/markdown": `${path}/index.md` } },
-    openGraph: { title, description, type: "website", url: path },
+    openGraph: { title, description, type: "website", url: path, images: [shareImage(`for-${slug}`)] },
   };
 }
 

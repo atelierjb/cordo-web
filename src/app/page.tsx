@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AppJsonLd } from "@/components/json-ld";
+import { AppJsonLd, SiteJsonLd } from "@/components/json-ld";
 import { LandingPage } from "@/components/landing-page";
 import { home } from "@/content/landings/home";
 
@@ -14,6 +14,7 @@ export default function Home() {
     <>
       <LandingPage content={home} />
       <AppJsonLd content={home} path="/" />
+      <SiteJsonLd />
     </>
   );
 }

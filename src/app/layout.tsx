@@ -5,7 +5,7 @@ import { LoadingScreen } from "@/components/loading-screen";
 import { MesurerMount } from "@/components/mesurer-mount";
 import { SiteFooter, SiteNav } from "@/components/site-chrome";
 import { home } from "@/content/landings/home";
-import { appStoreId, brand, loaderSeenKey, siteUrl, storeName } from "@/content/site";
+import { appStoreId, brand, loaderSeenKey, shareImage, siteUrl, storeName } from "@/content/site";
 import "./globals.css";
 
 // Untitled Sans Regular from Klim (web licence) — the app's only face. One weight,
@@ -28,7 +28,10 @@ export const metadata: Metadata = {
   title: { default: `${brand} — ${tagline}`, template: `%s · ${brand}` },
   description,
   applicationName: storeName,
-  openGraph: { title: `${brand} — ${tagline}`, description, type: "website" },
+  // The home page's share image; a page with its own sets it in its own openGraph.
+  openGraph: { title: `${brand} — ${tagline}`, description, type: "website", images: [shareImage("home")] },
+  // A large picture on X too (it takes the Open Graph image).
+  twitter: { card: "summary_large_image" },
   // Shows the App Store banner in Safari on iPhone.
   other: { "apple-itunes-app": `app-id=${appStoreId}` },
 };

@@ -40,6 +40,13 @@ Several files mirror the iOS app, whose source (`ESP/`) is in a separate, privat
   scroll in place of the phone (`src/components/hero-tilt.tsx`). It credits Dr. Zinsser and says
   inCordo is independent of him; keep both. It's in the sitemap, the footer and `/llms.txt`, and its
   words are at `/esp-method/index.md`.
+- **Who it's for, and comparisons:** `/for` lists every `/for/` page and comparison by its own headline
+  (`src/app/for/page.tsx`). `/compare/<slug>` sets inCordo beside another kind of daily practice
+  (`src/content/compare.ts`, `src/components/compare-page.tsx`): a kind of tool, never a named
+  product, and fair to the other side. Both are in the sitemap and `/llms.txt`.
+- **Share images** (`public/og/`, 1200 × 630): one per page, drawn from its headline by
+  `scripts/og-images.py` against the running site. Redraw them when a headline changes or a page is
+  added; each page's metadata names its image (`shareImage` in `src/content/site.ts`).
 - **Legal text** (`src/content/legal.ts`) is the public copy of the app's
   `App/Features/Onboarding/LegalDocument.swift`. App Store Connect links to `/privacy`; change both together.
 - **Why it works cards** (`src/content/why.ts`) mirror `App/Features/Science/ScienceView.swift`.
@@ -71,4 +78,4 @@ Several files mirror the iOS app, whose source (`ESP/`) is in a separate, privat
 
 ## Licence
 
-This repository is public so the code can be read and learned from, but it isn't licensed for reuse: all rights reserved. The copy, legal texts, design and images belong to Atelier Jonas Baun, the font to Klim Type Foundry, and the adapted Stack component keeps its original licence (see `src/components/card-stack.tsx`).
+This repository is public so the code can be read and learned from, but it isn't licensed for reuse: all rights reserved. The copy, legal texts, design and images belong to inCorso.dev ApS, the font to Klim Type Foundry, and the adapted Stack component keeps its original licence (see `src/components/card-stack.tsx`).

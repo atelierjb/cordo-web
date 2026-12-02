@@ -1,5 +1,5 @@
 import type { LandingContent } from "@/content/landing";
-import { brand, siteUrl } from "@/content/site";
+import { brand, contactEmail, maker, siteUrl } from "@/content/site";
 
 // Structured data (schema.org, as JSON-LD) for search engines and agents: what the app is, and a
 // page's questions and answers. Only what the page itself says.
@@ -18,10 +18,32 @@ export function AppJsonLd({ content, path }: { content: LandingContent; path: st
         "@type": "MobileApplication",
         name: brand,
         operatingSystem: "iOS",
+        publisher: { "@type": "Organization", name: maker.name, url: maker.url },
         description: content.meta.description,
         url: new URL(path, siteUrl).toString(),
       }}
     />
+  );
+}
+
+/** The site and who's behind the app, on the home page: its name for search results, how to reach
+ *  it, and the company that makes it. */
+export function SiteJsonLd() {
+  return (
+    <>
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: brand, url: `${siteUrl}/` }} />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: brand,
+          url: `${siteUrl}/`,
+          logo: `${siteUrl}/icon.svg`,
+          parentOrganization: { "@type": "Organization", name: maker.name, url: maker.url },
+          ...(contactEmail ? { email: contactEmail } : {}),
+        }}
+      />
+    </>
   );
 }
 

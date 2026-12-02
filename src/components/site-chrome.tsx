@@ -44,6 +44,7 @@ const footerLinks = [
       { href: "/#how-it-works", label: "How it works" },
       { href: "/#what-you-get", label: "What you get" },
       { href: "/#why-it-works", label: "Why it works" },
+      { href: "/for", label: "Who it’s for" },
     ],
   },
   {

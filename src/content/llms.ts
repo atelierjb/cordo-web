@@ -1,3 +1,4 @@
+import { comparePath, comparisons } from "./compare";
 import { home } from "./landings/home";
 import { espPath, variantLinks, variantPath } from "./landings/links";
 import { brand, contactEmail, freeTrialMonths, siteUrl } from "./site";
@@ -71,6 +72,10 @@ export function llmsTxt(): string {
     `## ${brand} for`,
     `The same practice, with examples and questions for one audience or one problem.`,
     variantLinks.map(({ slug, label, about }) => `- [${label}](${url(`${variantPath(slug)}/index.md`)}): ${about}.`).join("\n"),
+
+    `## How it compares`,
+    `${brand} beside another kind of daily practice: what each asks, what it builds, and when each is the better fit.`,
+    comparisons.map(({ slug, title, description }) => `- [${title}](${url(`${comparePath(slug)}/index.md`)}): ${description}`).join("\n"),
 
     `## More`,
     [

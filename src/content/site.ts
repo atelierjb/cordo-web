@@ -6,8 +6,14 @@ export const brand = "inCordo";
 /** The App Store listing's name (Cordo was taken), used for the wordmark. */
 export const storeName = "inCordo";
 
+/** The company that makes the app. */
+export const maker = { name: "inCorso.dev ApS", url: "https://incorso.dev" };
+
 /** The site's canonical address: incordo.app redirects to it. */
 export const siteUrl = "https://www.incordo.app";
+
+/** A page's share image (public/og/<name>.png, 1200 × 630: scripts/og-images.py draws them). */
+export const shareImage = (name: string) => ({ url: `/og/${name}.png`, width: 1200, height: 630 });
 
 export const appStoreId = "6822337256";
 export const appStoreUrl = `https://apps.apple.com/app/id${appStoreId}`;
