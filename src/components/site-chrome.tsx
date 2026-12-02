@@ -27,11 +27,20 @@ export function SiteNav() {
   );
 }
 
-/** The footer's links: the landing page's sections, and the pages beside it. */
+/** The pages for an audience, or for a problem, as footer links. */
+function variantList(kind: (typeof variantLinks)[number]["kind"]) {
+  return variantLinks
+    .filter((link) => link.kind === kind)
+    .map(({ slug, label }) => ({ href: variantPath(slug), label }));
+}
+
+/** The footer's links: the landing page's sections, the pages beside it, and the pages for an
+ *  audience (For) and for a problem (Helps with). */
 const footerLinks = [
   {
     title: "Explore",
     links: [
+      { href: "/#demo", label: "Try it" },
       { href: "/#how-it-works", label: "How it works" },
       { href: "/#what-you-get", label: "What you get" },
       { href: "/#why-it-works", label: "Why it works" },
@@ -43,13 +52,11 @@ const footerLinks = [
       { href: espPath, label: "The E-S-P method" },
       { href: "/privacy", label: "Privacy" },
       { href: "/terms", label: "Terms" },
-            { href: "/support", label: "Contact" },
+      { href: "/support", label: "Contact" },
     ],
   },
-  {
-    title: "For",
-    links: variantLinks.map(({ slug, label }) => ({ href: variantPath(slug), label })),
-  },
+  { title: "For", links: variantList("audience") },
+  { title: "Helps with", links: variantList("problem") },
 ];
 
 /**
@@ -69,7 +76,7 @@ export function SiteFooter() {
           <div className="lg:col-span-2">
             <AnimatedMark className="w-11 text-white lg:w-16" title={brand} />
           </div>
-          <nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:max-w-[660px] sm:grid-cols-3 lg:col-span-3">
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:max-w-[760px] sm:grid-cols-4 lg:col-span-3">
             {footerLinks.map(({ title, links }) => (
               <div key={title} className="flex flex-col gap-4">
                 <h2 className="text-[13px] text-white/50 sm:text-sm">{title}</h2>
