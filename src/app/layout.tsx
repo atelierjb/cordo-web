@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import Script from "next/script";
 import { LoadingScreen } from "@/components/loading-screen";
 import { MesurerMount } from "@/components/mesurer-mount";
 import { SiteFooter, SiteNav } from "@/components/site-chrome";
@@ -45,6 +46,12 @@ export const viewport: Viewport = {
 // the hero's copy back for seconds.
 const loaderGate = `(function(){var d=document.documentElement;d.classList.add("js");if(location.pathname==="/"||location.pathname.indexOf("/for/")===0||location.pathname==="/esp-method")d.style.setProperty("--page-bg","var(--color-night)");try{if(sessionStorage.getItem("${loaderSeenKey}")||matchMedia("(max-width: 639px)").matches)d.classList.add("loader-seen","loader-skipped")}catch(e){}})()`;
 
+// Plausible Analytics counts visits — no cookies, nothing that identifies anyone (the privacy policy
+// says so: legal.ts). On the live site only, not in development or on preview deployments. Its
+// script and the events it sends go through this site's own address (next.config.ts › rewrites).
+const analytics = process.env.VERCEL_ENV === "production";
+const plausibleInit = `window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init({endpoint:"/api/event"})`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // The gate script changes <html>'s classes before React hydrates.
@@ -59,6 +66,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SiteNav />
         <main className="flex-1 overflow-x-clip">{children}</main>
         <SiteFooter />
+        {analytics && (
+          <>
+            <Script id="plausible-init" strategy="afterInteractive">
+              {plausibleInit}
+            </Script>
+            <Script src="/js/script.js" strategy="afterInteractive" />
+          </>
+        )}
         {/* Design tools (Mesurer), in development only */}
         <MesurerMount />
       </body>

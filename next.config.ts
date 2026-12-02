@@ -6,6 +6,14 @@ const nextConfig: NextConfig = {
   experimental: {
     agentUpgrade: "security",
   },
+  // Plausible Analytics through this site's own address (layout.tsx): its script and the visits it
+  // counts go via incordo.app, so blockers that stop plausible.io don't hide those visits.
+  async rewrites() {
+    return [
+      { source: "/js/script.js", destination: "https://plausible.io/js/pa--tmkMUq4CNjy4mlSTWh17.js" },
+      { source: "/api/event", destination: "https://plausible.io/api/event" },
+    ];
+  },
   async headers() {
     return [
       {

@@ -70,16 +70,22 @@ export const privacy: LegalDocument = {
       lead: "Your control.",
       body: `Export everything as a Markdown file anytime in Settings › Your evidence. To delete it all — on this iPhone, in your iCloud and on every device you sync with — use Delete all your evidence on the same page. You can also remove ${brand}'s iCloud data in the Settings app › your name › iCloud › Manage Storage.`,
     },
-    // The website's own (not in the app's LegalDocument): the hero's "Get notified" (actions/launch-list.ts).
+    // The website's own (not in the app's LegalDocument): its visit counts (Plausible, layout.tsx) and
+    // the hero's "Get notified" (actions/launch-list.ts).
+    {
+      lead: "This website's visit counts.",
+      body: "This site counts its visits with Plausible Analytics (plausible.io): which pages are read, which site sent you, and your country, browser and type of device — only ever as totals, never as a record of you. It sets no cookies and stores nothing that identifies you: your IP address is only used to tell visits apart for a day, and isn't kept. Plausible is an EU company, and the counts stay in the EU. There are no ads or other trackers on this site.",
+    },
     {
       lead: "This website's launch list.",
-      body: `This site has no ads, trackers or analytics. If you ask to hear when ${brand} is out, we keep the email address you give us, with your consent, and use it only to tell you when ${brand} is out. It's stored with Resend (resend.com), the email service we use, which processes it in the United States. It isn't shared with anyone else, and the app never sees it. Unsubscribe with the link in any email, or ask us ${contact} to see or delete your address. You can also complain to your data protection authority.`,
+      body: `If you ask to hear when ${brand} is out, we keep the email address you give us, with your consent, and use it only to tell you when ${brand} is out. It's stored with Resend (resend.com), the email service we use, which processes it in the United States. It isn't shared with anyone else, and the app never sees it. Unsubscribe with the link in any email, or ask us ${contact} to see or delete your address. You can also complain to your data protection authority.`,
     },
     { lead: "Contact.", body: `Questions about privacy? Reach us ${contact}.` },
   ],
 };
 
-/** The privacy policy changed on its own (the website's launch list; Sign in with Apple removed), after the shared date. */
-export const privacyUpdated = "2026-11-21";
+/** The privacy policy changed on its own (the website's launch list; Sign in with Apple removed; the
+ *  website's visit counts), after the shared date. */
+export const privacyUpdated = "2026-12-02";
 
 export { legalUpdated };

@@ -51,7 +51,7 @@ export function llmsTxt(): string {
     [
       `- Everything you write is stored privately on your iPhone and works offline.`,
       `- It syncs through your own iCloud, end-to-end encrypted; ${brand} runs no server that receives or stores your deposits, and can't read them.`,
-      `- No ads, no analytics, no tracking: nothing is collected.`,
+      `- The app has no ads, no analytics and no tracking: nothing is collected.`,
       `- You can export your whole history as Markdown at any time, member or not.`,
     ].join("\n"),
 
