@@ -125,7 +125,20 @@ const section = (id: SectionId) => panel(`section-${id}`, () => replay(id));
 export function Dials() {
   const pageWide = useDialKitController(
     "Reveal · page-wide",
-    { reveal: { _collapsed: true, ...revealControls(d.reveal) }, replayAll: { ...action, label: "Replay all" } },
+    {
+      reveal: { _collapsed: true, ...revealControls(d.reveal) },
+      /** Drifting to a resting place once a scroll stops near one (scroll-settle.tsx). */
+      settle: {
+        _collapsed: true,
+        idle: range(d.settle.idleMs, 50, 1000, 10),
+        ahead: range(d.settle.ahead, 0, 0.5, 0.01),
+        behind: range(d.settle.behind, 0, 0.5, 0.01),
+        phoneAhead: range(d.settle.phoneAhead, 0, 0.6, 0.01),
+        phoneBehind: range(d.settle.phoneBehind, 0, 0.6, 0.01),
+        motion: easing(d.settle.maxMs, d.settle.ease),
+      },
+      replayAll: { ...action, label: "Replay all" },
+    },
     panel("reveal", () => replay(...sectionsWithReveal)),
   );
 
@@ -331,6 +344,19 @@ export function Dials() {
 
   const pw = pageWide.values.reveal;
   useEffect(() => setTuning("reveal", fromReveal(pw)), [pw]);
+  const st = pageWide.values.settle;
+  useEffect(() => {
+    const motion = toCss(st.motion, d.settle.ease);
+    setTuning("settle", {
+      idleMs: st.idle,
+      ahead: st.ahead,
+      behind: st.behind,
+      phoneAhead: st.phoneAhead,
+      phoneBehind: st.phoneBehind,
+      maxMs: motion.ms,
+      ease: motion.ease,
+    });
+  }, [st]);
 
   const h = hero.values;
   useEffect(() => {

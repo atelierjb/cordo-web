@@ -18,6 +18,7 @@ import { StackDeck } from "@/components/stack-deck";
 import { Container, Eyebrow, Lines } from "@/components/ui";
 import { TickingBalance } from "@/components/ticking-balance";
 import { Reframe } from "@/components/reframe";
+import { ScrollSettle } from "@/components/scroll-settle";
 import { Closing } from "@/components/closing";
 import { WhySection } from "@/components/why-section";
 import { espWords, type LandingContent } from "@/content/landing";
@@ -113,8 +114,7 @@ export function LandingPage({ content: c }: { content: LandingContent }) {
               {/* The mark set in the line: about cap height, on the baseline, in the text's own colour. */}
               <Mark className="mr-[0.25em] inline-block h-[0.78em] w-auto align-[-0.04em]" />
               {/* "effort", "success" and "progress" light up in turn with the E·S·P rings above (esp-rings.tsx). */}
-              {c.hero.intro}
-              <br />
+              {c.hero.intro}{" "}
               {espWords(c.hero.body).map((part, i) =>
                 i % 2 ? (
                   <span key={i} data-esp-word={(i - 1) / 2}>
@@ -341,6 +341,9 @@ export function LandingPage({ content: c }: { content: LandingContent }) {
           <Closing {...c.closing} />
         </Container>
       </DialSection>
+
+      {/* Where a scroll comes to rest near the landed phone or a section's middle, it drifts there. */}
+      <ScrollSettle />
 
       {/* Live motion controls (DialKit), in development only */}
       <DialsMount />

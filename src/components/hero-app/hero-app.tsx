@@ -25,7 +25,8 @@ import { glareAt, indicatorAt, totalAt } from "./turn";
 // and the (+) to make a deposit, which then shows up everywhere (the balance and its tiles pop,
 // today fills in on the calendar, Overview's numbers and shares move, its lines go on top of the
 // Stack). The status bar and Dynamic Island are left to the render: the top of this screen is
-// see-through. Turning away again (scrolling back up) closes any sheet and keeps the rest.
+// see-through. Turning away again (scrolling back up) closes any sheet and keeps the rest. Until
+// it's first used, a ring goes out from the (+) now and then, to say it can be (`beckon`).
 
 export type HeroAppHandle = {
   /** Puts the screen on the phone as frame `frame` has it (live on the last), or hides it (null). */
@@ -46,7 +47,17 @@ function place(root: HTMLElement, flat: HTMLElement | null, frame: number) {
   if (flat && flat.style.transform !== scaled) flat.style.transform = scaled;
 }
 
-export function HeroApp({ ref }: { ref: Ref<HeroAppHandle> }) {
+export function HeroApp({
+  ref,
+  onLive,
+  beckon = false,
+}: {
+  ref: Ref<HeroAppHandle>;
+  /** Called as the screen starts and stops taking taps. */
+  onLive?: (live: boolean) => void;
+  /** The (+) calls for a tap. */
+  beckon?: boolean;
+}) {
   /** The history, with the page's words (hero-data.tsx); the (+)'s deposits go to `todaysArea`. */
   const { areaLines, history, todaysLines, todaysArea } = useHeroData();
   const pastCards = useMemo<StackCardData[]>(
@@ -120,6 +131,11 @@ export function HeroApp({ ref }: { ref: Ref<HeroAppHandle> }) {
   useEffect(() => {
     pristine.current = added.length === 0;
   }, [added]);
+  const onLiveRef = useRef(onLive);
+  useEffect(() => {
+    onLiveRef.current = onLive;
+  });
+  useEffect(() => onLiveRef.current?.(live), [live]);
   useEffect(() => () => window.clearTimeout(bankTimer.current), []);
 
   // Fitted to the phone's screen whatever size the phone box is.
@@ -212,7 +228,10 @@ export function HeroApp({ ref }: { ref: Ref<HeroAppHandle> }) {
 
           <TabBar tab={tab} onTab={setTab} />
 
-          {/* The (+): a deposit. */}
+          {/* The (+): a deposit. Until the screen's been used, a ring goes out from it now and then. */}
+          {beckon && !sheetOpen && (
+            <span aria-hidden className="hero-app-beckon pointer-events-none rounded-full" style={box(319.25, 778.25, 56, 56)} />
+          )}
           <button
             type="button"
             aria-label="New deposit"

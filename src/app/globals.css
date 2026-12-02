@@ -191,6 +191,56 @@ html.js:not(.loader-seen) {
   -webkit-tap-highlight-color: transparent;
   touch-action: pan-y;
 }
+/* "Try it" (#demo): as written, just above the standing phone; scrolled, hero-scroll.tsx puts it
+   where the phone lands (the top of the viewport at that scroll), so following the link lands it. */
+.hero-scroll-demo {
+  display: block;
+  scroll-margin-top: 16px;
+}
+/* The hint under the landed phone, until its screen is used: in as the phone lands, out on use. */
+.hero-scroll-hint {
+  opacity: 0;
+  translate: 0 -4px;
+  transition:
+    opacity 300ms ease-out,
+    translate 300ms ease-out;
+}
+.hero-scroll-hint[data-shown="true"] {
+  opacity: 1;
+  translate: none;
+  transition-duration: 500ms;
+  transition-delay: 250ms;
+}
+/* …and the ring going out from the (+) on the screen, every couple of seconds (hero-app.tsx). */
+.hero-app-beckon {
+  box-shadow: 0 0 0 2px var(--color-blue);
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-app-beckon {
+    animation: hero-app-beckon 2400ms cubic-bezier(0.22, 1, 0.36, 1) 600ms infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-scroll-hint {
+    transition: none;
+    translate: none;
+  }
+  .hero-app-beckon {
+    opacity: 0.5;
+  }
+}
+@keyframes hero-app-beckon {
+  0% {
+    opacity: 0.7;
+    scale: 1;
+  }
+  55%,
+  100% {
+    opacity: 0;
+    scale: 1.55;
+  }
+}
 .hero-app-press {
   transition-property: transform, opacity, box-shadow;
   transition-duration: 150ms;
@@ -209,6 +259,12 @@ html.js:not(.loader-seen) {
     inset-inline: 0;
     top: 0;
     z-index: 1;
+  }
+  /* Until hero-scroll.tsx measures where the phone lands, about there. */
+  html.js .hero-scroll-demo {
+    position: absolute;
+    top: 820px;
+    scroll-margin-top: 0;
   }
   html.js .hero-scroll-stage {
     position: sticky;

@@ -15,9 +15,13 @@ import { brand } from "@/content/site";
 // intro moment (intro.ts): the logo pops, the bar unrolls, the links slide in. On every screen,
 // phones too (a touch tighter below 420px, smaller type below 380px, to fit a narrow phone). Reduce Motion: the pill jumps rather than glides, and there's no intro.
 
+// "Try it" leads to the hero phone, landed (#demo: hero-scroll.tsx); the pill rests on it while that
+// phone takes taps and the hero fills the middle of the viewport. Four don't fit a phone: below
+// 440px "What you get" steps out (`wide`: only from there up).
 const sections = [
+  { id: "demo", label: "Try it" },
   { id: "how-it-works", label: "How it works" },
-  { id: "what-you-get", label: "What you get" },
+  { id: "what-you-get", label: "What you get", wide: true },
   { id: "why-it-works", label: "Why it works" },
 ];
 
@@ -66,22 +70,35 @@ export function PillNav({ home }: { home: boolean }) {
     wake.current();
   }, [active]);
 
-  // The section in view: the one crossing the middle of the viewport.
+  // The section in view: the one crossing the middle of the viewport. For "Try it", the hero, while
+  // its phone takes taps (hero-scroll.tsx announces it).
   useEffect(() => {
     if (!home) return;
     const crossing = new Map<string, boolean>();
+    let live = false;
+    const follow = () => setInView(sections.findIndex(({ id }) => (id === "demo" ? live : true) && crossing.get(id)));
     const observer = new IntersectionObserver(
       (entries) => {
-        for (const entry of entries) crossing.set(entry.target.id, entry.isIntersecting);
-        setInView(sections.findIndex(({ id }) => crossing.get(id)));
+        for (const entry of entries) {
+          crossing.set(entry.target.id || "demo", entry.isIntersecting);
+        }
+        follow();
       },
       { rootMargin: "-50% 0px -50% 0px" },
     );
     for (const { id } of sections) {
-      const section = document.getElementById(id);
+      const section = id === "demo" ? document.querySelector("[data-dial-section='hero']") : document.getElementById(id);
       if (section) observer.observe(section);
     }
-    return () => observer.disconnect();
+    const onDemo = (event: Event) => {
+      live = (event as CustomEvent<boolean>).detail;
+      follow();
+    };
+    window.addEventListener("cordo:demo", onDemo);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("cordo:demo", onDemo);
+    };
   }, [home]);
 
   // The pill: two springs, its left and right edges, run every frame while they move.
@@ -118,7 +135,8 @@ export function PillNav({ home }: { home: boolean }) {
       const { hover, active: current } = target.current;
       const to = rects[hover >= 0 ? hover : current];
       let busy = false;
-      if (to && (hover >= 0 || current >= 0)) {
+      // (A link that's stepped out on a phone has no width: the pill leaves rather than go to it.)
+      if (to?.width && (hover >= 0 || current >= 0)) {
         const t0 = to.left;
         const t1 = to.left + to.width;
         // Coming in from nothing: start where it's going, a touch small.
@@ -253,13 +271,13 @@ export function PillNav({ home }: { home: boolean }) {
       <div ref={bar} className="pill-nav-glass h-9 rounded-full p-[3px]">
         <div ref={track} className="relative h-full" onPointerLeave={() => point(-1)}>
           <ul className="flex h-full gap-0.5">
-            {sections.map(({ id, label }, i) => (
+            {sections.map(({ id, label, wide }, i) => (
               <li
                 key={id}
                 ref={(el) => {
                   slots.current[i] = el;
                 }}
-                className="flex"
+                className={`flex ${wide ? "max-[439px]:hidden" : ""}`}
                 onPointerEnter={(event) => event.pointerType !== "touch" && point(i)}
                 onFocus={(event) => event.target.matches(":focus-visible") && point(i)}
                 onBlur={() => point(-1)}
@@ -283,8 +301,8 @@ export function PillNav({ home }: { home: boolean }) {
             className="pointer-events-none absolute inset-0 flex gap-0.5 text-[var(--pn-ink)] opacity-0"
             style={{ clipPath: "inset(0 100% 0 0)" }}
           >
-            {sections.map(({ id, label }) => (
-              <span key={id} className="flex h-full items-center px-3 tracking-[-0.005em] whitespace-nowrap max-[420px]:px-2.5">
+            {sections.map(({ id, label, wide }) => (
+              <span key={id} className={`${wide ? "max-[439px]:hidden" : ""} flex h-full items-center px-3 tracking-[-0.005em] whitespace-nowrap max-[420px]:px-2.5`}>
                 {label}
               </span>
             ))}
