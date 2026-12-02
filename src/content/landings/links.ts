@@ -1,14 +1,14 @@
 // The pages built on the landing layout beside the home page, each at /for/<slug>: who or what it's
-// for, as the footer and the sitemap name it. Only names here (the footer is on every page); the
-// copy is in index.ts.
+// for, as the footer and the sitemap name it, and what it's about in a few words (llms.txt). Only
+// names here (the footer is on every page); the copy is in index.ts.
 
 export const variantLinks = [
-  { slug: "athletes", label: "Athletes" },
-  { slug: "founders", label: "Founders" },
-  { slug: "students", label: "Students" },
-  { slug: "impostor-syndrome", label: "Impostor syndrome" },
-  { slug: "public-speaking", label: "Public speaking" },
-  { slug: "self-doubt", label: "Self-doubt" },
+  { slug: "athletes", label: "Athletes", about: "training and competition" },
+  { slug: "founders", label: "Founders", about: "building a company" },
+  { slug: "students", label: "Students", about: "studying and exams" },
+  { slug: "impostor-syndrome", label: "Impostor syndrome", about: "feeling like a fraud despite what you've done" },
+  { slug: "public-speaking", label: "Public speaking", about: "nerves about speaking in front of people" },
+  { slug: "self-doubt", label: "Self-doubt", about: "second-guessing yourself more than your record deserves" },
 ] as const;
 
 export type VariantSlug = (typeof variantLinks)[number]["slug"];

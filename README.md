@@ -29,10 +29,11 @@ Several files mirror the iOS app, whose source (`ESP/`) is in a separate, privat
 - **Pages for an audience or a problem** (`/for/athletes`, `/for/impostor-syndrome`…): each is a file
   in `src/content/landings/` that starts from the home page's copy and replaces the headline, the
   problem, every example and its own questions. To add one: its file, its name in `links.ts`
-  (footer, sitemap) and a line in `index.ts`, then a line in `public/llms.txt`. Each page gets its
+  (footer, sitemap, `/llms.txt`) and a line in `index.ts`. Each page gets its
   canonical address under `siteUrl` (`src/content/site.ts`), an entry in `/sitemap.xml`, FAQ data
   (`src/components/json-ld.tsx`) and its words as Markdown at `/for/<slug>/index.md`
-  (`src/content/markdown.ts`). Keep them few and different: a page that only swaps keywords is
+  (`src/content/markdown.ts`). `/llms.txt` is written from the same facts and lists
+  (`src/content/llms.ts`). Keep them few and different: a page that only swaps keywords is
   what search engines treat as a doorway page.
 - **Legal text** (`src/content/legal.ts`) is the public copy of the app's
   `App/Features/Onboarding/LegalDocument.swift`. App Store Connect links to `/privacy`; change both together.
