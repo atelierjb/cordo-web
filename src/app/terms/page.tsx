@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { LeadParagraph, TextPage } from "@/components/legal-page";
 import { legalUpdated, terms } from "@/content/legal";
 
-export const metadata: Metadata = { title: terms.title, description: terms.summary };
+export const metadata: Metadata = { title: terms.title, description: terms.summary, alternates: { canonical: "/terms" } };
 
 export default function TermsPage() {
   return (

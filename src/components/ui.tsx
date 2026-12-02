@@ -1,10 +1,27 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 
 /** The page's content column: 1200 wide at desktop (120px gutters on the 1440 board). */
 export function Container({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <div className={`mx-auto w-full max-w-[1280px] px-6 sm:px-10 ${className}`}>{children}</div>;
+}
+
+/**
+ * Copy set on more than one line (content/landing.ts › TwoLines): each line, a space, then the break.
+ * `breakClassName` says where the break applies (e.g. "max-sm:hidden": from sm up).
+ */
+export function Lines({ lines, breakClassName }: { lines: readonly string[]; breakClassName?: string }) {
+  return lines.map((line, i) =>
+    i < lines.length - 1 ? (
+      <Fragment key={i}>
+        {`${line} `}
+        <br className={breakClassName} />
+      </Fragment>
+    ) : (
+      line
+    ),
+  );
 }
 
 /** The small blue label above a section headline ("The problem", "01 · Bank"). */

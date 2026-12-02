@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { LeadParagraph, TextPage } from "@/components/legal-page";
 import { privacy, privacyUpdated } from "@/content/legal";
 
-export const metadata: Metadata = { title: privacy.title, description: privacy.summary };
+export const metadata: Metadata = { title: privacy.title, description: privacy.summary, alternates: { canonical: "/privacy" } };
 
 export default function PrivacyPage() {
   return (

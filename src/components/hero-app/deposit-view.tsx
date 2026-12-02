@@ -1,4 +1,5 @@
-import { dateOf, dotOf, type Deposit } from "./data";
+import { dateOf, type Deposit } from "./data";
+import { useHeroData } from "./hero-data";
 import { color, Dot, fieldNames, Indicator, IndicatorGroup, pt, radius, type } from "./parts";
 
 // A deposit opened from Deposits (a day in the calendar, or a row in the list), as the app's
@@ -6,6 +7,7 @@ import { color, Dot, fieldNames, Indicator, IndicatorGroup, pt, radius, type } f
 // with the focus area it went to. A day with more than one shows them all, newest first.
 
 export function DepositView({ deposits }: { deposits: Deposit[] }) {
+  const { dotOf } = useHeroData();
   const first = deposits[0];
   return (
     <>

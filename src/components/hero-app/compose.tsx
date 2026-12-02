@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { todaysLines } from "./data";
+import { useHeroData } from "./hero-data";
 import { color, fieldNames, fieldOrder, Indicator, pt, radius, type, type Field } from "./parts";
 
 // The (+)'s sheet: a deposit, as the app's ritual asks for one, cut down to a tap or two. Each
@@ -15,6 +15,7 @@ const prompts: Record<Field, string> = {
 };
 
 export function Compose({ onBank }: { onBank: (fields: Field[]) => void }) {
+  const { todaysLines } = useHeroData();
   const [chosen, setChosen] = useState<Field[]>([]);
   const toggle = (f: Field) => setChosen((c) => (c.includes(f) ? c.filter((x) => x !== f) : [...c, f]));
 

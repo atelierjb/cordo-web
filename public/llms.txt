@@ -32,6 +32,17 @@
 - [Privacy Policy](https://www.incordo.app/privacy): the app collects nothing; your evidence stays on your device and in your own encrypted iCloud.
 - [Terms of Service](https://www.incordo.app/terms): the terms for using inCordo, including how the membership and free trial work.
 
+## inCordo for
+
+The same practice, with examples and questions for one audience or one problem. Each page is also plain Markdown at the same address plus `/index.md`.
+
+- [Athletes](https://www.incordo.app/for/athletes/index.md): training and competition.
+- [Founders](https://www.incordo.app/for/founders/index.md): building a company.
+- [Students](https://www.incordo.app/for/students/index.md): studying and exams.
+- [Impostor syndrome](https://www.incordo.app/for/impostor-syndrome/index.md): feeling like a fraud despite what you've done.
+- [Public speaking](https://www.incordo.app/for/public-speaking/index.md): nerves about speaking in front of people.
+- [Self-doubt](https://www.incordo.app/for/self-doubt/index.md): second-guessing yourself more than your record deserves.
+
 ## Contact
 
 - Email: [info@incordo.app](mailto:info@incordo.app)

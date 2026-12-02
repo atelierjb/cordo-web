@@ -3,7 +3,9 @@
 import Image from "next/image";
 import { cubicBezier } from "motion";
 import { useEffect, useRef, type ReactNode } from "react";
+import type { HeroExamples } from "./hero-app/data";
 import { HeroApp, type HeroAppHandle } from "./hero-app/hero-app";
+import { HeroDataProvider } from "./hero-app/hero-data";
 import { onIntro, prefersReducedMotion } from "./intro";
 import { Reveal } from "./reveal";
 import { SectionContext, useTuningRef } from "./tuning";
@@ -65,7 +67,16 @@ const framesAfterIntroMs = 1500;
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
-export function HeroScroll({ children, alt }: { children: ReactNode; alt: string }) {
+export function HeroScroll({
+  children,
+  alt,
+  examples,
+}: {
+  children: ReactNode;
+  alt: string;
+  /** The page's examples the live screen shows (hero-app/data.ts). */
+  examples: HeroExamples;
+}) {
   const track = useRef<HTMLElement>(null);
   const copy = useRef<HTMLDivElement>(null);
   const phone = useRef<HTMLDivElement>(null);
@@ -294,7 +305,9 @@ export function HeroScroll({ children, alt }: { children: ReactNode; alt: string
                 className="hero-scroll-still absolute inset-0 size-full"
               />
               <canvas ref={canvas} role="img" aria-label={alt} className="hero-scroll-canvas absolute inset-0 size-full" />
-              <HeroApp ref={app} />
+              <HeroDataProvider examples={examples}>
+                <HeroApp ref={app} />
+              </HeroDataProvider>
             </Reveal>
           </div>
         </div>

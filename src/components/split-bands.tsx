@@ -13,15 +13,11 @@ import { usePlayback } from "./use-moving";
 // every band grows on one ease-in-out (a stagger can start the lower ones first, as the app does).
 // Timings: tuning.ts › split. Reduce Motion and no JavaScript see the finished split.
 
-/** Top to bottom: the smallest share first. */
-const shares = [
-  { name: "Leading", count: 37 },
-  { name: "Patience", count: 41 },
-  { name: "Craft", count: 58 },
-  { name: "Courage", count: 64 },
-];
+/** Each band's deposits, top to bottom: the smallest share first. Their names are the page's focus
+ *  areas (content/landing.ts › areas, biggest first), so from the last to the first. */
+const counts = [37, 41, 58, 64];
 /** All the tagged deposits: each band's height is its count's share of these. */
-const tagged = shares.reduce((sum, { count }) => sum + count, 0);
+const tagged = counts.reduce((sum, count) => sum + count, 0);
 /** A band before it rises (and the least any band is): room for its line of type, which is the
  *  calendar's day-number size (deposit-calendar.tsx). */
 const strip = 28;
@@ -31,13 +27,14 @@ const gap = 4;
 /** Even growth from the strips: an ease-in-out (cubic), so no band leaps ahead at the start. */
 const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 
-export function SplitBands({ className = "" }: { className?: string }) {
+export function SplitBands({ areas, className = "" }: { areas: readonly string[]; className?: string }) {
+  const shares = counts.map((count, i) => ({ name: areas[areas.length - 1 - i], count }));
   const { riseMs, staggerMs, holdMs } = useTuning("split");
   /** The clock: 0 before it starts, 1 once every band has risen. */
   const [progress, setProgress] = useState(0);
   const [height, setHeight] = useState(0);
   /** The rise, after the strips have held for `holdMs`. */
-  const total = riseMs + staggerMs * (shares.length - 1);
+  const total = riseMs + staggerMs * (counts.length - 1);
 
   const { ref, moving } = usePlayback<HTMLDivElement>(
     () => {
@@ -65,7 +62,7 @@ export function SplitBands({ className = "" }: { className?: string }) {
   }, [ref]);
 
   const clock = moving ? progress : 1;
-  const usable = Math.max(0, height - gap * (shares.length - 1));
+  const usable = Math.max(0, height - gap * (counts.length - 1));
 
   return (
     <div
@@ -77,7 +74,7 @@ export function SplitBands({ className = "" }: { className?: string }) {
     >
       {shares.map(({ name, count }, index) => {
         // The bottom band rises first; each one above starts a stagger later.
-        const fromBottom = shares.length - 1 - index;
+        const fromBottom = counts.length - 1 - index;
         const rise = easeInOutCubic(Math.min(1, Math.max(0, (clock * total - staggerMs * fromBottom) / riseMs)));
         const target = Math.max(strip, (usable * count) / tagged);
         return (

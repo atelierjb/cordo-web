@@ -6,6 +6,9 @@ export const brand = "inCordo";
 /** The App Store listing's name (Cordo was taken), used for the wordmark. */
 export const storeName = "inCordo";
 
+/** The site's canonical address: incordo.app redirects to it. */
+export const siteUrl = "https://www.incordo.app";
+
 export const appStoreId = "6822337256";
 export const appStoreUrl = `https://apps.apple.com/app/id${appStoreId}`;
 

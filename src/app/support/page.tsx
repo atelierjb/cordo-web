@@ -6,6 +6,7 @@ import { brand, contactEmail, freeTrialMonths } from "@/content/site";
 export const metadata: Metadata = {
   title: "Support",
   description: `Help with ${brand}: your membership, restoring a purchase, sync, export and how to reach us.`,
+  alternates: { canonical: "/support" },
 };
 
 // App Store Connect's Support URL. Answers follow the app's own wording (CLAUDE.md glossary):

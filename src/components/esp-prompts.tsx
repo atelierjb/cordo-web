@@ -5,6 +5,7 @@ import { PageDots } from "./page-dots";
 import { Reveal } from "./reveal";
 import { useTuning } from "./tuning";
 import { Highlight } from "./ui";
+import type { LandingContent } from "@/content/landing";
 
 // Three short prompts, as one sentence that answers the problem above it ("Before it fades, jot
 // down: the effort you gave, a success you had, a bit of progress you made."), each prompt's key word
@@ -17,31 +18,12 @@ import { Highlight } from "./ui";
 // glides the row to its card (a tap on the current card moves on). Under Reduce Motion and without JavaScript all three show
 // at once. Prompts follow ESPCore's EvidenceField.
 
-const prompts = [
-  {
-    field: "E",
-    before: "the ",
-    word: "effort",
-    after: " you gave,",
-    name: "Effort",
-    line: "What you gave counts, even if it didn’t land. Showing up for the hard thing is evidence too.",
-  },
-  {
-    field: "S",
-    before: "a ",
-    word: "success",
-    after: " you had,",
-    name: "Success",
-    line: "What went right, big or small — a yes, a reply, a thing that finally worked.",
-  },
-  {
-    field: "P",
-    before: "a bit of ",
-    word: "progress",
-    after: " you made.",
-    name: "Progress",
-    line: "Where you moved forward — measured against where you were, not against anyone else.",
-  },
+/** The three fields, in order. What each asks for is the page's copy (content/landing.ts ›
+ *  prompts.items): its phrase in the headline, and the line on its card. */
+const fields = [
+  { field: "E", name: "Effort" },
+  { field: "S", name: "Success" },
+  { field: "P", name: "Progress" },
 ] as const;
 
 /** A media query's answer, kept in step with the screen (false on the server). */
@@ -57,7 +39,8 @@ function useMedia(query: string) {
   );
 }
 
-export function EspPrompts() {
+export function EspPrompts({ content }: { content: LandingContent["prompts"] }) {
+  const prompts = fields.map((f, i) => ({ ...f, ...content.items[i] }));
   /** Cycling needs motion; without it every prompt is "current" and all three show. */
   const cycling = useMedia("(prefers-reduced-motion: no-preference)");
   /** Side by side on a wide screen; on a narrow one only the current card shows (`single`). */
@@ -83,7 +66,7 @@ export function EspPrompts() {
   useEffect(() => {
     if (!cycling || held || !onScreen) return;
     const timer = window.setInterval(() => {
-      if (!document.hidden) setActive((i) => (i + 1) % prompts.length);
+      if (!document.hidden) setActive((i) => (i + 1) % fields.length);
     }, stepMs);
     return () => window.clearInterval(timer);
   }, [cycling, held, onScreen, active, stepMs]);
@@ -95,7 +78,7 @@ export function EspPrompts() {
     setActive(i);
     setHeld(true);
   };
-  const next = () => setActive((i) => (i + 1) % prompts.length);
+  const next = () => setActive((i) => (i + 1) % fields.length);
 
   /** The row of cards to swipe on a narrow screen. */
   const track = useRef<HTMLDivElement>(null);
@@ -121,7 +104,7 @@ export function EspPrompts() {
     let timer = 0;
     const settle = () => {
       let nearest = 0;
-      prompts.forEach((_, i) => {
+      fields.forEach((_, i) => {
         if (Math.abs(cardLeft(el, i) - el.scrollLeft) < Math.abs(cardLeft(el, nearest) - el.scrollLeft)) nearest = i;
       });
       setActive(nearest);
@@ -140,7 +123,7 @@ export function EspPrompts() {
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
     if (step === undefined) return;
     event.preventDefault();
-    const to = (active + step + prompts.length) % prompts.length;
+    const to = (active + step + fields.length) % fields.length;
     setActive(to);
     document.getElementById(`${id}-dot-${to}`)?.focus();
   }
@@ -149,7 +132,7 @@ export function EspPrompts() {
     <div ref={root} className="esp-prompts flex w-full flex-col items-center" data-cycling={cycling}>
       <Reveal order={1}>
         <h2 className="max-w-[980px] text-headline">
-          Before it fades, jot down{" "}
+          {content.lead}{" "}
           {prompts.map(({ before, word, after }, i) => (
             <Fragment key={word}>
               {/* On a wide screen each phrase stays on one line, so a highlight never breaks mid-phrase.
@@ -182,14 +165,15 @@ export function EspPrompts() {
                   {after}
                 </span>
               )}
-              {i < prompts.length - 1 ? " " : null}
+              {i < fields.length - 1 ? " " : null}
             </Fragment>
           ))}
         </h2>
       </Reveal>
       <Reveal order={2}>
         <p className="mt-5 text-body text-muted-strong">
-          That’s the E-S-P method from sports psychologist Dr. Nate Zinsser.
+          {content.credit}
+
           {/* Note 1: where the method comes from, in the footer's small print. */}
           <sup className="ml-px">
             <a href="#esp-note" aria-label="Note 1" className="transition-opacity hover:opacity-70">
@@ -197,7 +181,7 @@ export function EspPrompts() {
             </a>
           </sup>{" "}
           <br className="max-sm:hidden" />
-          Answer one or all three, in your own words, whenever it suits you. Save it, and that’s a deposit.
+          {content.how}
         </p>
       </Reveal>
 
@@ -263,11 +247,11 @@ export function EspPrompts() {
         {single ? (
           <PageDots
             className="mt-4"
-            count={prompts.length}
+            count={fields.length}
             active={active}
             label="The three prompts"
             dotId={(i) => `${id}-dot-${i}`}
-            dotLabel={(i) => prompts[i].name}
+            dotLabel={(i) => fields[i].name}
             controls={`${id}-cards`}
             onSelect={setActive}
             onKeyDown={onDotKeyDown}

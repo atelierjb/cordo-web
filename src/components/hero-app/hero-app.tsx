@@ -1,13 +1,14 @@
 "use client";
 
 import { useReducedMotion } from "motion/react";
-import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react";
-import { stackDeposits } from "../stack-deck";
+import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type Ref } from "react";
+import { stackSlots } from "../focus";
 import { Compose } from "./compose";
-import { areaLines, history, home, today, todaysLines, type Area, type Deposit } from "./data";
+import { home, today, type Deposit } from "./data";
 import { DepositView } from "./deposit-view";
 import { Deposits, type AreaFilter, type DepositsMode } from "./deposits";
 import { lastFrame, screen, screenFit } from "./fit";
+import { useHeroData } from "./hero-data";
 import { Home, type HomeHandle } from "./home";
 import { PlusIcon } from "./icons";
 import { Overview, type OverviewPage } from "./overview";
@@ -32,12 +33,7 @@ export type HeroAppHandle = {
 };
 
 /** The Stack section's deposits (stack-deck.tsx): the pile here starts with the same cards. */
-const stackSeqs = new Set<number>(stackDeposits.map((d) => d.seq));
-const pastCards: StackCardData[] = history
-  .filter((d) => stackSeqs.has(d.seq))
-  .flatMap((d) => d.lines.map((line) => ({ ...line, seq: d.seq, month: d.month, day: d.day })));
-/** Where the (+)'s deposits go. */
-const todaysArea: Area = "Courage";
+const stackSeqs = new Set<number>(stackSlots.map((slot) => slot.seq));
 
 /** Puts the screen onto the phone's, as frame `frame` has it (fit.ts). */
 function place(root: HTMLElement, flat: HTMLElement | null, frame: number) {
@@ -51,6 +47,15 @@ function place(root: HTMLElement, flat: HTMLElement | null, frame: number) {
 }
 
 export function HeroApp({ ref }: { ref: Ref<HeroAppHandle> }) {
+  /** The history, with the page's words (hero-data.tsx); the (+)'s deposits go to `todaysArea`. */
+  const { areaLines, history, todaysLines, todaysArea } = useHeroData();
+  const pastCards = useMemo<StackCardData[]>(
+    () =>
+      history
+        .filter((d) => stackSeqs.has(d.seq))
+        .flatMap((d) => d.lines.map((line) => ({ ...line, seq: d.seq, month: d.month, day: d.day }))),
+    [history],
+  );
   const root = useRef<HTMLDivElement>(null);
   const flat = useRef<HTMLDivElement>(null);
   const homeView = useRef<HomeHandle>(null);

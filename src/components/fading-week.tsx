@@ -10,13 +10,8 @@ import { cubicBezier, useTuning } from "./tuning";
 // and sits a shorter step behind it, so the gaps close up toward the far end. It holds, fades and
 // plays again while it's on screen. Reduce Motion (and no JavaScript) see the finished stack, still.
 
-const days = [
-  { day: "Mon", line: "Spoke up first in the standup." },
-  { day: "Tue", line: "Held my read through the whole client call." },
-  { day: "Wed", line: "Shipped the fix even though it was late." },
-  { day: "Thu", line: "Asked for the feedback I was avoiding." },
-  { day: "Fri", line: "Gave the talk I’d been dreading." },
-];
+/** The week; each day's line is the page's copy (content/landing.ts › problem.week). */
+const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri"];
 
 // Its timing and perspective are in tuning.ts › fadingWeek: a day every `stepMs`; the whole stack
 // fading out together over `fadeMs` before the week starts again — quick at first, then a soft tail
@@ -33,19 +28,20 @@ const away = [0, 35, 60, 80, 92];
 /** How many first-steps down a row at `depth` sits: 1 + closeUp + closeUp² + … */
 const offset = (depth: number, closeUp: number) =>
   closeUp === 1 ? depth : (1 - closeUp ** depth) / (1 - closeUp);
-const deepest = days.length - 1;
+const deepest = dayNames.length - 1;
 
 const noSubscribe = () => () => {};
 
-export function FadingWeek() {
+export function FadingWeek({ week }: { week: readonly string[] }) {
+  const days = dayNames.map((day, i) => ({ day, line: week[i] }));
   const reduceMotion = useSyncExternalStore(noSubscribe, prefersReducedMotion, () => false);
-  const [shown, setShown] = useState(days.length);
+  const [shown, setShown] = useState(dayNames.length);
   const [started, setStarted] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [running, setRunning] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   /** The count the timers last set (kept outside render so the loop can resume where it was). */
-  const shownRef = useRef(days.length);
+  const shownRef = useRef(dayNames.length);
   const startedRef = useRef(false);
   const { stepMs, fadeMs, fadeEase, shrink, closeUp } = useTuning("fadingWeek");
   /** After the last day, the fade starts so that it ends one step after Friday arrived: Monday comes
@@ -87,11 +83,11 @@ export function FadingWeek() {
     let n = shownRef.current;
     let timer = 0;
     const next = () => {
-      if (n < days.length) {
+      if (n < dayNames.length) {
         n += 1;
         shownRef.current = n;
         setShown(n);
-        timer = window.setTimeout(next, n === days.length ? holdMs : stepMs);
+        timer = window.setTimeout(next, n === dayNames.length ? holdMs : stepMs);
         return;
       }
       setLeaving(true);
@@ -109,7 +105,7 @@ export function FadingWeek() {
     return () => window.clearTimeout(timer);
   }, [running, reduceMotion, stepMs, fadeMs, holdMs]);
 
-  const count = reduceMotion ? days.length : shown;
+  const count = reduceMotion ? dayNames.length : shown;
 
   return (
     <div
@@ -132,7 +128,7 @@ export function FadingWeek() {
               backgroundColor: `color-mix(in srgb, var(--color-bg) ${away[depth]}%, var(--color-tile))`,
               borderColor: `color-mix(in srgb, var(--color-hairline) ${100 - away[depth]}%, transparent)`,
               boxShadow: depth === 0 ? "0 1px 2px rgba(22, 26, 34, 0.04)" : "none",
-              zIndex: days.length - depth,
+              zIndex: dayNames.length - depth,
               translate: `0 calc(${offset(depth, closeUp).toFixed(4)} * var(--row-step))`,
               scale: `${(shrink ** depth).toFixed(4)}`,
             }}

@@ -603,3 +603,20 @@ html.js .reveal[data-resetting] * {
     0 26px 48px -14px rgba(22, 26, 34, 0.45);
 }
 
+/* The questions' accordion (landing-page.tsx): where the browser can animate to a height of auto, an
+   answer slides open and shut; elsewhere, and under Reduce Motion, it just opens. */
+@media (prefers-reduced-motion: no-preference) {
+  .faq-item {
+    interpolate-size: allow-keywords;
+  }
+  .faq-item::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 300ms ease-out,
+      content-visibility 300ms allow-discrete;
+  }
+  .faq-item[open]::details-content {
+    block-size: auto;
+  }
+}

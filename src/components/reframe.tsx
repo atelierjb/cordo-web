@@ -3,6 +3,7 @@
 import { useRef, type CSSProperties } from "react";
 import { fillLines, useScrollFill } from "./scroll-fill";
 import { useTuning } from "./tuning";
+import { markRange, type LandingContent } from "@/content/landing";
 
 // The reframe: the question other apps ask, muted; then the one this one asks, with "what you did"
 // marked like the page's other highlighted words. Its words fill in with the scroll (scroll-fill.tsx);
@@ -16,7 +17,9 @@ import { useTuning } from "./tuning";
 const MARK_AT = 0.99;
 const UNMARK_BELOW = 0.95;
 
-export function Reframe() {
+export function Reframe({ theirs, ours, mark }: LandingContent["reframe"]) {
+  /** The marked words' place in the line (defineLanding has checked they're there). */
+  const [from, to] = markRange(ours, mark) ?? [0, 0];
   const tuning = useTuning("reframe");
   const heading = useRef<HTMLHeadingElement>(null);
   const marked = useRef(false);
@@ -29,14 +32,14 @@ export function Reframe() {
 
   const { nodes, style } = fillLines(
     [
-      { words: "Other apps ask how your day was.".split(" "), muted: true },
+      { words: theirs.split(" "), muted: true },
       {
-        words: "This one asks what you did with it.".split(" "),
+        words: ours.split(" "),
         // A little air between the two questions.
         className: "mt-[0.35em]",
         wrap: {
-          from: 3,
-          to: 6,
+          from,
+          to,
           render: (words) => (
             <span className="reframe-mark relative isolate inline-block">
               <span className="reframe-word">{words}</span>

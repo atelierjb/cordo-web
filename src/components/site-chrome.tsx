@@ -7,18 +7,22 @@ import { PillNav } from "./pill-nav";
 import { NotifyMe } from "./notify-me";
 import { Reveal } from "./reveal";
 import { Container } from "./ui";
+import { isLandingPath, variantLinks, variantPath } from "@/content/landings/links";
 import { brand } from "@/content/site";
 
 /**
  * The top of every page: the floating nav (pill-nav.tsx), fixed, over a spacer as tall as the old
- * bar (72px) so the content below starts where it did — except on the landing page on a phone,
+ * bar (72px) so the content below starts where it did — except on a landing page on a phone,
  * where the hero's own top padding already clears the nav.
  */
 export function SiteNav() {
-  const home = usePathname() === "/";
+    const pathname = usePathname();
+  /** A page on the landing layout: the home page, or one for an audience or a problem (/for/…). */
+  const home = isLandingPath(pathname);
   return (
     <header className={`h-[72px] ${home ? "max-md:h-0" : ""}`}>
-      <PillNav key={home ? "home" : "page"} home={home} />
+      {/* A new nav for each landing page: it follows that page's sections. */}
+      <PillNav key={home ? pathname : "page"} home={home} />
     </header>
   );
 }
@@ -38,8 +42,12 @@ const footerLinks = [
     links: [
       { href: "/privacy", label: "Privacy" },
       { href: "/terms", label: "Terms" },
-      { href: "/support", label: "Contact" },
+            { href: "/support", label: "Contact" },
     ],
+  },
+  {
+    title: "For",
+    links: variantLinks.map(({ slug, label }) => ({ href: variantPath(slug), label })),
   },
 ];
 
@@ -60,7 +68,7 @@ export function SiteFooter() {
           <div className="lg:col-span-2">
             <AnimatedMark className="w-11 text-white lg:w-16" title={brand} />
           </div>
-          <nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:max-w-[440px] lg:col-span-3">
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:max-w-[660px] sm:grid-cols-3 lg:col-span-3">
             {footerLinks.map(({ title, links }) => (
               <div key={title} className="flex flex-col gap-4">
                 <h2 className="text-[13px] text-white/50 sm:text-sm">{title}</h2>

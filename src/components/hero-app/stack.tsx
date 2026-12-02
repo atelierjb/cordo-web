@@ -3,7 +3,8 @@
 import { ArrowUpRight, Info } from "lucide-react";
 import { CardStack } from "../card-stack";
 import { useTuning } from "../tuning";
-import { dateOf, dotOf, type Deposit, type Line } from "./data";
+import { dateOf, type Deposit, type Line } from "./data";
+import { useHeroData } from "./hero-data";
 import { color, Dot, fieldNames, Header, IconButton, Indicator, pt, radius, type } from "./parts";
 
 // Stack (StackDeckView.swift): your own evidence handed back, one line at a time. The page's card
@@ -51,6 +52,7 @@ export function Stack({ cards }: { cards: StackCardData[] }) {
 }
 
 function StackCard({ field, text, area, seq, month, day }: StackCardData) {
+  const { dotOf } = useHeroData();
   const label = { ...type.caption, color: color.muted };
   return (
     <div

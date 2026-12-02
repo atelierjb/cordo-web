@@ -265,7 +265,8 @@ export function PillNav({ home }: { home: boolean }) {
                 onBlur={() => point(-1)}
               >
                 <Link
-                  href={`/#${id}`}
+                  // On a landing page, its own section; from any other page, the home page's.
+                  href={home ? `#${id}` : `/#${id}`}
                   aria-current={i === active ? "location" : undefined}
                   className="flex h-full items-center rounded-full px-3 tracking-[-0.005em] max-[420px]:px-2.5 whitespace-nowrap text-[var(--pn-text)] outline-none transition-colors duration-200 hover:text-[var(--pn-strong)] focus-visible:ring-2 focus-visible:ring-[var(--pn-ring)]"
                 >

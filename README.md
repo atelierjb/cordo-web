@@ -21,8 +21,19 @@ Several files mirror the iOS app, whose source (`ESP/`) is in a separate, privat
   `npm run dev` and `npm run build` first run `scripts/fetch-fonts.mjs`, which downloads it from
   `FONTS_BASE_URL`, a private address set on Vercel. Without that variable, put
   `untitled-sans-regular.woff2` in `src/app/fonts/` yourself.
-- **Copy:** follows the app's glossary (ESP/CLAUDE.md): deposit / bank / balance, no streaks, never
-  "only goes up".
+- **Copy:** follows the app's glossary (ESP/CLAUDE.md): deposit / bank / balance, no streaks.
+  The landing page's words are data: `src/content/landing.ts` is their shape (and `defineLanding`,
+  which fails the build on copy the layout can't hold), `src/content/landings/home.ts` the home
+  page's. `src/components/landing-page.tsx` lays out any such file; its examples also fill the hero
+  phone (`src/components/hero-app/data.ts`). Numbers, dates and colours stay in the components.
+- **Pages for an audience or a problem** (`/for/athletes`, `/for/impostor-syndrome`…): each is a file
+  in `src/content/landings/` that starts from the home page's copy and replaces the headline, the
+  problem, every example and its own questions. To add one: its file, its name in `links.ts`
+  (footer, sitemap) and a line in `index.ts`, then a line in `public/llms.txt`. Each page gets its
+  canonical address under `siteUrl` (`src/content/site.ts`), an entry in `/sitemap.xml`, FAQ data
+  (`src/components/json-ld.tsx`) and its words as Markdown at `/for/<slug>/index.md`
+  (`src/content/markdown.ts`). Keep them few and different: a page that only swaps keywords is
+  what search engines treat as a doorway page.
 - **Legal text** (`src/content/legal.ts`) is the public copy of the app's
   `App/Features/Onboarding/LegalDocument.swift`. App Store Connect links to `/privacy`; change both together.
 - **Why it works cards** (`src/content/why.ts`) mirror `App/Features/Science/ScienceView.swift`.

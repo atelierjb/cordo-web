@@ -3,7 +3,8 @@ import localFont from "next/font/local";
 import { LoadingScreen } from "@/components/loading-screen";
 import { MesurerMount } from "@/components/mesurer-mount";
 import { SiteFooter, SiteNav } from "@/components/site-chrome";
-import { appStoreId, brand, loaderSeenKey, storeName } from "@/content/site";
+import { home } from "@/content/landings/home";
+import { appStoreId, brand, loaderSeenKey, siteUrl, storeName } from "@/content/site";
 import "./globals.css";
 
 // Untitled Sans Regular from Klim (web licence) — the app's only face. One weight,
@@ -17,14 +18,16 @@ const untitled = localFont({
   adjustFontFallback: "Arial",
 });
 
-const description =
-  "A daily confidence practice. Bank what you did across Effort, Success and Progress, watch your balance grow, and flip back through the proof on a doubting day.";
+// The site's title and description are the home page's (content/landings/home.ts).
+const { tagline, description } = home.meta;
 
 export const metadata: Metadata = {
-  title: { default: `${brand} — A daily confidence practice`, template: `%s · ${brand}` },
+  // Relative addresses in metadata (each page's canonical) are under the canonical host.
+  metadataBase: new URL(siteUrl),
+  title: { default: `${brand} — ${tagline}`, template: `%s · ${brand}` },
   description,
   applicationName: storeName,
-  openGraph: { title: `${brand} — A daily confidence practice`, description, type: "website" },
+  openGraph: { title: `${brand} — ${tagline}`, description, type: "website" },
   // Shows the App Store banner in Safari on iPhone.
   other: { "apple-itunes-app": `app-id=${appStoreId}` },
 };
@@ -34,12 +37,13 @@ export const viewport: Viewport = {
 };
 
 // Runs before the first paint: marks that JavaScript is on (the loader only shows with it), skips the
-// loader if this session has already seen it or on a phone-sized screen, and on the landing page
+// loader if this session has already seen it or on a phone-sized screen, and on a landing page
+// (the home page and /for/…: links.ts › isLandingPath)
 // starts the ground at night under the hero (hero-backdrop.tsx takes it from there). Skipped from the
 // start (`loader-skipped`), the hero comes in on its own first frames, in CSS (globals.css), rather
 // than after the script: on a phone over a slow connection the loader and the wait for the script held
 // the hero's copy back for seconds.
-const loaderGate = `(function(){var d=document.documentElement;d.classList.add("js");if(location.pathname==="/")d.style.setProperty("--page-bg","var(--color-night)");try{if(sessionStorage.getItem("${loaderSeenKey}")||matchMedia("(max-width: 639px)").matches)d.classList.add("loader-seen","loader-skipped")}catch(e){}})()`;
+const loaderGate = `(function(){var d=document.documentElement;d.classList.add("js");if(location.pathname==="/"||location.pathname.indexOf("/for/")===0)d.style.setProperty("--page-bg","var(--color-night)");try{if(sessionStorage.getItem("${loaderSeenKey}")||matchMedia("(max-width: 639px)").matches)d.classList.add("loader-seen","loader-skipped")}catch(e){}})()`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { fillLines, useScrollFill } from "./scroll-fill";
 import { useTuning } from "./tuning";
+import type { LandingContent } from "@/content/landing";
 
 // The closing lines, after Why it works and before the footer: what inCordo isn't, muted, then what it
 // is. Like the reframe, the words fill in with the scroll (scroll-fill.tsx; tuning.ts › closing) — and
@@ -10,17 +11,15 @@ import { useTuning } from "./tuning";
 // measured from this heading: it's marked data-night), its type switching from ink to light midway
 // (globals.css › .night-fade), so the footer carries straight on.
 
-export function Closing() {
+export function Closing({ nots, is }: LandingContent["closing"]) {
   const tuning = useTuning("closing");
   const heading = useRef<HTMLHeadingElement>(null);
   useScrollFill(heading, tuning);
 
   const { nodes, style } = fillLines(
     [
-      { words: "This is not pep talk.".split(" "), muted: true },
-      { words: "This is not a journal.".split(" "), muted: true },
-      { words: "This is not a quick fix.".split(" "), muted: true },
-      { words: ["Just", "you,", "and", "the", "proof."], className: "mt-[0.35em]" },
+      ...nots.map((line) => ({ words: line.split(" "), muted: true })),
+      { words: is.split(" "), className: "mt-[0.35em]" },
     ],
     tuning,
   );

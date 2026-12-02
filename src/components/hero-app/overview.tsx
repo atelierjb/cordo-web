@@ -3,7 +3,8 @@
 import { Info } from "lucide-react";
 import { useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
-import { areas, dotOf, type Area } from "./data";
+import type { Area, AreaDot } from "./data";
+import { useHeroData } from "./hero-data";
 import { color, Dot, edge, FilterRow, Header, IconButton, pt, radius, tabBarTop, type } from "./parts";
 
 // Overview (OverviewView.swift): proof you can see, as two pages picked from a text-tab row.
@@ -42,6 +43,7 @@ export function Overview({
   splitSeen: string | null;
   onSplitSeen: (shares: string) => void;
 }) {
+  const { areas } = useHeroData();
   // Biggest first, as the app's topAreas.
   const ranked = [...areas].sort((a, b) => lines[b.name] - lines[a.name]);
   const sum = ranked.reduce((s, a) => s + lines[a.name], 0);
@@ -78,7 +80,8 @@ export function Overview({
   );
 }
 
-function Numbers({ ranked, lines, total }: { ranked: typeof areas; lines: Record<Area, number>; total: number }) {
+function Numbers({ ranked, lines, total }: { ranked: AreaDot[]; lines: Record<Area, number>; total: number }) {
+  const { dotOf } = useHeroData();
   const tile = { minHeight: pt(128), padding: pt(14), borderRadius: radius } as const;
   const number = { fontSize: pt(40), lineHeight: 1, letterSpacing: pt(-1.5) } as const;
   return (
@@ -120,6 +123,7 @@ function Split({
   rise: boolean;
   onRisen: () => void;
 }) {
+  const { dotOf } = useHeroData();
   const reduced = useReducedMotion();
   const moving = rise && !reduced;
   const total = bandSeconds + staggerSeconds * (shares.length - 1);

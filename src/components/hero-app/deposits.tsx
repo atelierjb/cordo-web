@@ -1,7 +1,8 @@
 "use client";
 
 import { CalendarDays, List } from "lucide-react";
-import { areas, dateOf, months, today, type Area, type Deposit } from "./data";
+import { dateOf, months, today, type Area, type Deposit } from "./data";
+import { useHeroData } from "./hero-data";
 import { color, FilterRow, Header, IconButton, IndicatorGroup, pt, radius, type } from "./parts";
 
 // Deposits (EntriesView.swift): every deposit, as a calendar or a list, with the focus filter
@@ -36,6 +37,7 @@ export function Deposits({
   /** Opens one deposit, or a day's. */
   onOpen: (deposits: Deposit[]) => void;
 }) {
+  const { areas } = useHeroData();
   const shown = filter === "All" ? deposits : deposits.filter((d) => d.lines.some((l) => l.area === filter));
 
   return (

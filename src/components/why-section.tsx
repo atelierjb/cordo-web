@@ -6,7 +6,8 @@ import { Mark } from "./mark";
 import { PageDots } from "./page-dots";
 import { Reveal } from "./reveal";
 import { useTuning } from "./tuning";
-import { Eyebrow } from "./ui";
+import { Eyebrow, Lines } from "./ui";
+import type { LandingContent } from "@/content/landing";
 import { whyCards, type WhyCard } from "@/content/why";
 
 // Why it works: the four research ideas — the problem, the proof, why flipping back works, and
@@ -20,7 +21,7 @@ import { whyCards, type WhyCard } from "@/content/why";
 const cards = whyCards.filter((card) => !card.ownView);
 const count = cards.length;
 
-export function WhySection() {
+export function WhySection({ eyebrow, title, sub }: LandingContent["why"]) {
   const settings = useTuning("whyFan");
   const fan = useRef<BounceHandle>(null);
   const [front, setFront] = useState(0);
@@ -38,18 +39,16 @@ export function WhySection() {
   return (
     <div className="flex w-full flex-col items-center text-center">
       <Reveal>
-        <Eyebrow>Why it works</Eyebrow>
+        <Eyebrow>{eyebrow}</Eyebrow>
       </Reveal>
       <Reveal order={1}>
         <h2 className="mt-5 text-headline">
-          A practice shaped by <br className="max-sm:hidden" />
-          how confidence is built.
+          <Lines lines={title} breakClassName="max-sm:hidden" />
         </h2>
       </Reveal>
       <Reveal order={2}>
         <p className="mt-5 text-body text-muted-strong">
-          Each part of inCordo is grounded in well-documented research <br className="max-sm:hidden" />
-          on memory, belief and performance.
+          <Lines lines={sub} breakClassName="max-sm:hidden" />
         </p>
       </Reveal>
 
