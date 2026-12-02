@@ -102,7 +102,7 @@ export function SiteFooter() {
           <p className="text-white lg:col-span-2">© 2026 inCordo</p>
           <p id="esp-note" className="scroll-mt-24 text-pretty text-[12px] leading-[1.5] text-white/50 lg:col-span-3">
             <sup className="mr-0.5">1</sup>
-            The E-S-P method comes from Dr. Nate Zinsser, director of West Point’s Performance Psychology
+            The E-S-P method comes from Dr. Nate Zinsser, former director of West Point’s Performance Psychology
             Program, and his book <cite className="not-italic">The Confident Mind</cite>. inCordo is an
             independent app, not affiliated with or endorsed by Dr. Zinsser.
           </p>

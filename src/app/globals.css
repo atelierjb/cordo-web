@@ -349,12 +349,14 @@ html.js:not(.loader-seen) {
    from 2% rather than nothing: invisible, but painted from the first frame, so the browser counts the
    copy as shown then (Largest Contentful Paint) rather than once its stagger and fade are through. */
 @media (prefers-reduced-motion: no-preference) {
-  html.loader-skipped .hero-scroll .reveal {
+  html.loader-skipped .hero-scroll .reveal,
+  html.loader-skipped .hero-tilt .reveal {
     animation: reveal-in var(--reveal-duration) var(--reveal-ease) var(--reveal-delay) both;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  html.loader-skipped .hero-scroll .reveal {
+  html.loader-skipped .hero-scroll .reveal,
+  html.loader-skipped .hero-tilt .reveal {
     animation: reveal-fade 400ms ease-out var(--reveal-delay) both;
   }
 }

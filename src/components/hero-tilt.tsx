@@ -94,7 +94,9 @@ export function HeroTilt({ copy, children }: { copy: ReactNode; children: ReactN
   return (
     // The panel's "hero" section: its copy takes that section's reveal (tuning.ts).
     <SectionContext value="hero">
-      <section ref={band} data-dial-section="hero" className="theme-dark relative bg-bg">
+      {/* .hero-tilt: with the loader skipped (a phone, or a session that has seen it) the copy comes in
+          from the first frame, in CSS, as the home page's hero does (globals.css). */}
+      <section ref={band} data-dial-section="hero" className="hero-tilt theme-dark relative bg-bg">
         {/* The ground's mark (above): at the foot of the viewport, night, until the card moves. */}
         <span ref={ground} id="esp-ground" aria-hidden className="pointer-events-none fixed left-0 top-[100vh]" />
         <div ref={words}>{copy}</div>

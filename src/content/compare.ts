@@ -99,7 +99,7 @@ export const comparisons: readonly Comparison[] = [
       "You trust evidence more than encouragement.",
       "You want something to point to when the doubt argues back.",
     ],
-    both: "They can go together. A phrase like “I’ve done hard things” is easier to say with a record behind it.",
+    both: "They can go together: the book the E-S-P method comes from uses both. A phrase like “I’ve done hard things” is easier to say with a record behind it.",
   },
 ];
 

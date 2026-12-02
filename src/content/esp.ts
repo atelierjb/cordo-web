@@ -12,7 +12,7 @@ export const esp = {
   meta: {
     title: "The E-S-P method: Effort, Success, Progress, explained",
     description:
-      "What the E-S-P method is, where it comes from, and how to do it in a few minutes a day, with examples.",
+      "What the E-S-P method is, where it comes from, and how to do it in about five minutes a day, with examples.",
   },
 
   hero: {
@@ -35,7 +35,7 @@ export const esp = {
     title: ["Ask what you did,", "not how you feel."],
     /** Footnote 1 (the source) follows the first sentence. */
     credit: "E-S-P comes from sports psychologist Dr. Nate Zinsser.",
-    how: "Once a day, answer one or all three, in a line or two each.",
+    how: "Once a day, write down one of each. It takes about five minutes.",
     questions: [
       {
         field: "E",
@@ -59,7 +59,7 @@ export const esp = {
   },
 
   reframe: {
-    theirs: "A journal asks how your day was.",
+    theirs: "Doubt remembers what went wrong.",
     ours: "E-S-P reflects what you did.",
     /** The marked words, exactly as in `ours` (its full stop included: they end the line). */
     mark: "what you did.",
@@ -87,16 +87,18 @@ export const esp = {
 
   why: {
     eyebrow: "Why it works",
-    title: ["A method shaped by", "how confidence is built."],
-    sub: ["Each part rests on well-documented research", "on memory, belief and performance."],
+    // The cards are inCordo's own reasoning (the book, for one, recommends affirmations too), and the
+    // heading says so.
+    title: ["Why inCordo", "is built on it."],
+    sub: ["Our own reading of the research on memory, belief and performance.", "These are inCordo’s reasons, not the book’s."],
   },
 
   steps: {
     eyebrow: "How to do it",
     title: ["Four steps,", "with or without an app."],
     items: [
-      { title: "Pick a moment.", body: "Evening works for most people, while the day is still close." },
-      { title: "Answer one to three.", body: "A line or two each, in your own words. On a hard day, effort alone is enough." },
+      { title: "Pick a moment.", body: "The end of the day works well, while it’s still close. In the morning, look back on yesterday." },
+      { title: "Answer all three.", body: "One of each, a line or two, in your own words. More if you have them." },
       { title: "Keep them together.", body: "A notebook, a notes file or an app: anywhere you can find every line again." },
       { title: "Read back.", body: "Before the race, the pitch or the exam, flip through what you wrote." },
     ],
@@ -112,7 +114,7 @@ export const esp = {
       },
       {
         q: "Do I need all three every day?",
-        a: "No. Answer one, two or three. On a day when nothing went right, the effort you gave still counts.",
+        a: `The method asks for one of each, every day. If you can’t find one, the book’s advice is to look at the day more closely. ${brand} is more lenient: you can bank one, two or three.`,
       },
       {
         q: "What if I miss a day, or a week?",
@@ -127,8 +129,8 @@ export const esp = {
 
   source: {
     /** The book's page, for the link in the note. Empty: the title is set without a link. */
-    bookUrl: "",
-    before: "The E-S-P method comes from Dr. Nate Zinsser, director of West Point’s Performance Psychology Program, and his book ",
+    bookUrl: "https://www.natezinsser.com/book",
+    before: "The E-S-P method comes from Dr. Nate Zinsser, former director of West Point’s Performance Psychology Program, and his book ",
     book: "The Confident Mind",
     after: `. This page describes the method in our own words; the book is the full account. ${brand} is an independent app, not affiliated with or endorsed by Dr. Zinsser.`,
   },

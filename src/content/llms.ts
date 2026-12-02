@@ -41,7 +41,7 @@ export function llmsTxt(): string {
     ].join("\n"),
 
     `## Where the method comes from`,
-    `The three prompts are the E-S-P method from Dr. Nate Zinsser, director of West Point's Performance Psychology Program, and his book The Confident Mind. ${brand} is an independent app, not affiliated with or endorsed by Dr. Zinsser.`,
+    `The three prompts are the E-S-P method from Dr. Nate Zinsser, former director of West Point's Performance Psychology Program, and his book The Confident Mind. ${brand} is an independent app, not affiliated with or endorsed by Dr. Zinsser.`,
     `The research ideas each part rests on:`,
     whyCards
       .filter((card) => !card.ownView)
