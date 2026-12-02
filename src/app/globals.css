@@ -57,10 +57,13 @@
 
 @layer base {
   /* The page's ground. On the landing page --page-bg fades it from night (behind the hero) to the
-     pale grey as the problem section comes up (hero-backdrop.tsx). */
-  html,
-  body {
+     pale grey as the problem section comes up (hero-backdrop.tsx). The body is see-through, so the
+     landing page's ground layer (.page-ground, under everything) shows. */
+  html {
     background: var(--page-bg, var(--color-bg));
+  }
+  body {
+    background: transparent;
   }
   html {
     /* A sideways overscroll is the browser's swipe back (Chrome, Safari on a trackpad): off, so a
@@ -190,6 +193,19 @@ html.js:not(.loader-seen) {
   border-radius: 36px 36px 54px 54px;
   -webkit-tap-highlight-color: transparent;
   touch-action: pan-y;
+}
+/* The landing page's ground, as it fades (hero-backdrop.tsx): a layer of its own under the page,
+   so the fade repaints only it. As written, the colour <html> starts with (the gate in layout.tsx);
+   the large viewport's height, so it covers the screen as Safari's toolbars come and go. */
+.page-ground {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100lvh;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--page-bg, var(--color-bg));
 }
 /* "Try it" (#demo): as written, just above the standing phone; scrolled, hero-scroll.tsx puts it
    where the phone lands (the top of the viewport at that scroll), so following the link lands it. */

@@ -68,6 +68,14 @@ const standBottom = 0.991;
 // as it turns. It's always full size: scaling up while it turned read as a separate, jarring step.
 /** Frames loading at once. */
 const parallel = 6;
+/** Frames are kept decoded, ready to draw, this many either side of the one the turn is on; the rest
+ *  stay compressed as they arrived (about 35 KB each) and are decoded as the turn nears them, off the
+ *  main thread, a few at a time. Drawing a compressed frame decodes it there and then, on the main
+ *  thread — on an iPhone, every frame of the turn, as Safari won't hold 120 decoded frames (5.8 MB
+ *  each): that was the stutter. Decoded at the canvas's size, the window is 25 frames, about 80 MB on
+ *  a phone. */
+const radius = 12;
+const decoders = 3;
 /** The rest of the frames wait this long after the intro (the loading screen leaving): until the
  *  hero's copy and phone have come in (reveal: the phone, fourth, 660 ms in, over 800 ms). */
 const framesAfterIntroMs = 1500;
@@ -112,8 +120,19 @@ export function HeroScroll({
     }
     if (!trackEl || !copyEl || !phoneEl || !canvasEl || !demoEl || !context) return;
 
-    const frames: HTMLImageElement[] = [];
-    const loaded: boolean[] = [];
+    /** The frames as they arrived, still compressed. */
+    const files: (Blob | undefined)[] = [];
+    const requested: boolean[] = [];
+    /** Frames decoded at the canvas's size, ready to draw: only those near the turn. */
+    const bitmaps = new Map<number, ImageBitmap>();
+    const decoding = new Set<number>();
+    /** Frames that wouldn't decode: not tried again. */
+    const broken = new Set<number>();
+    /** Goes up when the canvas changes size: bitmaps decoded for the old size are dropped. */
+    let generation = 0;
+    /** The frame the turn is on, and the way it last went (1 on, -1 back). */
+    let center = 0;
+    let heading = 1;
     /** The frame the turn starts on (the render's earlier ones are skipped). */
     let first = 0;
     let drawn = -1;
@@ -132,12 +151,12 @@ export function HeroScroll({
     let rise = cubicBezier(...tuning.current.riseEase);
     let turn = cubicBezier(...tuning.current.turnEase);
 
-    /** The closest frame that has arrived (from the turn's first on), so a fast scroll never shows a
-     *  blank phone. */
+    /** The closest frame that's ready to draw (from the turn's first on), so a fast scroll shows the
+     *  nearest one rather than waiting. */
     const nearest = (index: number) => {
       for (let step = 0; step < total; step++) {
-        if (index - step >= first && loaded[index - step]) return index - step;
-        if (loaded[index + step]) return index + step;
+        if (index - step >= first && bitmaps.has(index - step)) return index - step;
+        if (bitmaps.has(index + step)) return index + step;
       }
       return -1;
     };
@@ -145,9 +164,54 @@ export function HeroScroll({
     const draw = (index: number) => {
       const shown = nearest(index);
       if (shown < 0 || shown === drawn) return;
+      const bitmap = bitmaps.get(shown);
+      if (!bitmap) return;
       context.clearRect(0, 0, canvasEl.width, canvasEl.height);
-      context.drawImage(frames[shown], 0, 0, canvasEl.width, canvasEl.height);
+      context.drawImage(bitmap, 0, 0, canvasEl.width, canvasEl.height);
       drawn = shown;
+    };
+
+    /** Decodes one frame at the canvas's size (no larger than the frame itself). */
+    const decode = (index: number, file: Blob) => {
+      decoding.add(index);
+      const made = generation;
+      const width = Math.min(canvasEl.width, 960);
+      const height = Math.round((width * 1501) / 960);
+      createImageBitmap(file, { resizeWidth: width, resizeHeight: height, resizeQuality: "high" })
+        // A browser that won't resize as it decodes: at the frame's own size.
+        .catch(() => createImageBitmap(file))
+        .then(
+          (bitmap) => {
+            if (alive && made === generation && Math.abs(index - center) <= radius + 2) {
+              bitmaps.get(index)?.close();
+              bitmaps.set(index, bitmap);
+              schedule();
+            } else bitmap.close();
+          },
+          () => broken.add(index),
+        )
+        .finally(() => {
+          decoding.delete(index);
+          if (alive) decodeAround();
+        });
+    };
+
+    /** Keeps the frames around the turn decoded — the way it's going first — and lets the rest go. */
+    const decodeAround = () => {
+      for (const [index, bitmap] of bitmaps) {
+        if (Math.abs(index - center) > radius + 2) {
+          bitmap.close();
+          bitmaps.delete(index);
+        }
+      }
+      for (let step = 0; step <= radius && decoding.size < decoders; step++) {
+        for (const index of step ? [center + step * heading, center - step * heading] : [center]) {
+          const file = files[index];
+          if (index < first || !file || bitmaps.has(index) || decoding.has(index) || broken.has(index)) continue;
+          if (decoding.size >= decoders) break;
+          decode(index, file);
+        }
+      }
     };
 
     const update = (now = performance.now()) => {
@@ -167,6 +231,11 @@ export function HeroScroll({
       moving = turned === progress ? 0 : now;
       if (moving) schedule();
       const index = first + Math.round(clamp(turn(turned)) * (total - 1 - first));
+      if (index !== center) {
+        heading = Math.sign(index - center);
+        center = index;
+      }
+      decodeAround();
       draw(index);
       // The live screen follows the frame on the canvas (and takes taps once it's the last).
       if (drawn !== shownFrame) {
@@ -189,8 +258,16 @@ export function HeroScroll({
       const density = Math.min(window.devicePixelRatio || 1, 2);
       const width = phoneEl.offsetWidth;
       const height = phoneEl.offsetHeight;
-      canvasEl.width = Math.round(width * density);
-      canvasEl.height = Math.round(height * density);
+      const canvasWidth = Math.round(width * density);
+      const canvasHeight = Math.round(height * density);
+      if (canvasEl.width !== canvasWidth || canvasEl.height !== canvasHeight) {
+        canvasEl.width = canvasWidth;
+        canvasEl.height = canvasHeight;
+        // Decoded for the old size: decoded again for this one.
+        generation++;
+        for (const bitmap of bitmaps.values()) bitmap.close();
+        bitmaps.clear();
+      }
       drawn = -1;
       const stageEl = phoneEl.parentElement;
       const stage = stageEl?.offsetHeight ?? window.innerHeight;
@@ -240,22 +317,28 @@ export function HeroScroll({
     const pump = () => {
       while (alive && active < parallel && ready(pending[0])) loadNext();
     };
+    // Fetched as files, not images: an image keeps its decoded pixels around for as long as the
+    // browser cares to, and draws by decoding on the spot. These are decoded only near the turn.
     const loadNext = () => {
       const index = pending.shift();
       if (index === undefined) return;
       active++;
-      const image = new window.Image();
-      image.decoding = "async";
-      const done = (ok: boolean) => {
-        active--;
-        if (ok) loaded[index] = true;
-        if (alive && ok) schedule();
-        pump();
-      };
-      image.onload = () => done(true);
-      image.onerror = () => done(false);
-      image.src = frameSrc(index);
-      frames[index] = image;
+      requested[index] = true;
+      fetch(frameSrc(index))
+        .then((response) => (response.ok ? response.blob() : Promise.reject(new Error(response.statusText))))
+        .then(
+          (file) => {
+            files[index] = file;
+            if (alive) schedule();
+          },
+          () => {
+            requested[index] = false;
+          },
+        )
+        .finally(() => {
+          active--;
+          pump();
+        });
     };
     const startAt = (frameNumber: number) => {
       first = Math.min(latestStart, Math.max(0, Math.round(frameNumber)));
@@ -263,7 +346,7 @@ export function HeroScroll({
       for (const step of [8, 4, 2, 1]) {
         for (let n = first; n < total; n += step) if (!order.includes(n)) order.push(n);
       }
-      const wanted = order.filter((n) => !frames[n]);
+      const wanted = order.filter((n) => !requested[n]);
       pending = [...wanted, ...pending.filter((n) => !wanted.includes(n))];
       pump();
     };
@@ -292,6 +375,8 @@ export function HeroScroll({
     measure();
     return () => {
       alive = false;
+      for (const bitmap of bitmaps.values()) bitmap.close();
+      bitmaps.clear();
       remeasure.current = () => {};
       cancelAnimationFrame(frame);
       resize.disconnect();

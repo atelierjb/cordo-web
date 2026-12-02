@@ -19,6 +19,13 @@ import { useTuning, useTuningRef } from "./tuning";
 // night) goes on <html> too, with where the heading's type switches over (--night-type-at,
 // --night-type-span), for type that has to stay readable as the ground changes under it
 // (globals.css › .night-fade).
+//
+// Changing <html>'s style restyles the whole page (every element, some 1,300), so doing it on every
+// frame of the hero's turn made the phone stutter on an iPhone. So the fading colour is painted by a
+// layer of its own under the page (.page-ground, rendered here), and only that changes as it fades;
+// <html> gets --page-bg and --page-dark only when the ground crosses from night to pale or back (for
+// the nav's tone and the colour past the page's ends), and the type that follows the ground
+// (.night-fade) gets --page-dark written on itself, only when it changes.
 
 const from = 0.9;
 const to = 0.4;
@@ -26,6 +33,7 @@ const to = 0.4;
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
 export function HeroBackdrop({ until }: { until: string }) {
+  const ground = useRef<HTMLDivElement>(null);
   /** Repaints with new settings. */
   const repaint = useRef(() => {});
   const tuning = useTuningRef("backdrop", () => repaint.current());
@@ -36,9 +44,17 @@ export function HeroBackdrop({ until }: { until: string }) {
     const target = document.getElementById(until);
     const hero = document.querySelector<HTMLElement>(".hero-scroll");
     const nightFrom = document.querySelector<HTMLElement>("[data-night]");
-    if (!target) return;
+    const groundEl = ground.current;
+    if (!target || !groundEl) return;
     const root = document.documentElement;
     let frame = 0;
+    /** What's written now: only a change is written again. */
+    let shownBg = "";
+    let shownDark = "";
+    /** Which side of halfway <html> was last told: night or pale. */
+    let shownNight: boolean | null = null;
+    /** Type that follows the ground's darkness (globals.css › .night-fade). */
+    const fades = document.querySelectorAll<HTMLElement>(".night-fade");
     let ease = cubicBezier(...tuning.current.ease);
     let nightEase = cubicBezier(...night.current.ease);
 
@@ -58,11 +74,18 @@ export function HeroBackdrop({ until }: { until: string }) {
         dark = start > end ? nightEase(clamp((start - middle) / (start - end))) : middle <= end ? 1 : 0;
       }
       const light = clamp(lit) * (1 - clamp(dark));
-      root.style.setProperty(
-        "--page-bg",
-        `color-mix(in ${space}, var(--color-bg) ${(light * 100).toFixed(1)}%, var(--color-night))`,
-      );
-      root.style.setProperty("--page-dark", (1 - light).toFixed(3));
+      const bg = `color-mix(in ${space}, var(--color-bg) ${(light * 100).toFixed(1)}%, var(--color-night))`;
+      const darkness = (1 - light).toFixed(3);
+      if (bg !== shownBg) groundEl.style.background = shownBg = bg;
+      const isNight = light < 0.5;
+      if (isNight !== shownNight) {
+        shownNight = isNight;
+        root.style.setProperty("--page-bg", isNight ? "var(--color-night)" : "var(--color-bg)");
+        root.style.setProperty("--page-dark", isNight ? "1" : "0");
+      }
+      if (darkness === shownDark) return;
+      shownDark = darkness;
+      for (const fade of fades) fade.style.setProperty("--page-dark", darkness);
       // For whatever takes its tone from the ground (the nav, pill-nav.tsx).
       window.dispatchEvent(new CustomEvent("cordo:ground", { detail: 1 - light }));
     };
@@ -85,6 +108,7 @@ export function HeroBackdrop({ until }: { until: string }) {
       window.removeEventListener("resize", schedule);
       root.style.removeProperty("--page-bg");
       root.style.removeProperty("--page-dark");
+      for (const fade of fades) fade.style.removeProperty("--page-dark");
     };
   }, [until, tuning, night]);
 
@@ -99,5 +123,5 @@ export function HeroBackdrop({ until }: { until: string }) {
     };
   }, [typeAt, typeSpan]);
 
-  return null;
+  return <div ref={ground} aria-hidden className="page-ground" />;
 }

@@ -50,24 +50,56 @@ export function useScrollFill(
     const el = ref.current;
     if (!el || prefersReducedMotion()) return;
     let frame = 0;
+    // Measured only while the heading is near the viewport: measuring it on every scroll made the
+    // browser lay the page out again mid-frame, after the hero had moved its phone (hero-scroll.tsx).
+    // Further off, where the fill is all or nothing, its last measured place on the page will do.
+    let near = true;
+    /** The heading's middle, from the top of the page, when last measured. */
+    let pageMiddle = 0;
+    let shown = "";
     const update = () => {
       frame = 0;
-      const rect = el.getBoundingClientRect();
-      const middle = (rect.top + rect.height / 2) / window.innerHeight;
+      if (near) {
+        const rect = el.getBoundingClientRect();
+        pageMiddle = rect.top + rect.height / 2 + window.scrollY;
+      }
+      const middle = (pageMiddle - window.scrollY) / window.innerHeight;
       const p = Math.min(1, Math.max(0, (startAt - middle) / (startAt - endAt)));
-      el.style.setProperty("--p", p.toFixed(4));
+      const value = p.toFixed(4);
+      if (value === shown) return;
+      el.style.setProperty("--p", (shown = value));
       latest.current?.(p);
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
+    const watch = new IntersectionObserver(
+      ([entry]) => {
+        near = entry.isIntersecting;
+        // Measured once more on the way in or out, so it lands on its last value.
+        if (!near) {
+          const rect = entry.boundingClientRect;
+          pageMiddle = rect.top + rect.height / 2 + window.scrollY;
+        }
+        schedule();
+      },
+      { rootMargin: "50% 0px" },
+    );
+    // A new width can move it on the page: measured again, near or not.
+    const resized = () => {
+      const rect = el.getBoundingClientRect();
+      pageMiddle = rect.top + rect.height / 2 + window.scrollY;
+      schedule();
+    };
+    watch.observe(el);
     update();
     window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
+    window.addEventListener("resize", resized);
     return () => {
       cancelAnimationFrame(frame);
+      watch.disconnect();
       window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+      window.removeEventListener("resize", resized);
     };
   }, [ref, startAt, endAt]);
 }
