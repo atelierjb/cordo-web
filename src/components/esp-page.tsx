@@ -129,9 +129,10 @@ export function EspPage() {
         <DepositCard />
       </HeroTilt>
 
-      {/* The method: the three questions. Room at the top for the hero's card, which overhangs it. */}
+      {/* The method: the three questions. Room at the top for the hero's card, which overhangs it by
+          120px, and then about as much air again as a section has above its heading. */}
       <DialSection dial="prompts" id="how-it-works" className="scroll-mt-6">
-        <Container className="flex flex-col items-center pb-[115px] pt-[235px] text-center lg:pb-[144px] lg:pt-[264px]">
+        <Container className="flex flex-col items-center pb-[115px] pt-[310px] text-center lg:pb-[144px] lg:pt-[384px]">
           <Heading
             eyebrow={e.method.eyebrow}
             title={<Lines lines={e.method.title} />}
