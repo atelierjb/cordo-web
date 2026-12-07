@@ -1,5 +1,5 @@
 import type { LandingContent } from "@/content/landing";
-import { brand, contactEmail, maker, siteUrl } from "@/content/site";
+import { appStoreCategory, appStoreUrl, brand, contactEmail, maker, minimumIos, siteUrl } from "@/content/site";
 
 // Structured data (schema.org, as JSON-LD) for search engines and agents: what the app is, and a
 // page's questions and answers. Only what the page itself says.
@@ -17,7 +17,12 @@ export function AppJsonLd({ content, path }: { content: LandingContent; path: st
         "@context": "https://schema.org",
         "@type": "MobileApplication",
         name: brand,
-        operatingSystem: "iOS",
+        operatingSystem: `iOS ${minimumIos} or later`,
+        applicationCategory: appStoreCategory,
+        // Free to download; the membership is bought in the app, after the trial.
+        offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+        installUrl: appStoreUrl,
+        downloadUrl: appStoreUrl,
         publisher: { "@type": "Organization", name: maker.name, url: maker.url },
         description: content.meta.description,
         url: new URL(path, siteUrl).toString(),

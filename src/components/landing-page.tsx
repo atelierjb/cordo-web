@@ -7,7 +7,7 @@ import { HeroBackdrop } from "@/components/hero-backdrop";
 import { HeroScroll } from "@/components/hero-scroll";
 import { Reveal } from "@/components/reveal";
 import { Mark } from "@/components/mark";
-import { NotifyMe } from "@/components/notify-me";
+import { GetTheApp } from "@/components/get-the-app";
 import { DialSection } from "@/components/dial-section";
 import { DialsMount } from "@/components/dials-mount";
 import { BlurredLine } from "@/components/progressive-blur";
@@ -127,8 +127,7 @@ export function LandingPage({ content: c }: { content: LandingContent }) {
             </p>
           </Reveal>
           <Reveal order={3} className="mt-8 flex w-full justify-center">
-            {/* Until the app is on the App Store: then a TileButton to appStoreUrl, "Download on App Store". */}
-            <NotifyMe />
+            <GetTheApp />
           </Reveal>
         </Container>
       </HeroScroll>

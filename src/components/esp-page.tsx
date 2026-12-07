@@ -8,7 +8,7 @@ import { FeelingPiles } from "@/components/feeling-piles";
 import { HeroBackdrop } from "@/components/hero-backdrop";
 import { HeroTilt } from "@/components/hero-tilt";
 import { Mark } from "@/components/mark";
-import { NotifyMe } from "@/components/notify-me";
+import { GetTheApp } from "@/components/get-the-app";
 import { Reframe } from "@/components/reframe";
 import { Reveal } from "@/components/reveal";
 import { TickingBalance } from "@/components/ticking-balance";
@@ -121,7 +121,7 @@ export function EspPage() {
               </p>
             </Reveal>
             <Reveal order={3} className="mt-8 flex w-full justify-center">
-              <NotifyMe />
+              <GetTheApp />
             </Reveal>
           </Container>
         }

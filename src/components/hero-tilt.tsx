@@ -23,6 +23,8 @@ const smallest = 0.9;
 /** The card's top travels from `from` of the viewport's height down the screen to `to` while it stands up. */
 const from = 0.72;
 const to = 0.27;
+/** The least scroll the turn plays over, in px, however tall the screen. */
+const minTravel = 220;
 /** The copy is gone by this much of the way. */
 const copyGone = 0.35;
 /** The ground starts to pale at `groundFrom` of the way and is fully pale at `groundTo`: just as the
@@ -59,7 +61,13 @@ export function HeroTilt({ copy, children }: { copy: ReactNode; children: ReactN
     /** How far the card has come, 0 to 1. Measured on the slot, which doesn't move with the tilt. */
     const progress = () => {
       const height = window.innerHeight;
-      return clamp((height * from - slotEl.getBoundingClientRect().top) / (height * (from - to)));
+      const top = slotEl.getBoundingClientRect().top;
+      // On a tall screen the slot is above `from` before any scrolling: start from where it sits with
+      // the page at its top, so the card still begins lying down and the copy at full strength, and
+      // give the turn at least `minTravel` of scroll to play over.
+      const start = Math.min(height * from, top + window.scrollY);
+      const end = Math.min(height * to, start - minTravel);
+      return clamp((start - top) / (start - end));
     };
     /** Puts the ground's mark where it says how pale the ground is. Not left to the next frame:
      *  hero-backdrop.tsx reads it in that frame. */

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatedMark } from "./animated-mark";
 import { PillNav } from "./pill-nav";
-import { NotifyMe } from "./notify-me";
+import { GetTheApp } from "./get-the-app";
 import { Reveal } from "./reveal";
 import { Container } from "./ui";
 import { espPath, isLandingPath, variantLinks, variantPath } from "@/content/landings/links";
@@ -64,7 +64,7 @@ const footerLinks = [
  * The footer, on night (the dark tokens): on the landing page the ground has already turned night
  * under the closing lines (hero-backdrop.tsx), so it carries straight on; the other pages end on a
  * night band. Under a white hairline, on five columns from lg: the mark (two), and the links in two
- * short lists (three), with the launch sign-up at the bottom under them. Then another hairline, with
+ * short lists (three), with the App Store button at the bottom under them. Then another hairline, with
  * the copyright and, lined up with the links, the small print: where the E-S-P method comes from, and
  * that inCordo isn't affiliated with its author.
  */
@@ -95,7 +95,7 @@ export function SiteFooter() {
           </nav>
           {/* At the bottom, under the links. */}
           <Reveal className="lg:col-span-3 lg:col-start-3">
-            <NotifyMe align="start" />
+            <GetTheApp align="start" />
           </Reveal>
         </div>
         <div className="grid gap-3 py-6 text-[13px] shadow-[inset_0_0.75px_0_white] sm:py-7 sm:text-sm lg:grid-cols-5 lg:gap-12">

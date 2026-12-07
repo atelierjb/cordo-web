@@ -1,6 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { NotifyMe } from "@/components/notify-me";
+import { GetTheApp } from "@/components/get-the-app";
 import { Container, Eyebrow } from "@/components/ui";
 import { comparePath, comparisons, type Comparison } from "@/content/compare";
 import { espPath } from "@/content/landings/links";
@@ -8,7 +8,7 @@ import { brand } from "@/content/site";
 
 // A comparison page: inCordo beside another kind of daily practice (content/compare.ts). A calm page
 // on the pale ground, its headings centred as on every page: the heading, the two side by side row by
-// row, when each fits better, whether they go together, then the launch sign-up and the other
+// row, when each fits better, whether they go together, then the App Store button and the other
 // comparisons.
 
 /** One side's fit: a tile with its list. */
@@ -78,7 +78,7 @@ export function ComparePage({ comparison: c }: { comparison: Comparison }) {
           <Fit title={`${brand} fits better if`} lines={c.pickOurs} ours />
         </div>
 
-        {/* Whether the two go together, the launch sign-up, and the other comparisons: centred, as a
+        {/* Whether the two go together, the App Store button, and the other comparisons: centred, as a
             section's heading is. */}
         <div className="mt-24 flex w-full flex-col items-center text-center lg:mt-32">
           <h2 className="text-headline">Can you use both?</h2>
@@ -91,7 +91,7 @@ export function ComparePage({ comparison: c }: { comparison: Comparison }) {
             .
           </p>
           <div className="mt-10 flex w-full justify-center">
-            <NotifyMe />
+            <GetTheApp />
           </div>
           <nav aria-label="Other comparisons" className="mt-16 grid w-full max-w-[880px] gap-2 text-left sm:grid-cols-2">
             {others.map((other) => (

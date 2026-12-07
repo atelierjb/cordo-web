@@ -18,6 +18,10 @@ export const shareImage = (name: string) => ({ url: `/og/${name}.png`, width: 12
 export const appStoreId = "6822337256";
 export const appStoreUrl = `https://apps.apple.com/app/id${appStoreId}`;
 
+/** The App Store listing: the oldest iOS it runs on, and its category (for the site's structured data). */
+export const minimumIos = "26";
+export const appStoreCategory = "LifestyleApplication";
+
 export const freeTrialMonths = 1; // App Store Connect: "Free, 1 month" (Apple has no 30-day option)
 
 /** ESPConstants.currentLegalVersion — the date both legal documents were last changed. */

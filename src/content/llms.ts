@@ -1,7 +1,7 @@
 import { comparePath, comparisons } from "./compare";
 import { home } from "./landings/home";
 import { espPath, variantLinks, variantPath } from "./landings/links";
-import { brand, contactEmail, freeTrialMonths, siteUrl } from "./site";
+import { appStoreUrl, brand, contactEmail, freeTrialMonths, minimumIos, siteUrl } from "./site";
 import { whyCards } from "./why";
 
 // /llms.txt: the site in brief for an AI assistant answering on someone's behalf — what inCordo is,
@@ -17,7 +17,7 @@ export function llmsTxt(): string {
 
   const parts = [
     `# ${brand}`,
-    `> ${brand} is a daily confidence practice for iPhone. Each day you bank what you actually did — the effort you gave, a success, a bit of progress — and watch the proof add up into a record you can flip back through on a doubting day. It's launching soon on the App Store.`,
+    `> ${brand} is a daily confidence practice for iPhone. Each day you bank what you actually did — the effort you gave, a success, a bit of progress — and watch the proof add up into a record you can flip back through on a doubting day. It's on the App Store: ${appStoreUrl}`,
 
     `## What it is`,
     [
@@ -37,7 +37,7 @@ export function llmsTxt(): string {
       `- It takes a line or two under one, two or three prompts, whenever it suits you. Nothing is lost by missing days.`,
       `- It is a practice, not therapy or treatment, and it doesn't replace professional support.`,
       `- It is not a journal, a mood tracker, a habit tracker or affirmations: it only asks what you did.`,
-      `- It is for iPhone, and it isn't released yet: the site takes an email address for a note when it is.`,
+      `- It is for iPhone (iOS ${minimumIos} or later). It's free to download, with a ${trial} free trial of the whole app.`,
     ].join("\n"),
 
     `## Where the method comes from`,
